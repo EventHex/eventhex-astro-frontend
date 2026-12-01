@@ -136,13 +136,13 @@ export const emabIllustrations: Record<string, string> = {
   analytics: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect x="8" y="10" width="204" height="130" rx="14" stroke-width="1.5" style="fill:var(--ds-surface);stroke:var(--ds-surface-tint)"/>
 <rect x="20" y="22" width="56" height="34" rx="8" opacity=".10" style="fill:var(--ds-blue)"/>
-<text x="28" y="38" font-size="9" font-family="system-ui" font-weight="700" style="fill:var(--ds-blue)">85%</text>
+<text x="28" y="38" font-size="9" font-family="system-ui" font-weight="700" style="fill:var(--ds-blue)">High</text>
 <text x="28" y="48" font-size="7" font-family="system-ui" style="fill:var(--ds-label)">Adoption</text>
 <rect x="84" y="22" width="56" height="34" rx="8" opacity=".12" style="fill:var(--ds-violet)"/>
 <text x="92" y="38" font-size="9" font-family="system-ui" font-weight="700" style="fill:var(--ds-violet)">4.2K</text>
 <text x="92" y="48" font-size="7" font-family="system-ui" style="fill:var(--ds-label)">Active Users</text>
 <rect x="148" y="22" width="54" height="34" rx="8" opacity=".12" style="fill:var(--ds-success)"/>
-<text x="156" y="38" font-size="9" font-family="system-ui" font-weight="700" style="fill:var(--ds-success)">98%</text>
+<text x="156" y="38" font-size="9" font-family="system-ui" font-weight="700" style="fill:var(--ds-success)">High</text>
 <text x="156" y="48" font-size="7" font-family="system-ui" style="fill:var(--ds-label)">Uptime</text>
 <rect x="20" y="64" width="182" height="66" rx="8" fill="rgba(55,93,251,0.04)" stroke-width="1" style="stroke:var(--ds-surface-tint)"/>
 <path d="M28 120 L58 104 L88 110 L118 88 L148 94 L178 72 L196 78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--ds-blue)"/>

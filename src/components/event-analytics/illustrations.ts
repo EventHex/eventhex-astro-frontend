@@ -100,7 +100,7 @@ export const eaIllustrations: Record<string, string> = {
 </svg>`,
   sponsorreport: `<svg viewBox="0 0 130 90" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect x="6" y="6" width="118" height="78" rx="12" fill="#F5F8FF" stroke="#E5EBFF" stroke-width="1"/>
-<text x="16" y="30" font-size="9" font-family="system-ui" font-weight="700" fill="#375DFB">ROI 3.2x</text>
+<text x="16" y="30" font-size="9" font-family="system-ui" font-weight="700" fill="#375DFB">ROI Real-Time Reporting</text>
 <rect x="16" y="40" width="94" height="8" rx="4" fill="#375DFB" opacity=".12"/><rect x="16" y="40" width="70" height="8" rx="4" fill="#375DFB" opacity=".5"/>
 <rect x="16" y="56" width="94" height="8" rx="4" fill="#9F81FF" opacity=".12"/><rect x="16" y="56" width="48" height="8" rx="4" fill="#9F81FF" opacity=".5"/>
 </svg>`,
