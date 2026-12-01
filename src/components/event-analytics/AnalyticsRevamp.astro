@@ -1,4 +1,6 @@
 ---
+import { eventAnalyticsFaqs } from "../../lib/event-analytics-faq";
+
 const reports = [
   { eyebrow: "Registration analytics", title: "Track volume, timing, ticket mix, and recent registrants together", desc: "Use the registration view to understand how demand is building for the selected event.", image: "/images/live-polling-qa/app/registration-analytics.png", alt: "EventHex registration analytics dashboard showing registration totals and trends", tint: "color-mix(in srgb, var(--ds-cat-amber) 18%, white)", points: ["Registration totals", "Timeline", "Ticket mix", "Peak hour", "Recent registrations", "Event overview"] },
   { eyebrow: "Event-day attendance", title: "Watch check-in volume, rate, timing, and ticket mix", desc: "Switch to the attendance view when arrivals begin and the event team needs operational signals.", image: "/images/event-gamification/app/attendee-engagement-analytics.png", alt: "EventHex attendee analytics dashboard used to monitor event-day activity", tint: "color-mix(in srgb, var(--ds-cat-green) 14%, white)", points: ["Registered vs checked in", "Pending attendees", "Check-in rate", "Check-in timeline", "By-ticket views", "Recent check-ins"] },
@@ -45,13 +47,47 @@ const revenueViews = [
   { id: "workflow", label: "Reconciliation", title: "Use the finance workflow", desc: "Use payment, invoice, tax, refund, and payout workflows for reconciliation and accounting decisions.", image: "/feature-images/event-ticketing/secure-payment.svg", alt: "EventHex secure payment workflow", badge: "Finance workflow", checks: ["Payment records", "Invoices and tax", "Refunds and payouts"] },
 ];
 
-const faqs = [
-  ["What can the main event dashboard track?", "Verified views cover registration totals and trends, ticket revenue totals, attendance counts and rates, ticket breakdowns, recent activity, repeat attendance, and selected registration-field distributions."],
-  ["Can we analyze registration fields?", "Yes. Supported categorical fields can become configurable charts with visibility, order, chart type, answered count, and optional ticket filtering."],
-  ["What does app analytics include?", "It includes visitor and session summaries, audience breakdowns, screens and feature use, guest funnel, retention, live activity, and a filtered app-session list."],
-  ["Is every metric real time?", "Not every view. Event dashboards refresh on a short cache that varies by view, while the app Live tab updates every 15 seconds."],
-  ["Can we export reports?", "Yes. The App Analytics session list exports to CSV. A custom report builder or export for every dashboard is not available today."],
-  ["Does EventHex calculate sponsor ROI?", "There is no built-in sponsor ROI report today. Sponsor ROI depends on the attribution model you agree with each sponsor, which we can scope with you in a demo."],
+const faqs = eventAnalyticsFaqs;
+
+// Every row below restates a view that ships inside the EventHex event dashboard.
+// Keep it that way: no speculative metrics, no unbuilt report types.
+const capabilityRows = [
+  {
+    question: "How is registration demand building?",
+    view: "Registration",
+    signals: "Registration totals, timeline, ticket mix, peak hour, recent registrations, event overview",
+    freshness: "Short-cache view with manual refetch",
+  },
+  {
+    question: "Who has actually arrived?",
+    view: "Attendance",
+    signals: "Registered vs checked in, pending attendees, check-in rate, check-in timeline, by-ticket views, recent check-ins",
+    freshness: "Short-cache view with manual refetch",
+  },
+  {
+    question: "Who is in the audience?",
+    view: "Audience composition",
+    signals: "Selected categorical registration fields as charts, with visibility, order, chart type, answered count, and optional ticket filtering",
+    freshness: "Short-cache view with manual refetch",
+  },
+  {
+    question: "What is ticket revenue doing?",
+    view: "Ticket revenue",
+    signals: "Today's ticket revenue and total ticket revenue shown beside registration volume, as an operational signal rather than a settled payout",
+    freshness: "Short-cache view, reconcile in finance workflows",
+  },
+  {
+    question: "Are attendees using the event app?",
+    view: "App analytics",
+    signals: "Visitor and session summaries, audience breakdowns, screens and feature use, guest funnel, retention, live activity",
+    freshness: "Live tab polls every 15 seconds",
+  },
+  {
+    question: "Can we take the data out?",
+    view: "App session list",
+    signals: "Filtered session rows for the selected period and audience, exportable as CSV",
+    freshness: "On demand",
+  },
 ];
 ---
 
@@ -78,6 +114,38 @@ const faqs = [
       <h2 id="journey-title">Event analytics dashboard: from registration demand to event-day behaviour</h2>
       <ol>{[["Register","People + tickets"],["Collect","Profile answers"],["Transact","Ticket revenue"],["Check in","Attendance state"],["Use app","Audience + screens"],["Review","Trends + lists"]].map(([title,sub],i)=><li><b>{String(i+1).padStart(2,"0")} {title}</b> {sub}</li>)}</ol>
     </div>
+  </section>
+
+  <section class="eax-track" id="what-you-track" aria-labelledby="eax-track-title">
+    <header class="eax-track__header">
+      <span class="eax-kicker">Capability map</span>
+      <h2 id="eax-track-title">What You Track in <span class="ds-hl">EventHex Event Analytics</span></h2>
+      <p>Each row pairs a question your event team asks with the shipped dashboard view that answers it, so you can see coverage before you book a walkthrough.</p>
+    </header>
+    <div class="eax-track__scroll" role="region" aria-label="EventHex event analytics capability table" tabindex="0">
+      <table class="eax-track__table">
+        <caption>EventHex event dashboard coverage by view, signals, and refresh pattern</caption>
+        <thead>
+          <tr>
+            <th scope="col">Question you're answering</th>
+            <th scope="col">Dashboard view</th>
+            <th scope="col">What you see</th>
+            <th scope="col">Freshness</th>
+          </tr>
+        </thead>
+        <tbody>
+          {capabilityRows.map((row) => (
+            <tr>
+              <th scope="row">{row.question}</th>
+              <td><span class="eax-track__view">{row.view}</span></td>
+              <td>{row.signals}</td>
+              <td>{row.freshness}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="eax-track__note">Not available today: a custom report builder for every dashboard, scheduled report delivery, and a built-in sponsor ROI report. App Analytics exports its filtered session list to CSV.</p>
   </section>
 
   <section class="eax-reports" id="analytics-reports" aria-labelledby="reports-title">
@@ -326,4 +394,19 @@ const faqs = [
   .eax-btn.ds-btn--ghost{background:color-mix(in srgb, var(--ds-white) 75%, transparent);border-color:var(--ds-line)}
   @media(max-width:960px){.eax-hero.ds-stage{padding-top:130px}}
   @media(max-width:600px){.eax-journey li{white-space:normal}}
+  .eax-track{max-width:1140px;margin:0 auto;padding:72px 24px 8px}
+  .eax-track__header{max-width:820px;margin:0 auto 32px;text-align:center}
+  .eax-track__header h2{margin:14px 0 16px;font-family:var(--font-heading);font-size:clamp(2.1rem,4vw,3.4rem);font-weight:500;line-height:1.06;letter-spacing:-.035em;color:var(--ds-ink)}
+  .eax-track__header p{margin:0 auto;max-width:680px;color:var(--ds-sub);font-size:1rem;line-height:1.6}
+  .eax-track__scroll{overflow-x:auto;border:1px solid var(--ds-line-strong);border-radius:18px;background:var(--ds-white)}
+  .eax-track__table{width:100%;min-width:880px;border-collapse:collapse;text-align:left}
+  .eax-track__table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .eax-track__table th,.eax-track__table td{padding:18px 20px;border-bottom:1px solid var(--ds-line);vertical-align:top;font-size:.9rem;line-height:1.5}
+  .eax-track__table thead th{padding-top:16px;padding-bottom:16px;background:var(--ds-surface);color:var(--ds-label);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .eax-track__table tbody th{width:22%;color:var(--ds-ink);font-weight:600}
+  .eax-track__table tbody td{color:var(--ds-sub)}
+  .eax-track__table tbody tr:last-child th,.eax-track__table tbody tr:last-child td{border-bottom:0}
+  .eax-track__view{display:inline-flex;padding:5px 10px;border:1px solid var(--ds-line-strong);border-radius:999px;background:var(--ds-surface-tint);color:var(--ds-ink);font-size:.75rem;font-weight:600;white-space:nowrap}
+  .eax-track__note{max-width:900px;margin:18px auto 0;color:var(--ds-label);font-size:.82rem;line-height:1.6;text-align:center}
+  @media(max-width:600px){.eax-track{padding:56px 16px 0}.eax-track__table th,.eax-track__table td{padding:14px 16px}}
 </style>

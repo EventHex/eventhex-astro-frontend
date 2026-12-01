@@ -1702,10 +1702,31 @@
     );
   }
 
+  // Defer the character-wrapping DOM work until the terminal section is close to
+  // the viewport; it is below the fold and must not add to first-load main-thread work.
+  function initMcpTypingWhenNear() {
+    const card = document.querySelector('.mcp-card');
+    if (!card || !('IntersectionObserver' in window)) {
+      initMcpTyping();
+      return;
+    }
+    let started = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (started || !entries.some((entry) => entry.isIntersecting)) return;
+        started = true;
+        observer.disconnect();
+        initMcpTyping();
+      },
+      { rootMargin: '300px 0px' }
+    );
+    observer.observe(card);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMcpTyping);
+    document.addEventListener('DOMContentLoaded', initMcpTypingWhenNear);
   } else {
-    initMcpTyping();
+    initMcpTypingWhenNear();
   }
 </script>
 

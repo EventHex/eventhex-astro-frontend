@@ -42,7 +42,16 @@ const trustedLogos = [
       role="img"
       aria-label="Event registration dashboard overview"
     >
-      <LottiePlayer src="/animations/dashboard.json" eager />
+      <LottiePlayer src="/animations/dashboard.json" idle />
+      <img
+        class="dashboard-poster"
+        src="/animations/dashboard-poster.webp"
+        alt=""
+        width="1093"
+        height="651"
+        fetchpriority="high"
+        decoding="async"
+      />
     </div>
   </div>
 
@@ -301,6 +310,7 @@ const trustedLogos = [
   }
   .dashboard-img {
     --dashboard-tilt: 26deg;
+    position: relative;
     width: 70%;
     height: auto;
     aspect-ratio: 734 / 437;
@@ -308,6 +318,25 @@ const trustedLogos = [
     transform: rotateX(var(--dashboard-tilt));
     transform-origin: center 25%;
     will-change: transform;
+  }
+
+  /* First frame of the Lottie animation, painted immediately so the largest
+     above-the-fold visual does not wait on the player chunk or the 2.3 MB
+     animation JSON. The animation renders on top of it when idle time allows. */
+  .dashboard-poster {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The player always paints above the poster once it has data. */
+  .dashboard-img .lottie-container {
+    position: relative;
+    z-index: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {

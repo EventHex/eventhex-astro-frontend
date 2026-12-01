@@ -701,7 +701,17 @@
     startAuto();
   });
 
-  startAuto();
+  // Below the fold: don't start the autoplay interval until the grid is near view.
+  if ('IntersectionObserver' in window) {
+    var autoObserver = new IntersectionObserver(function(entries){
+      if (!entries.some(function(entry){ return entry.isIntersecting; })) return;
+      autoObserver.disconnect();
+      startAuto();
+    }, { rootMargin: '200px 0px' });
+    autoObserver.observe(nav);
+  } else {
+    startAuto();
+  }
 })();
 </script>
 
@@ -740,9 +750,22 @@
     measure();
     update();
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onResize);
-  measure();
-  update();
+  // Below the fold: attach the scroll-driven transform only when the grid is near view.
+  function initScrollMotion(){
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    measure();
+    update();
+  }
+  if ('IntersectionObserver' in window) {
+    var motionObserver = new IntersectionObserver(function(entries){
+      if (!entries.some(function(entry){ return entry.isIntersecting; })) return;
+      motionObserver.disconnect();
+      initScrollMotion();
+    }, { rootMargin: '250px 0px' });
+    motionObserver.observe(box);
+  } else {
+    initScrollMotion();
+  }
 })();
 </script>
