@@ -41,27 +41,47 @@ const {
 
 const footerColumns = [
   {
+    heading: "Platform",
     links: [
-      { title: "Home", url: "/" },
+      { title: "All Features", url: "/features/" },
+      { title: "Use Cases", url: "/use-cases/" },
+      { title: "Event Portals", url: "/portals/" },
+      { title: "Integrations", url: "/integrations/" },
+      { title: "Compare Tools", url: "/compare/" },
+      { title: "Customers", url: "/customers/" },
+    ],
+  },
+  {
+    heading: "Regions",
+    links: [
+      { title: "Dubai, UAE", url: "/event-management/dubai/" },
+      { title: "Abu Dhabi", url: "/event-management/abu-dhabi/" },
+      { title: "Riyadh, KSA", url: "/event-management/riyadh/" },
+      { title: "Doha, Qatar", url: "/event-management/doha/" },
+      { title: "London, UK", url: "/event-management/london/" },
+      { title: "Mumbai, India", url: "/event-management/mumbai/" },
+      { title: "Singapore", url: "/event-management/singapore/" },
+    ],
+  },
+  {
+    heading: "Resources",
+    links: [
+      { title: "Blog", url: "/blog/" },
+      { title: "News", url: "/news/" },
+      { title: "Glossary", url: "/glossary/" },
       { title: "About Us", url: "/about-us/" },
       { title: "Partner With Us", url: "/partnership/" },
-      { title: "Get Demo", url: "/book-a-demo/" },
-    ],
-  },
-  {
-    links: [
-      { title: "Get Demo", url: "/book-a-demo/" },
-      { title: "Blog", url: "/blog/" },
       { title: "Contact", url: "/contact-en/" },
-      { title: "Refunds", url: "/cancellation-refund-policy/" },
+      { title: "Book a Demo", url: "/book-a-demo/" },
     ],
   },
   {
+    heading: "Legal",
     links: [
-      { title: "Cancellation", url: "/cancellation-refund-policy/" },
       { title: "Privacy Policy", url: "/privacy-policy/" },
       { title: "Terms & Conditions", url: "/terms-of-service/" },
       { title: "Cookie Policy", url: "/cookie-policy/" },
+      { title: "Cancellation & Refunds", url: "/cancellation-refund-policy/" },
     ],
   },
 ];
@@ -134,7 +154,8 @@ const currentYear = new Date().getFullYear();
         </div>
         <div class="footer-columns">
           {footerColumns.map((col) => (
-            <nav class="footer-col" aria-label="Footer navigation">
+            <nav class="footer-col" aria-label={col.heading}>
+              <h3 class="footer-col-heading">{col.heading}</h3>
               {col.links.map((link) => (
                 <a href={link.url} class="footer-link">{link.title}</a>
               ))}
@@ -389,12 +410,23 @@ const currentYear = new Date().getFullYear();
     flex: 1;
     display: flex;
     justify-content: flex-end;
-    gap: 80px;
+    gap: clamp(28px, 4vw, 56px);
+    flex-wrap: wrap;
   }
   .footer-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
+    min-width: 120px;
+  }
+  .footer-col-heading {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-on-night);
+    margin: 0 0 2px 0;
   }
   .footer-link {
     font-family: var(--font-body);

@@ -1,5 +1,8 @@
 import type { WPBaseEntry, WPFaqItem, WPNews, WPPost } from "./wordpress";
 import { rewriteContentUrls } from "./wordpress";
+import { sanitizeBodyHeadings } from "./html-sanitize";
+
+export { sanitizeBodyHeadings } from "./html-sanitize";
 
 export type EditorialKind = "blog" | "news";
 
@@ -143,7 +146,7 @@ function getFeaturedImage(entry: WPBaseEntry, title: string): EditorialImage | n
 
 function resolveExcerptHtml(entry: WPBaseEntry): string {
   const excerptHtml = entry.excerpt?.rendered?.trim();
-  const cleanedContent = cleanRenderedHtml(entry.content.rendered);
+  const cleanedContent = cleanRenderedHtml(entry.content?.rendered ?? "");
 
   if (excerptHtml) {
     return cleanRenderedHtml(excerptHtml);
@@ -179,7 +182,8 @@ function injectHeadingIds(html: string): { html: string; headings: EditorialHead
 function createEntry(entry: WPBaseEntry, kind: EditorialKind, fallbackCategory: string): EditorialEntry {
   const title = sanitizePlainText(entry.title.rendered);
   const excerptHtml = resolveExcerptHtml(entry);
-  const cleanedContent = cleanRenderedHtml(rewriteContentUrls(entry.content.rendered));
+  const rawBody = sanitizeBodyHeadings(rewriteContentUrls(entry.content?.rendered ?? ""), title);
+  const cleanedContent = cleanRenderedHtml(rawBody);
   const { html: contentHtml, headings } = injectHeadingIds(cleanedContent);
   const description = truncateText(sanitizePlainText(excerptHtml || cleanedContent), 190);
   const wordCount = stripHtml(cleanedContent).split(/\s+/).filter(Boolean).length;
@@ -201,7 +205,7 @@ function createEntry(entry: WPBaseEntry, kind: EditorialKind, fallbackCategory: 
     categorySlug: primaryTerm?.slug ?? "",
     href: kind === "blog" ? `/blog/${entry.slug}/` : `/news/${entry.slug}/`,
     image: getFeaturedImage(entry, title),
-    readingTime: Math.max(1, Math.ceil(wordCount / 220)),
+    readingTime: wordCount > 0 ? Math.max(1, Math.ceil(wordCount / 220)) : 5,
     headings,
     seoTitle: entry.seo?.title || "",
     seoDescription: entry.seo?.description || "",

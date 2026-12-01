@@ -1,12 +1,24 @@
 ---
 import EditorialIndexPage from "../../components/editorial/EditorialIndexPage.astro";
 import MarketingLayout from "../../layouts/MarketingLayout.astro";
-import { normalizeBlogPosts } from "../../lib/editorial";
-import { getPosts } from "../../lib/wordpress";
+import { buildBlogNavCategories } from "../../lib/blog-categories";
+import { normalizeBlogPost, normalizeBlogPosts } from "../../lib/editorial";
+import { getCategories, getPostBySlug, getPostSummaries } from "../../lib/wordpress";
 
 const title = "Blog | EventHex";
 const description = "Insights, practical playbooks, and AI-powered event strategies from the EventHex team.";
-const posts = normalizeBlogPosts(await getPosts({ per_page: "100" }));
+const [rawPosts, allCategories] = await Promise.all([
+  getPostSummaries({ per_page: "100" }),
+  getCategories(),
+]);
+const posts = normalizeBlogPosts(rawPosts);
+if (posts.length > 0) {
+  const fullFeatured = await getPostBySlug(posts[0].slug).catch(() => null);
+  if (fullFeatured) {
+    posts[0] = normalizeBlogPost(fullFeatured);
+  }
+}
+const navCategories = buildBlogNavCategories(allCategories);
 ---
 
 <MarketingLayout
@@ -22,5 +34,6 @@ const posts = normalizeBlogPosts(await getPosts({ per_page: "100" }));
     pageTitle="Ideas, Playbooks, and Product Thinking for Teams Building Modern Events."
     pageDescription={description}
     items={posts}
+    categories={navCategories}
   />
 </MarketingLayout>

@@ -1,3 +1,5 @@
+import { sanitizeBodyHeadings } from "./html-sanitize";
+
 const WP_URL = import.meta.env.WP_URL || "https://cms.eventhex.ai";
 const WP_API = `${WP_URL}/wp-json/wp/v2`;
 
@@ -148,9 +150,96 @@ async function fetchAPI<T>(endpoint: string, params: Record<string, string> = {}
   return data;
 }
 
+export interface WPUserRecord {
+  id: number;
+  name: string;
+  slug?: string;
+}
+
 // Posts
 export async function getPosts(params: Record<string, string> = {}): Promise<WPPost[]> {
   return fetchAPI<WPPost[]>("/posts", { per_page: "10", _embed: "true", ...params });
+}
+
+export async function getUsers(params: Record<string, string> = {}): Promise<WPUserRecord[]> {
+  return fetchAPI<WPUserRecord[]>("/users", { per_page: "100", _fields: "id,name,slug", ...params });
+}
+
+export async function getMediaList(params: Record<string, string> = {}): Promise<WPMedia[]> {
+  return fetchAPI<WPMedia[]>("/media", {
+    per_page: "100",
+    _fields: "id,source_url,alt_text,media_details",
+    ...params,
+  });
+}
+
+async function getMediaByIds(ids: number[]): Promise<WPMedia[]> {
+  const uniqueIds = [...new Set(ids.filter((id) => id > 0))];
+  if (uniqueIds.length === 0) return [];
+  const chunks: number[][] = [];
+  for (let i = 0; i < uniqueIds.length; i += 100) {
+    chunks.push(uniqueIds.slice(i, i + 100));
+  }
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      fetchAPI<WPMedia[]>("/media", {
+        include: chunk.join(","),
+        per_page: "100",
+        _fields: "id,source_url,alt_text,media_details",
+      }).catch(() => []),
+    ),
+  );
+  return results.flat();
+}
+
+/**
+ * Fetches blog post summaries without heavy body HTML or _embed expansion,
+ * hydrating categories, authors, and featured images in lightweight parallel calls.
+ */
+export async function getPostSummaries(params: Record<string, string> = {}): Promise<WPPost[]> {
+  type WPPostSummary = Omit<WPPost, "content"> & { content?: WPRenderedField };
+
+  const [posts, categories, users, initialMedia] = await Promise.all([
+    fetchAPI<WPPostSummary[]>("/posts", {
+      per_page: "100",
+      _fields: "id,date,modified,slug,status,link,title,excerpt,author,featured_media,categories,tags",
+      ...params,
+    }),
+    getCategories().catch(() => []),
+    getUsers().catch(() => []),
+    getMediaList().catch(() => []),
+  ]);
+
+  const mediaMap = new Map<number, WPMedia>(initialMedia.map((m) => [m.id, m]));
+  const missingMediaIds = posts
+    .map((p) => p.featured_media)
+    .filter((id) => id > 0 && !mediaMap.has(id));
+  if (missingMediaIds.length > 0) {
+    const extraMedia = await getMediaByIds(missingMediaIds);
+    extraMedia.forEach((m) => mediaMap.set(m.id, m));
+  }
+
+  const catMap = new Map<number, WPCategory>(categories.map((c) => [c.id, c]));
+  const userMap = new Map<number, WPUserRecord>(users.map((u) => [u.id, u]));
+
+  return posts.map((raw) => {
+    const authorRec = userMap.get(raw.author);
+    const mediaRec = raw.featured_media ? mediaMap.get(raw.featured_media) : undefined;
+    const catTerms: WPTermRecord[] = (raw.categories || [])
+      .map((id) => catMap.get(id))
+      .filter((c): c is WPCategory => Boolean(c))
+      .map((c) => ({ id: c.id, name: c.name, slug: c.slug, taxonomy: "category" }));
+
+    return {
+      ...raw,
+      content: raw.content ?? { rendered: "" },
+      _embedded: {
+        author: authorRec ? [{ id: authorRec.id, name: authorRec.name, slug: authorRec.slug }] : [],
+        "wp:featuredmedia": mediaRec ? [mediaRec] : [],
+        "wp:term": [catTerms],
+      },
+    };
+  });
 }
 
 export async function getPostBySlug(slug: string): Promise<WPPost | null> {
@@ -286,7 +375,7 @@ function normalizeCaseStudy(raw: WPCaseStudy): CaseStudy {
     slug: raw.slug,
     title: raw.title.rendered,
     excerpt: raw.excerpt?.rendered ?? "",
-    contentHtml: rewriteContentUrls(raw.content.rendered),
+    contentHtml: sanitizeBodyHeadings(rewriteContentUrls(raw.content?.rendered ?? ""), raw.title.rendered),
     image,
     clientName: raw.meta.cs_client_name || "",
     industry: raw.meta.cs_industry || "",

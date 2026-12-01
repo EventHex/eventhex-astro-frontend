@@ -1,16 +1,17 @@
 import type { MiddlewareHandler } from "astro";
 import { getPostBySlug } from "./lib/wordpress";
 import { getLegacyBlogRedirect } from "./lib/blog-redirects";
+import { applySecurityHeaders, getTrailingSlashRedirect } from "./lib/seo-middleware";
 
 /** Paths that fetch live WordPress data and should not be cached long. */
 const DYNAMIC_PATTERNS = ["/blog/", "/news/", "/wp-content/"];
 
-/** Sitemap / robots endpoints need short cache for freshness. */
-const SITEMAP_PATTERNS = ["/sitemap-", "/robots.txt"];
+/** Sitemap / robots / llms endpoints need short cache for freshness. */
+const SITEMAP_PATTERNS = ["/sitemap-", "/robots.txt", "/llms"];
 
 /** Known Astro route prefixes — skip blog slug lookup for multi-segment paths under these. */
 const SKIP_BLOG_LOOKUP = [
-  "/blog/", "/news/", "/wp-content/", "/sitemap-", "/robots.txt", "/_astro/", "/favicon",
+  "/blog/", "/news/", "/wp-content/", "/sitemap-", "/robots.txt", "/llms", "/manifest.json", "/.well-known/", "/_astro/", "/favicon",
 ];
 
 function redirect301(to: string): Response {
@@ -23,8 +24,8 @@ export const onRequest: MiddlewareHandler = async (_context, next) => {
 
   // --- 301 Redirects ---
 
-  // Old WordPress sitemap URLs → new Astro sitemap
-  if (path === "/wp-sitemap.xml" || path === "/sitemap_index.xml") {
+  // Old WordPress sitemap URLs and /sitemap.xml alias → Astro sitemap index
+  if (path === "/wp-sitemap.xml" || path === "/sitemap_index.xml" || path === "/sitemap.xml") {
     return redirect301("/sitemap-index.xml");
   }
 
@@ -64,6 +65,10 @@ export const onRequest: MiddlewareHandler = async (_context, next) => {
     return redirect301(`/${featureSlug}/`);
   }
 
+  // Trailing-slash normalization on GET/HEAD HTML routes
+  const slashRedirect = getTrailingSlashRedirect(path, url.search, _context.request.method);
+  if (slashRedirect) return redirect301(slashRedirect);
+
   const response = await next();
 
   // --- Blog slug fallback: root-level /{slug}/ → redirect to /blog/{slug}/ ---
@@ -84,19 +89,25 @@ export const onRequest: MiddlewareHandler = async (_context, next) => {
   }
 
   // Static assets served by Cloudflare Assets binding already have good caching.
-  // Only add cache headers for HTML pages rendered by the Worker.
+  // Only add cache & security headers for HTML, XML, and text pages rendered by the Worker.
   const ct = response.headers.get("content-type") || "";
-  if (!ct.includes("text/html") && !ct.includes("text/xml") && !ct.includes("text/plain")) {
+  if (
+    !ct.includes("text/html") &&
+    !ct.includes("text/xml") &&
+    !ct.includes("application/xml") &&
+    !ct.includes("text/plain")
+  ) {
     return response;
   }
 
   const headers = new Headers(response.headers);
+  applySecurityHeaders(headers, ct.includes("text/html"));
 
   if (SITEMAP_PATTERNS.some((p) => path.startsWith(p))) {
     headers.set("cache-control", "public, s-maxage=3600, max-age=60, stale-while-revalidate=86400");
   } else if (DYNAMIC_PATTERNS.some((p) => path.startsWith(p))) {
-    // Blog/news pages: short CDN cache, stale-while-revalidate for speed
-    headers.set("cache-control", "public, s-maxage=300, max-age=60, stale-while-revalidate=3600");
+    // Blog/news pages: CDN cache with long SWR to eliminate origin TTFB stalls
+    headers.set("cache-control", "public, s-maxage=900, max-age=60, stale-while-revalidate=86400");
   } else {
     // Static marketing pages: aggressive CDN caching with SWR
     headers.set("cache-control", "public, s-maxage=86400, max-age=300, stale-while-revalidate=604800");

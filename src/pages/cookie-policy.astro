@@ -1,5 +1,6 @@
 ---
 import MarketingLayout from "../layouts/MarketingLayout.astro";
+import { sanitizeBodyHeadings } from "../lib/html-sanitize";
 import { getPageBySlug, rewriteContentUrls } from "../lib/wordpress";
 
 const page = await getPageBySlug("cookie-policy");
@@ -10,8 +11,8 @@ if (!page) {
 
 const title = page ? `${page.title.rendered} | EventHex` : "Cookie Policy | EventHex";
 const description = "EventHex Cookie Policy — how we use cookies and similar technologies on our website.";
-const content = page ? rewriteContentUrls(page.content.rendered) : "";
 const legalTitle: string = page ? page.title.rendered : "Cookie Policy";
+const content = page ? sanitizeBodyHeadings(rewriteContentUrls(page.content.rendered), legalTitle) : "";
 const legalWords = legalTitle.split(" ");
 const legalTailCount = legalWords.length > 2 ? 2 : 1;
 const legalTail = legalWords.slice(-legalTailCount).join(" ");

@@ -88,6 +88,8 @@ function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+const LASTMOD = new Date().toISOString().slice(0, 10);
+
 export const GET: APIRoute = ({ site }) => {
   const base = (site?.toString() ?? "https://eventhex.ai").replace(/\/$/, "");
   const routes = discoverRoutes();
@@ -99,6 +101,7 @@ ${routes
     const { changefreq, priority } = metaFor(path);
     return `  <url>
     <loc>${escapeXml(`${base}${path}`)}</loc>
+    <lastmod>${LASTMOD}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;

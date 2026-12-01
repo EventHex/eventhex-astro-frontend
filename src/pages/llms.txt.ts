@@ -11,6 +11,7 @@ EventHex provides an end-to-end event management platform with AI-powered tools 
 - Company: EventHex (eventhex.ai)
 - Founded: Event technology company based in India with global reach
 - Product: AI-Powered Event Management Software & Platform
+- Full LLM Reference: https://eventhex.ai/llms-full.txt
 
 ## Core Features
 
@@ -75,14 +76,43 @@ EventHex provides an end-to-end event management platform with AI-powered tools 
 
 ## Integrations
 
+- [All Integrations](https://eventhex.ai/integrations/)
 - [Stripe](https://eventhex.ai/integrations/stripe/)
 - [Razorpay](https://eventhex.ai/integrations/razorpay/)
 - [Tap Payments](https://eventhex.ai/integrations/tap-payments/)
 - [WhatsApp](https://eventhex.ai/integrations/whatsapp/)
 - [Email](https://eventhex.ai/integrations/email/)
+- [MailerCloud](https://eventhex.ai/integrations/mailercloud/)
+- [Push Notifications](https://eventhex.ai/integrations/push-notifications/)
+- [Firebase Cloud Messaging](https://eventhex.ai/integrations/firebase/)
+- [Zoom](https://eventhex.ai/integrations/zoom/)
+- [Google Meet](https://eventhex.ai/integrations/google-meet/)
+- [Microsoft Teams](https://eventhex.ai/integrations/microsoft-teams/)
+- [YouTube](https://eventhex.ai/integrations/youtube/)
+- [LinkedIn](https://eventhex.ai/integrations/linkedin/)
+- [Google Calendar](https://eventhex.ai/integrations/google-calendar/)
+- [Google Maps](https://eventhex.ai/integrations/google-maps/)
 - [HubSpot](https://eventhex.ai/integrations/hubspot/)
 - [WordPress](https://eventhex.ai/integrations/wordpress/)
 - [Webhooks](https://eventhex.ai/integrations/webhooks/)
+- [Zapier](https://eventhex.ai/integrations/zapier/)
+
+## Regional Hubs & Comparisons
+
+- [Event Management in Dubai](https://eventhex.ai/event-management/dubai/)
+- [Event Management in Abu Dhabi](https://eventhex.ai/event-management/abu-dhabi/)
+- [Event Management in Riyadh](https://eventhex.ai/event-management/riyadh/)
+- [Event Management in Doha](https://eventhex.ai/event-management/doha/)
+- [Event Management in London](https://eventhex.ai/event-management/london/)
+- [Event Management in Mumbai](https://eventhex.ai/event-management/mumbai/)
+- [Event Management in Singapore](https://eventhex.ai/event-management/singapore/)
+- [Event Portals Hub](https://eventhex.ai/portals/)
+- [Compare Event Platforms](https://eventhex.ai/compare/)
+- [Best Event Management Software 2026](https://eventhex.ai/compare/best-event-management-software-2026/)
+- [Best Conference Apps 2026](https://eventhex.ai/compare/best-conference-apps/)
+- [Best Whova Alternatives](https://eventhex.ai/compare/whova-alternatives/)
+- [Customers & Case Studies](https://eventhex.ai/customers/)
+- [Event Management Glossary](https://eventhex.ai/glossary/)
 
 ## Blog & Resources
 
@@ -94,7 +124,7 @@ EventHex provides an end-to-end event management platform with AI-powered tools 
 - Website: https://eventhex.ai
 - Demo: https://eventhex.ai/book-a-demo/
 - LinkedIn: https://www.linkedin.com/company/eventhex/
-- Twitter: https://twitter.com/eventhexai
+- X (Twitter): https://x.com/EventhexAi
 
 ## Citation
 
