@@ -1,0 +1,1349 @@
+---
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+
+const title = "Event Run of Show Template — Free Cue Sheet (CSV + Markdown) | EventHex";
+const description =
+  "A free event run-of-show template with 38 production cues across pre-doors, check-in, keynote, breakouts and teardown. Copy it as Markdown or download the CSV cue sheet.";
+
+const columns = ["Time", "Cue #", "Segment", "Lead / owner", "Stage / audio / AV notes", "Check-in / portal status"];
+
+type Cue = {
+  time: string;
+  cue: string;
+  segment: string;
+  lead: string;
+  notes: string;
+  status: string;
+};
+
+type Phase = {
+  id: string;
+  name: string;
+  window: string;
+  intro: string;
+  rows: Cue[];
+};
+
+const phases: Phase[] = [
+  {
+    id: "pre-doors",
+    name: "Pre-Doors",
+    window: "T-180 to T-30 minutes",
+    intro: "Everything that must be true before the first attendee walks in. If a cue in this phase slips, it does not stay here — it delays doors.",
+    rows: [
+      {
+        time: "05:30",
+        cue: "C-01",
+        segment: "Venue access and loading dock unlock",
+        lead: "Ops manager",
+        notes: "House lights at 50%, no PA yet. Sign the venue handover sheet before crew enters.",
+        status: "Venue handover signed",
+      },
+      {
+        time: "06:00",
+        cue: "C-02",
+        segment: "AV rig check: screens, mics, playback",
+        lead: "AV lead",
+        notes: "Test 4 handhelds + 2 lapels, confirm backup recorder is rolling, check confidence monitor feed.",
+        status: "AV checklist complete",
+      },
+      {
+        time: "06:45",
+        cue: "C-03",
+        segment: "Registration desks built, scanners paired",
+        lead: "Registration lead",
+        notes: "Wi-Fi plus 4G failover, six scanners charged and on the same event instance.",
+        status: "6 scanners online",
+      },
+      {
+        time: "07:15",
+        cue: "C-04",
+        segment: "Badge printers test run",
+        lead: "Registration lead",
+        notes: "Print 20 test badges across both printers, spare ribbons loaded, print queue cleared.",
+        status: "Test print passed",
+      },
+      {
+        time: "07:30",
+        cue: "C-05",
+        segment: "Speaker green room opens, slides collected",
+        lead: "Speaker manager",
+        notes: "Slides already uploaded to the portal; collect any last USB decks and rename files by session code.",
+        status: "Portal: all decks uploaded",
+      },
+      {
+        time: "07:45",
+        cue: "C-06",
+        segment: "Crew briefing and radio check",
+        lead: "Show caller",
+        notes: "Channel 1 ops, channel 2 stage, channel 3 registration. Everyone says their name on roll call.",
+        status: "All departments on radio",
+      },
+      {
+        time: "08:00",
+        cue: "C-07",
+        segment: "Safety walkthrough with venue lead",
+        lead: "Ops manager",
+        notes: "Fire exits clear, capacity signage correct, first-aid point staffed and signed.",
+        status: "Safety checklist signed",
+      },
+      {
+        time: "08:15",
+        cue: "C-08",
+        segment: "Final cue review with the show caller",
+        lead: "Show caller",
+        notes: "Walk the first 60 minutes cue by cue with AV, stage and registration heads present.",
+        status: "First hour locked",
+      },
+    ],
+  },
+  {
+    id: "registration-check-in",
+    name: "Registration & Check-in",
+    window: "T-30 to T+45 minutes",
+    intro: "The busiest 75 minutes of the day. The goal is a queue under four minutes and zero manual lookups at the desk.",
+    rows: [
+      {
+        time: "08:30",
+        cue: "C-10",
+        segment: "Doors open, badge scanning begins",
+        lead: "Registration lead",
+        notes: "Welcome playlist at -18 dB. Watch live arrival count on the dashboard, not the queue length.",
+        status: "Live arrivals: 0 → peak",
+      },
+      {
+        time: "08:40",
+        cue: "C-11",
+        segment: "Queue management kicks in",
+        lead: "Front-of-house lead",
+        notes: "Open the second rope line, move overflow to desk 3, target wait time under four minutes.",
+        status: "Desk 3 open",
+      },
+      {
+        time: "09:00",
+        cue: "C-12",
+        segment: "Walk-in and on-site payment desk opens",
+        lead: "Registration lead",
+        notes: "Card terminal 2 live, receipt printer loaded, 40 on-site tickets held in inventory.",
+        status: "On-site sales live",
+      },
+      {
+        time: "09:10",
+        cue: "C-13",
+        segment: "VIP and speaker escort to green room",
+        lead: "Speaker manager",
+        notes: "Use the quiet corridor route. VIP badges are pre-printed and held in a named envelope.",
+        status: "All speakers badged",
+      },
+      {
+        time: "09:20",
+        cue: "C-14",
+        segment: "House open announcement",
+        lead: "Show caller",
+        notes: "House lights to 70%, music down over 20 seconds, repeat the announcement on radio first.",
+        status: "Session check-in opens",
+      },
+      {
+        time: "09:25",
+        cue: "C-15",
+        segment: "Late-arrival desk consolidates",
+        lead: "Registration lead",
+        notes: "Close desks 1 and 2, keep desk 3 staffed until the keynote ends, log the arrival peak.",
+        status: "Peak arrivals logged",
+      },
+    ],
+  },
+  {
+    id: "opening-keynote",
+    name: "Opening Keynote",
+    window: "09:30 to 10:30",
+    intro: "The one block where every department is live at once. Cue calls come from the show caller only — not from the wings.",
+    rows: [
+      {
+        time: "09:30",
+        cue: "C-20",
+        segment: "Show start: walk-in music out, VT roll",
+        lead: "Show caller",
+        notes: "VT 1 runs 90 seconds, stage lights up at 85 seconds, host walks on the last beat.",
+        status: "Livestream confirmed",
+      },
+      {
+        time: "09:32",
+        cue: "C-21",
+        segment: "Host welcome and housekeeping",
+        lead: "Host",
+        notes: "Handheld 1, confidence monitor live, exits and app QR on screen 2.",
+        status: "Recording rolling",
+      },
+      {
+        time: "09:37",
+        cue: "C-22",
+        segment: "Keynote introduction",
+        lead: "Host",
+        notes: "Read the approved bio only. Handheld 1 stays on until the speaker is mic'd.",
+        status: "—",
+      },
+      {
+        time: "09:40",
+        cue: "C-23",
+        segment: "Keynote begins",
+        lead: "Keynote speaker",
+        notes: "Lapel 1, slides advance from stage clicker, backup clicker at the AV desk.",
+        status: "Q&A app open",
+      },
+      {
+        time: "10:05",
+        cue: "C-24",
+        segment: "Keynote Q&A",
+        lead: "Moderator",
+        notes: "Two roving mics in the aisles, questions pre-queued from the app, hard stop at 10:20.",
+        status: "Questions queued: 12",
+      },
+      {
+        time: "10:20",
+        cue: "C-25",
+        segment: "Thank-you and transition to break",
+        lead: "Host",
+        notes: "House lights to 100%, playlist back in, hold the stage clear for the room flip.",
+        status: "Break announced in app",
+      },
+      {
+        time: "10:30",
+        cue: "C-26",
+        segment: "Coffee break and expo opens",
+        lead: "Experience lead",
+        notes: "Expo AV loop running, three sponsor videos queued, catering doors held open.",
+        status: "Expo check-in live",
+      },
+    ],
+  },
+  {
+    id: "parallel-breakouts",
+    name: "Parallel Breakouts",
+    window: "10:50 to 15:30",
+    intro: "Four rooms, one clock. Every track producer reports room status on radio at the top of each block so the show caller can hold or cut.",
+    rows: [
+      {
+        time: "10:50",
+        cue: "C-30",
+        segment: "Track A session 1 starts",
+        lead: "Track producer A",
+        notes: "Room A: lapel plus two handhelds for audience questions, slides cached locally.",
+        status: "Room A check-in live",
+      },
+      {
+        time: "10:50",
+        cue: "C-31",
+        segment: "Track B session 1 starts",
+        lead: "Track producer B",
+        notes: "Room B: HDMI plus clicker, adapter kit at the desk, no lapel needed.",
+        status: "Room B check-in live",
+      },
+      {
+        time: "11:35",
+        cue: "C-32",
+        segment: "Room flip A to C",
+        lead: "Stage crew",
+        notes: "Ten minutes: reset 80 chairs to 60, swap door signage, clear the front row for the workshop.",
+        status: "Flip complete, 11:45",
+      },
+      {
+        time: "11:40",
+        cue: "C-33",
+        segment: "Track C workshop starts",
+        lead: "Track producer C",
+        notes: "Four tables, power strips at each, capacity cap enforced at the door by scanner count.",
+        status: "Capacity: 48 of 48",
+      },
+      {
+        time: "12:30",
+        cue: "C-34",
+        segment: "Lunch service and replay upload",
+        lead: "Content lead",
+        notes: "Recordings to the CMS within 30 minutes of each session ending; replay links appear on the portal.",
+        status: "Replays published: 6",
+      },
+      {
+        time: "13:30",
+        cue: "C-35",
+        segment: "Track A session 2",
+        lead: "Track producer A",
+        notes: "Fresh batteries in both handhelds at the break. Never reuse a mic without a battery swap.",
+        status: "Room A check-in live",
+      },
+      {
+        time: "14:25",
+        cue: "C-36",
+        segment: "Live poll on the main stage",
+        lead: "Engagement lead",
+        notes: "Poll pushed to the app and mirrored on screen 2, results held until the moderator asks for them.",
+        status: "Poll responses: 212",
+      },
+      {
+        time: "15:10",
+        cue: "C-37",
+        segment: "Breakouts close, rooms reset for closing",
+        lead: "Stage crew",
+        notes: "All rooms to theatre style, house doors propped, water restocked on the stage table.",
+        status: "All rooms ready",
+      },
+    ],
+  },
+  {
+    id: "closing-teardown",
+    name: "Closing & Teardown",
+    window: "15:30 to 18:00",
+    intro: "The closing block decides what people remember and the teardown decides what you can reuse. Both are cue-sheet work.",
+    rows: [
+      {
+        time: "15:30",
+        cue: "C-40",
+        segment: "Closing session starts",
+        lead: "Host",
+        notes: "Main stage reset, VT 2 loaded, house lights to 60% for the final block.",
+        status: "Live stream reconnected",
+      },
+      {
+        time: "15:45",
+        cue: "C-41",
+        segment: "Prize draw and sponsor thank-yous",
+        lead: "Sponsorship lead",
+        notes: "Sponsor logos on the loop, winner names pulled from the checked-in list only.",
+        status: "Lead capture synced",
+      },
+      {
+        time: "16:00",
+        cue: "C-42",
+        segment: "Closing keynote or fireside",
+        lead: "Speaker",
+        notes: "Lapel 2, backup handheld at the podium, hard stop at 16:25 for the farewell.",
+        status: "Recording rolling",
+      },
+      {
+        time: "16:25",
+        cue: "C-43",
+        segment: "Feedback prompt and farewell",
+        lead: "Host",
+        notes: "Survey QR on every screen for 90 seconds before the doors open — the highest response window of the day.",
+        status: "Survey QR on portal",
+      },
+      {
+        time: "16:35",
+        cue: "C-44",
+        segment: "Doors close, lost and found desk",
+        lead: "Front-of-house lead",
+        notes: "House lights full, check-out scan for CPD certificates, lost property logged with photos.",
+        status: "Check-out scans counted",
+      },
+      {
+        time: "16:45",
+        cue: "C-45",
+        segment: "Recording stop and backup verification",
+        lead: "AV lead",
+        notes: "Stop recording after the room clears, verify two backups before any card leaves the building.",
+        status: "2 backups verified",
+      },
+      {
+        time: "17:00",
+        cue: "C-46",
+        segment: "Vendor strike and asset count",
+        lead: "Ops manager",
+        notes: "PA off, screens down, count radios, scanners and printers against the manifest.",
+        status: "Equipment manifest signed",
+      },
+      {
+        time: "17:30",
+        cue: "C-47",
+        segment: "Venue handover and final walkthrough",
+        lead: "Ops manager",
+        notes: "Every room cleared, damages photographed and logged before the venue lead signs off.",
+        status: "Handover complete",
+      },
+      {
+        time: "18:00",
+        cue: "C-48",
+        segment: "Post-show debrief scheduled",
+        lead: "Show caller",
+        notes: "Send the debrief invite within 24 hours while the detail is still fresh.",
+        status: "Attendance report exported",
+      },
+    ],
+  },
+];
+
+const cueCount = phases.reduce((total, phase) => total + phase.rows.length, 0);
+
+const faqs = [
+  {
+    q: "What is a run of show?",
+    a: "A run of show is the production schedule for an event day. It lists every cue in time order with the segment, the person responsible, the stage or AV instruction, and the current status. The agenda tells attendees what is happening; the run of show tells the crew exactly when to make it happen.",
+  },
+  {
+    q: "How is a run of show different from an event agenda?",
+    a: "The agenda is attendee-facing and session-level: title, speaker, track, room. The run of show is crew-facing and cue-level: walk-in music out, VT roll, mic handover, room flip. One agenda block often becomes five or six cues — a 40-minute keynote is a start cue, an introduction cue, a Q&A cue and a transition cue.",
+  },
+  {
+    q: "Who should own the run of show on event day?",
+    a: "One person: the show caller. They hold the master document, call cues over radio, and are the only person who can move a time. Everyone else reads it, nobody else edits it during the show. Changes are logged with initials and a timestamp so the post-event debrief can reconstruct what actually happened.",
+  },
+  {
+    q: "How detailed should each cue be?",
+    a: "One row per discrete action, three to ten minutes apart on stage and fifteen to thirty minutes apart during build. Each row needs a named owner and an instruction specific enough to be executed without asking a question — \"house lights to 70%, music down over 20 seconds\" rather than \"start the session\".",
+  },
+  {
+    q: "Should I use 24-hour time or AM/PM?",
+    a: "Use 24-hour time in the production document and add T-minus offsets next to the doors-open time. International crews, AV vendors and venue staff all read 24-hour time without ambiguity, and T-minus offsets make it obvious what is fixed and what moves when doors slip.",
+  },
+  {
+    q: "How do I keep the run of show accurate during the event?",
+    a: "Treat it as a versioned document, not a file. Add a status column that mirrors live numbers — arrivals scanned, session check-in counts, portal publish state — and run a fifteen-minute production huddle at every break where each track producer reports room status. Update the version number at each huddle so radio calls reference a document everyone is actually looking at.",
+  },
+  {
+    q: "What should the check-in and portal status column track?",
+    a: "Three things: planned versus live attendance from badge scans, session-level check-in counts for capacity and no-show decisions, and whether the attendee portal reflects the current programme. If the status column is only updated at the end of the day it is a report, not a cue sheet.",
+  },
+  {
+    q: "Can I download this run of show as CSV or Markdown?",
+    a: "Yes. Both buttons export the full cue table including the phase headings: Copy Markdown pastes cleanly into Notion, GitHub or a docs tool, and Download CSV opens in Sheets or Excel with UTF-8 encoding so the dashes and check marks survive.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to run an event with a cue-by-cue run of show",
+  description:
+    "Use a production run of show to keep an event day on schedule, with one owner, numbered cues and a live status column.",
+  totalTime: "PT60M",
+  step: [
+    {
+      "@type": "HowToStep",
+      name: "Name a single show caller",
+      text: "One person holds the master document and calls every cue over radio. No one else edits times during the show.",
+    },
+    {
+      "@type": "HowToStep",
+      name: "Number cues in blocks of ten",
+      text: "Use C-10, C-20, C-30 so a late addition can become C-11 without renumbering the rest of the day.",
+    },
+    {
+      "@type": "HowToStep",
+      name: "Attach an owner and an AV instruction to every row",
+      text: "Each cue needs a named lead and an instruction specific enough to execute without asking a follow-up question.",
+    },
+    {
+      "@type": "HowToStep",
+      name: "Mirror live status into the sheet",
+      text: "Track arrivals, session check-in counts and portal publish state in the last column so the document reflects reality, not the plan.",
+    },
+    {
+      "@type": "HowToStep",
+      name: "Debrief within 24 hours",
+      text: "Review which cues slipped and why while the detail is fresh, then carry the fixes into the next event's version.",
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  title={title}
+  description={description}
+  canonical="https://eventhex.ai/templates/run-of-show-template/"
+  ogType="article"
+  modifiedTime="2026-12-01T00:00:00Z"
+  footerCtaTitle="Run the day from live data, not a spreadsheet"
+  footerCtaButtonText="See event check-in"
+  footerCtaHref="/event-check-in/"
+  footerCtaSecondaryButtonText="Explore the dashboard"
+  footerCtaSecondaryHref="/centralized-dashboard/"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(howToSchema)} />
+  </Fragment>
+
+  <!-- Hero -->
+  <section class="ros-hero ds-stage">
+    <div class="ds-container">
+      <div class="ros-hero__panel ds-glass">
+        <p class="ds-eyebrow">Free template · {cueCount} production cues</p>
+        <h1 class="ds-h1">Event <span class="ds-hl">Run-of-Show Template</span></h1>
+        <p class="ros-hero__intro">
+          A cue-by-cue production sheet for the whole event day — pre-doors, registration and
+          check-in, the opening keynote, parallel breakouts, and closing through teardown. Every cue
+          has a time, a number, a named owner, a stage or AV instruction and a live status column.
+          Copy it as Markdown or download the CSV and run your day from it.
+        </p>
+        <div class="ros-hero__facts">
+          <span>{cueCount} cues</span>
+          <span>5 phases · 05:30–18:00</span>
+          <span>Markdown + CSV</span>
+          <span>No sign-up</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cue sheet -->
+  <section class="ros-sheet">
+    <div class="ds-container">
+      <div class="ros-toolbar">
+        <div class="ros-toolbar__buttons">
+          <button
+            type="button"
+            class="ros-btn ros-btn--primary"
+            data-copy
+            data-title="Event Run-of-Show Template"
+          >
+            Copy Markdown
+          </button>
+          <button type="button" class="ros-btn ros-btn--ghost" data-download data-file="eventhex-run-of-show.csv">
+            Download CSV
+          </button>
+        </div>
+        <span class="ros-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <nav class="ros-phases" aria-label="Jump to a run-of-show phase">
+        {phases.map((phase) => (
+          <a href={`#${phase.id}`}>{phase.name}</a>
+        ))}
+      </nav>
+
+      <div class="ros-tablewrap">
+        <table class="ros-table">
+          <caption class="ros-caption">
+            Event run of show — full production cue sheet with owners, stage and AV notes, and check-in status
+          </caption>
+          <thead>
+            <tr>
+              {columns.map((column) => <th scope="col">{column}</th>)}
+            </tr>
+          </thead>
+          {phases.map((phase) => (
+            <tbody id={phase.id}>
+              <tr class="ros-phase">
+                <th scope="colgroup" colspan={columns.length}>
+                  <span class="ros-phase__name">{phase.name}</span>
+                  <span class="ros-phase__window">· {phase.window}</span>
+                </th>
+              </tr>
+              <tr class="ros-phase__intro">
+                <td colspan={columns.length}>{phase.intro}</td>
+              </tr>
+              {phase.rows.map((row) => (
+                <tr>
+                  <td data-col="time" data-label={columns[0]}>{row.time}</td>
+                  <td data-col="cue" data-label={columns[1]}>{row.cue}</td>
+                  <td data-col="segment" data-label={columns[2]}>{row.segment}</td>
+                  <td data-col="lead" data-label={columns[3]}>{row.lead}</td>
+                  <td data-col="notes" data-label={columns[4]}>{row.notes}</td>
+                  <td data-col="status" data-label={columns[5]}>{row.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+
+      <p class="ros-footnote">
+        Times are a worked example for a single-day, single-venue conference with doors at 08:30.
+        Shift the whole sheet by the difference between your doors-open time and 08:30 — every
+        pre-doors cue is written as a T-minus offset, so it moves with the doors.
+      </p>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="ros-method">
+    <div class="ds-container ros-method__inner">
+      <h2 class="ds-h2">Four rules that keep a run of show <span class="ds-hl">honest on the day</span></h2>
+      <p class="ros-lead">
+        A run of show usually fails for one of four reasons: too many owners, cue numbers that cannot
+        absorb a change, times that are ambiguous, or a status column nobody updates. Each rule below
+        removes one of those failure modes.
+      </p>
+      <div class="ros-grid">
+        <article class="ros-card">
+          <span class="ros-card__num">01</span>
+          <h3 class="ds-h3 ds-h3--sm">One document, one owner</h3>
+          <p>
+            The show caller holds the master. Track producers, AV and registration read it and report
+            into it, but only the show caller moves a time. Two owners means two truths, and the crew
+            will follow whichever one is louder on the radio.
+          </p>
+        </article>
+        <article class="ros-card">
+          <span class="ros-card__num">02</span>
+          <h3 class="ds-h3 ds-h3--sm">Number cues in blocks of ten</h3>
+          <p>
+            C-10, C-20, C-30 leaves nine slots between every existing cue. When the sponsor asks for a
+            five-minute slot after the keynote, it becomes C-26 and nothing downstream is renumbered
+            mid-show.
+          </p>
+        </article>
+        <article class="ros-card">
+          <span class="ros-card__num">03</span>
+          <h3 class="ds-h3 ds-h3--sm">Absolute time plus T-minus</h3>
+          <p>
+            Write 09:30 next to T+60 so the cue survives a late doors-open. If the venue opens 20
+            minutes late, the pre-doors phase compresses against the fixed keynote rather than
+            silently pushing the whole day.
+          </p>
+        </article>
+        <article class="ros-card">
+          <span class="ros-card__num">04</span>
+          <h3 class="ds-h3 ds-h3--sm">Status is live, not retrospective</h3>
+          <p>
+            The last column should change during the event: arrivals scanned, session check-in counts,
+            replays published. A status column filled in at 18:00 is a report, and reports do not help
+            a show caller decide whether to hold a room.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Status column explained -->
+  <section class="ros-status-section">
+    <div class="ds-container ros-status__inner">
+      <div>
+        <h2 class="ds-h2">What belongs in the <span class="ds-hl">status column</span></h2>
+        <p class="ros-lead">
+          The status column is where the production sheet meets your event platform. Instead of
+          guessing, the show caller reads the same numbers the registration desk and the attendee app
+          already see.
+        </p>
+        <ul class="ros-list">
+          <li>
+            <strong>Arrivals vs planned.</strong> Badge scans per minute against the registration
+            curve, so queue staff are moved before the queue forms.
+          </li>
+          <li>
+            <strong>Session check-in counts.</strong> Live attendance per room, which decides whether
+            a breakout holds at capacity, opens standing room or is cut from the replay list.
+          </li>
+          <li>
+            <strong>Portal publish state.</strong> Whether the change you just made is actually visible
+            to attendees in the app and on the event site.
+          </li>
+          <li>
+            <strong>Replay and certificate readiness.</strong> Recordings uploaded, certificates issued —
+            the two post-event deliverables attendees ask about first.
+          </li>
+        </ul>
+      </div>
+      <aside class="ros-linkcard">
+        <h3>Make the status column real</h3>
+        <p>
+          EventHex Scanner checks attendees in offline, syncs when the network returns, and pushes
+          arrivals into a live dashboard your show caller can read on a second screen.
+        </p>
+        <a href="/event-check-in/" class="ros-linkcard__link">Event check-in software →</a>
+        <a href="/centralized-dashboard/" class="ros-linkcard__link">Centralized event dashboard →</a>
+        <a href="/session-management/" class="ros-linkcard__link">Session and agenda management →</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Bridge -->
+  <section class="ros-bridge ds-night">
+    <div class="ds-container ros-bridge__inner">
+      <div>
+        <p class="ds-eyebrow">From cue sheet to live control room</p>
+        <h2 class="ds-h2">A cue sheet tells you what should happen. Live data tells you what is happening.</h2>
+        <p>
+          The run of show stops being a guess the moment arrivals, session check-ins and portal status
+          come from the same system that issued the tickets. EventHex keeps registration, scanning,
+          sessions and the attendee app on one record, so the numbers in your status column are the
+          numbers on the door.
+        </p>
+        <div class="ros-bridge__btns">
+          <a href="/event-check-in/" class="ds-btn">Explore event check-in</a>
+          <a href="/centralized-dashboard/" class="ds-btn--light">See the dashboard</a>
+        </div>
+      </div>
+      <aside class="ros-bridge__aside ds-glass-dark">
+        <h3>Pair this with</h3>
+        <ul>
+          <li><a href="/templates/conference-agenda-template/">Conference agenda templates →</a></li>
+          <li><a href="/templates/">All event planning templates →</a></li>
+          <li><a href="/blog/event-planning-checklist/">Event planning checklist →</a></li>
+          <li><a href="/event-notifications/">Event notifications →</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="ros-faq ds-stage">
+    <div class="ds-container">
+      <h2 class="ds-h2">Run-of-show <span class="ds-hl">questions</span></h2>
+      <div class="ros-faq__list">
+        {faqs.map((f) => (
+          <details class="ros-faq__item ds-glass">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</MarketingLayout>
+
+<style>
+  .ros-hero {
+    padding: clamp(48px, 7vw, 96px) 24px clamp(40px, 5vw, 64px);
+  }
+  .ros-hero__panel {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: clamp(32px, 5vw, 60px) clamp(20px, 4vw, 56px);
+    text-align: center;
+    border-radius: var(--ds-r-2xl);
+  }
+  .ros-hero__panel .ds-eyebrow {
+    margin: 0 0 14px;
+  }
+  .ros-hero h1 {
+    margin: 0 0 20px;
+  }
+  .ros-hero__intro {
+    max-width: 720px;
+    margin: 0 auto 26px;
+    font-size: 1.06rem;
+    line-height: 1.7;
+    color: var(--ds-body);
+  }
+  .ros-hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .ros-hero__facts span {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ds-sub);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--ds-line);
+    border-radius: 999px;
+    padding: 6px 14px;
+  }
+
+  /* Sheet */
+  .ros-sheet {
+    background: var(--ds-white);
+    padding: clamp(32px, 5vw, 56px) 24px var(--ds-section-y);
+  }
+  .ros-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1180px;
+    margin: 0 auto 16px;
+  }
+  .ros-toolbar__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ros-btn {
+    font-family: var(--ds-font-body);
+    font-size: 0.86rem;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .ros-btn--primary {
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    border: 1px solid var(--ds-blue);
+  }
+  .ros-btn--primary:hover {
+    background: var(--ds-blue-hover);
+    border-color: var(--ds-blue-hover);
+  }
+  .ros-btn--ghost {
+    background: var(--ds-white);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-line-strong);
+  }
+  .ros-btn--ghost:hover {
+    border-color: var(--ds-blue);
+    color: var(--ds-blue);
+  }
+  .ros-btn:focus-visible {
+    outline: 2px solid var(--ds-blue);
+    outline-offset: 2px;
+  }
+  .ros-status {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ds-success);
+    min-height: 1em;
+  }
+
+  .ros-phases {
+    max-width: 1180px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ros-phases a {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ds-sub);
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    border-radius: 999px;
+    padding: 7px 14px;
+    text-decoration: none;
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+  .ros-phases a:hover {
+    border-color: var(--ds-blue);
+    color: var(--ds-blue);
+  }
+
+  .ros-tablewrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    overflow-x: auto;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-md);
+  }
+  .ros-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 1080px;
+  }
+  .ros-caption {
+    caption-side: top;
+    text-align: left;
+    padding: 12px 16px 0;
+    font-size: 0.74rem;
+    color: var(--ds-muted);
+  }
+  .ros-table thead th {
+    background: var(--ds-surface-tab);
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ds-muted);
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--ds-line);
+    white-space: nowrap;
+  }
+  .ros-table tbody {
+    scroll-margin-top: 90px;
+  }
+  .ros-phase th {
+    position: sticky;
+    top: 0;
+    background: var(--ds-night-bg);
+    color: var(--ds-on-night);
+    text-align: left;
+    padding: 11px 12px;
+    font-weight: 500;
+  }
+  .ros-phase__name {
+    font-family: var(--ds-font-heading);
+    font-size: 0.92rem;
+    margin-right: 10px;
+  }
+  .ros-phase__window {
+    font-size: 0.72rem;
+    color: var(--ds-on-night-muted);
+    font-weight: 400;
+  }
+  .ros-phase__intro td {
+    padding: 10px 12px;
+    background: var(--ds-surface);
+    color: var(--ds-sub);
+    font-size: 0.8rem;
+    line-height: 1.55;
+    border-bottom: 1px solid var(--ds-line);
+  }
+  .ros-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ds-line);
+    color: var(--ds-body);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+  .ros-table td[data-col="time"] {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-ink);
+    font-weight: 500;
+  }
+  .ros-table td[data-col="cue"] {
+    white-space: nowrap;
+    color: var(--ds-blue);
+    font-weight: 500;
+  }
+  .ros-table td[data-col="segment"] {
+    color: var(--ds-ink);
+    min-width: 190px;
+  }
+  .ros-table td[data-col="notes"] {
+    min-width: 280px;
+  }
+  .ros-table td[data-col="status"] {
+    min-width: 150px;
+    color: var(--ds-sub);
+  }
+  .ros-footnote {
+    max-width: 1180px;
+    margin: 16px auto 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ds-muted);
+  }
+
+  /* Method */
+  .ros-method {
+    background: var(--ds-surface);
+    padding: var(--ds-section-y) 24px;
+  }
+  .ros-method__inner {
+    max-width: 920px;
+  }
+  .ros-method h2 {
+    margin: 0 0 18px;
+  }
+  .ros-lead {
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--ds-body);
+    margin: 0 0 30px;
+    max-width: 760px;
+  }
+  .ros-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .ros-card {
+    background: var(--ds-white);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-lg);
+    padding: 22px 24px;
+  }
+  .ros-card__num {
+    display: inline-block;
+    font-family: var(--ds-font-heading);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ds-blue);
+    background: var(--ds-surface-tint);
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-bottom: 12px;
+  }
+  .ros-card h3 {
+    margin: 0 0 10px;
+  }
+  .ros-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ds-body);
+  }
+
+  /* Status section */
+  .ros-status-section {
+    background: var(--ds-white);
+    padding: var(--ds-section-y) 24px;
+  }
+  .ros-status__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+    max-width: 1040px;
+  }
+  .ros-status__inner h2 {
+    margin: 0 0 18px;
+  }
+  .ros-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .ros-list li {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ds-body);
+    padding-left: 18px;
+    border-left: 2px solid var(--ds-line-strong);
+  }
+  .ros-list strong {
+    color: var(--ds-ink);
+    font-weight: 500;
+  }
+  .ros-linkcard {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-lg);
+    padding: 24px 26px;
+  }
+  .ros-linkcard h3 {
+    font-family: var(--ds-font-heading);
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--ds-ink);
+    margin: 0 0 10px;
+  }
+  .ros-linkcard p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--ds-body);
+    margin: 0 0 16px;
+  }
+  .ros-linkcard__link {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ds-blue);
+    text-decoration: none;
+    padding: 7px 0;
+    border-top: 1px solid var(--ds-line);
+  }
+  .ros-linkcard__link:hover {
+    text-decoration: underline;
+  }
+
+  /* Bridge */
+  .ros-bridge {
+    padding: var(--ds-section-y) 24px;
+  }
+  .ros-bridge__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    max-width: 1040px;
+  }
+  .ros-bridge__inner .ds-eyebrow {
+    margin: 0 0 12px;
+  }
+  .ros-bridge__inner h2 {
+    margin: 0 0 16px;
+  }
+  .ros-bridge__inner p {
+    color: var(--ds-on-night-body);
+    line-height: 1.75;
+    margin: 0 0 24px;
+  }
+  .ros-bridge__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ros-bridge__aside {
+    border-radius: var(--ds-r-lg);
+    padding: 24px 26px;
+  }
+  .ros-bridge__aside h3 {
+    margin: 0 0 14px;
+    font-family: var(--ds-font-heading);
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--ds-on-night);
+  }
+  .ros-bridge__aside ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .ros-bridge__aside a {
+    color: var(--ds-on-night-accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .ros-bridge__aside a:hover {
+    text-decoration: underline;
+  }
+
+  /* FAQ */
+  .ros-faq {
+    padding: var(--ds-section-y) 24px;
+  }
+  .ros-faq h2 {
+    text-align: center;
+    margin: 0 0 32px;
+  }
+  .ros-faq__list {
+    max-width: 820px;
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+  }
+  .ros-faq__item {
+    border-radius: var(--ds-r-md);
+    padding: 0 24px;
+  }
+  .ros-faq__item summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 0;
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--ds-ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .ros-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .ros-faq__item summary::after {
+    content: "+";
+    font-size: 1.3rem;
+    color: var(--ds-blue);
+    flex-shrink: 0;
+  }
+  .ros-faq__item[open] summary::after {
+    content: "\2212";
+  }
+  .ros-faq__item p {
+    margin: 0 0 18px;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--ds-body);
+  }
+
+  @media (max-width: 900px) {
+    .ros-grid {
+      grid-template-columns: 1fr;
+    }
+    .ros-status__inner,
+    .ros-bridge__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .ros-hero {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .ros-btn {
+      flex: 1 1 45%;
+    }
+
+    /* Stack each cue into a readable card instead of a sideways scroll. */
+    .ros-tablewrap {
+      overflow-x: visible;
+      border: none;
+    }
+    .ros-caption {
+      padding: 0 0 8px;
+    }
+    .ros-table {
+      min-width: 0;
+      font-size: 0.85rem;
+    }
+    .ros-table thead {
+      display: none;
+    }
+    .ros-table tbody tr:not(.ros-phase):not(.ros-phase__intro) {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 10px;
+      align-items: baseline;
+      row-gap: 2px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--ds-line);
+    }
+    .ros-table tbody tr:not(.ros-phase):not(.ros-phase__intro) td {
+      padding: 0;
+      border-bottom: none;
+    }
+    .ros-table td[data-col="time"] {
+      grid-column: 1;
+      grid-row: 1;
+      color: var(--ds-blue);
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+    }
+    .ros-table td[data-col="cue"] {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      font-size: 0.72rem;
+      color: var(--ds-muted);
+    }
+    .ros-table td[data-col="segment"] {
+      grid-column: 1 / -1;
+      min-width: 0;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .ros-table td[data-col="lead"],
+    .ros-table td[data-col="notes"],
+    .ros-table td[data-col="status"] {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+    .ros-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ds-muted);
+      margin-top: 4px;
+    }
+    .ros-table td[data-col="time"]::before,
+    .ros-table td[data-col="cue"]::before,
+    .ros-table td[data-col="segment"]::before {
+      display: none;
+    }
+    .ros-phase {
+      display: block;
+      margin-top: 10px;
+    }
+    .ros-phase th {
+      position: static;
+      display: block;
+      width: 100%;
+      border-radius: 0;
+    }
+    .ros-phase__intro {
+      display: block;
+    }
+    .ros-phase__intro td {
+      display: block;
+      width: 100%;
+    }
+    .ros-footnote {
+      margin-top: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ros-btn,
+    .ros-phases a {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const cellText = (cell: Element) => (cell.textContent || "").replace(/\s+/g, " ").trim();
+
+  const cueRows = () => {
+    const table = document.querySelector<HTMLTableElement>(".ros-table");
+    if (!table) return [] as string[][];
+    return Array.from(table.querySelectorAll("tr"))
+      // Phase descriptions are on-page context, not cue rows — keep exports tabular.
+      .filter((tr) => !tr.classList.contains("ros-phase__intro"))
+      .map((tr) => Array.from(tr.querySelectorAll("th, td")).map(cellText));
+  };
+
+  const toMarkdown = (rows: string[][]) => {
+    if (rows.length === 0) return "";
+    const escapeCell = (value: string) => value.replace(/\|/g, "\\|");
+    const line = (cells: string[]) => `| ${cells.map(escapeCell).join(" | ")} |`;
+    const divider = (count: number) => `| ${Array.from({ length: count }, () => "---").join(" | ")} |`;
+
+    const [header, ...body] = rows;
+    const out = [line(header), divider(header.length)];
+    for (const row of body) {
+      if (row.length === 1) {
+        out.push("", `**${row[0]}**`, "", line(header), divider(header.length));
+      } else {
+        out.push(line(row));
+      }
+    }
+    return out.join("\n");
+  };
+
+  const toCsv = (rows: string[][]) => {
+    const width = rows[0]?.length || 0;
+    return rows
+      .map((row) => {
+        const cells = row.length === 1 && width > 1 ? [row[0], ...Array(width - 1).fill("")] : row;
+        return cells.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(",");
+      })
+      .join("\r\n");
+  };
+
+  const copyText = async (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    document.execCommand("copy");
+    document.body.removeChild(helper);
+  };
+
+  const announce = (message: string) => {
+    const status = document.querySelector<HTMLElement>(".ros-status");
+    if (!status) return;
+    status.textContent = message;
+    window.setTimeout(() => {
+      if (status.textContent === message) status.textContent = "";
+    }, 2600);
+  };
+
+  document.querySelector<HTMLButtonElement>("[data-copy]")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const title = button.dataset.title || "Event Run-of-Show Template";
+    const markdown = `# ${title}\n\n${toMarkdown(cueRows())}\n\n_Source: https://eventhex.ai${window.location.pathname} — free to copy and adapt._\n`;
+    try {
+      await copyText(markdown);
+      announce("Markdown copied");
+    } catch {
+      announce("Copy failed — select the table manually");
+    }
+  });
+
+  document.querySelector<HTMLButtonElement>("[data-download]")?.addEventListener("click", (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const csv = toCsv(cueRows());
+    const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = button.dataset.file || "eventhex-run-of-show.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    announce("CSV downloaded");
+  });
+</script>
