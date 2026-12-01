@@ -14,12 +14,35 @@ function whatsappFor(topic: string): string {
   return WHATSAPP_BASE + encodeURIComponent("Hi! I'd like a custom pricing quote for EventHex (" + topic + ").");
 }
 
+/* Inline icon set — static strings, rendered with set:html so each list item stays data-driven. */
+const ICONS = {
+  singleEvent: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/><path d="M12 13.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3.9-1.9Z"/></svg>`,
+  multiEvent: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M8 8.5V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.5"/><path d="M7 12.5h5M7 16h3"/></svg>`,
+  enterprise: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6.5A2.5 2.5 0 0 1 6.5 4h6A2.5 2.5 0 0 1 15 6.5V21"/><path d="M15 10h3.5A2.5 2.5 0 0 1 21 12.5V21M2.5 21h19"/><path d="M7.5 8h4M7.5 11.5h4M7.5 15h4M18 14h.01M18 17.5h.01"/></svg>`,
+  ticket: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a2.75 2.75 0 0 0 0 5.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-1.75a2.75 2.75 0 0 0 0-5.5V8.5Z"/><path d="M14.5 10.5h3M14.5 13.5h3"/></svg>`,
+  qr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8.5" y="8.5" width="3" height="3" rx="0.6"/><rect x="13" y="13" width="2.5" height="2.5" rx="0.6"/><path d="M13 8.5h2.5V11M8.5 13v2.5H11"/></svg>`,
+  camera: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z"/><circle cx="12" cy="12.5" r="3.2"/><path d="M18.5 3.5l.4 1.3 1.3.4-1.3.4-.4 1.3-.4-1.3-1.3-.4 1.3-.4.4-1.3Z"/></svg>`,
+  whatsappBubble: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M9.4 9c.2-.5.6-.6.9-.6h.4c.2 0 .4 0 .6.4l.7 1.6c.1.2 0 .5-.2.7l-.5.5c-.1.1-.2.3-.1.5.3.7 1.1 1.5 1.9 1.8.2.1.4 0 .5-.1l.5-.5c.2-.2.5-.3.7-.2l1.6.7c.3.1.4.4.4.6 0 .7-.5 1.4-1.2 1.6-.5.1-1.2 0-2.2-.4-1.6-.7-2.9-2.2-3.4-3.6-.3-.8-.3-1.6 0-2.1Z"/></svg>`,
+  mobile: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M10.5 18h3M12 6.5h.01"/></svg>`,
+  booth: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9.5"/><path d="M3 9.5 5 4h14l2 5.5a2.6 2.6 0 0 1-4.6 2.2 2.6 2.6 0 0 1-4.4 0 2.6 2.6 0 0 1-4.4 0A2.6 2.6 0 0 1 3 9.5Z"/><path d="M9.5 20v-5h5v5"/></svg>`,
+  microphone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>`,
+  award: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/><path d="M12 6.8l.6 1.3 1.4.2-1 .9.2 1.4-1.2-.7-1.2.7.2-1.4-1-.9 1.4-.2.6-1.3Z"/></svg>`,
+  users: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V19"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M17 11a3 3 0 1 0 0-6M21 19v-1.5a4 4 0 0 0-3-3.87"/></svg>`,
+  grid: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>`,
+  headset: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M20 19a3 3 0 0 1-3 3h-3"/></svg>`,
+  whatsapp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2.02c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2.1 22.1l5.36-1.4a9.86 9.86 0 0 0 4.58 1.17h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.65-1.03-5.14-2.9-7.01a9.82 9.82 0 0 0-7.01-2.94Zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.81.83-3.03-.2-.31a8.15 8.15 0 0 1-1.25-4.36c0-4.52 3.68-8.2 8.21-8.2 2.19 0 4.25.86 5.8 2.41a8.15 8.15 0 0 1 2.4 5.8c0 4.53-3.68 8.21-8.2 8.21Zm4.5-6.14c-.25-.13-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.04-.39-1.98-1.23-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.25-.85.84-.85 2.05 0 1.2.87 2.37.99 2.53.13.17 1.72 2.62 4.16 3.68.59.25 1.04.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.67-1.18.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29Z"/></svg>`,
+};
+
 const packages = [
   {
     slug: "single-flagship-event",
     tag: "One event, full focus",
     name: "Single Flagship Event",
     audience: "Conferences, summits, expos and awards that need one flawless run of show.",
+    icon: ICONS.singleEvent,
+    featured: false,
+    cadence: "single-event",
+    modules: ["registration-ticketing", "qr-checkin-badges", "mobile-app", "ai-session-recap", "whatsapp-concierge"],
     scope: [
       "Event Registration & Ticketing with your own payment gateway",
       "QR Check-in & Onsite Badge Printing",
@@ -34,6 +57,17 @@ const packages = [
     tag: "Recurring programmes",
     name: "Multi-Event / Annual",
     audience: "Associations, universities and corporate teams running a calendar of events.",
+    icon: ICONS.multiEvent,
+    featured: true,
+    cadence: "multi-event-annual",
+    modules: [
+      "registration-ticketing",
+      "qr-checkin-badges",
+      "instasnap",
+      "exhibitor-sponsor-portals",
+      "certificate-builder",
+      "mobile-app",
+    ],
     scope: [
       "Everything in a single flagship event",
       "Multi-event workspace with shared templates and reporting",
@@ -48,6 +82,17 @@ const packages = [
     tag: "Agencies & enterprises",
     name: "Enterprise & Agency White-Label",
     audience: "Agencies and enterprise teams running many brands, clients and venues.",
+    icon: ICONS.enterprise,
+    featured: false,
+    cadence: "white-label-agency",
+    modules: [
+      "registration-ticketing",
+      "qr-checkin-badges",
+      "exhibitor-sponsor-portals",
+      "mobile-app",
+      "certificate-builder",
+      "ai-session-recap",
+    ],
     scope: [
       "Multi-event workspaces for each client or brand",
       "White-label event apps and portals under your own identity",
@@ -60,75 +105,94 @@ const packages = [
 ];
 
 const scales = [
-  { slug: "under-500", label: "Under 500", note: "Single-track, focused audience" },
-  { slug: "500-2000", label: "500–2,000", note: "Multi-session conference" },
-  { slug: "2000-10000", label: "2,000–10,000", note: "Multi-track expo" },
-  { slug: "10000-plus", label: "10,000+ / Multi-track Expo", note: "Large-scale, high-throughput" },
+  { slug: "under-500", label: "Under 500", note: "Single-track audience", selected: false },
+  { slug: "500-2000", label: "500–2,000", note: "Multi-session event", selected: true },
+  { slug: "2000-10000", label: "2,000–10,000", note: "Multi-track expo", selected: false },
+  { slug: "10000-plus", label: "10,000+", note: "Peak throughput", selected: false },
 ];
 
 const modules = [
   {
     slug: "registration-ticketing",
     label: "Event Registration & Ticketing",
-    note: "Branded registration forms, ticket tiers and order management.",
+    note: "Branded forms, tiers and orders",
+    icon: ICONS.ticket,
+    selected: true,
   },
   {
     slug: "qr-checkin-badges",
     label: "QR Check-in & Onsite Badge Printing",
-    note: "Scan-to-check-in desks and badge printing at the venue.",
+    note: "Scan-to-check-in, onsite badges",
+    icon: ICONS.qr,
+    selected: true,
   },
   {
     slug: "instasnap",
     label: "AI Photo Gallery (InstaSnap)",
-    note: "Face-matched event photos for attendees, speakers and sponsors.",
+    note: "Face-matched event photo delivery",
+    icon: ICONS.camera,
+    selected: false,
   },
   {
     slug: "whatsapp-concierge",
     label: "WhatsApp Event Concierge",
-    note: "Attendee questions and event updates inside WhatsApp.",
+    note: "Attendee Q&A and updates in chat",
+    icon: ICONS.whatsappBubble,
+    selected: false,
   },
   {
     slug: "mobile-app",
     label: "Event Mobile App & Networking",
-    note: "Branded app with agenda, profiles and matchmaking.",
+    note: "Branded agenda and matchmaking",
+    icon: ICONS.mobile,
+    selected: false,
   },
   {
     slug: "exhibitor-sponsor-portals",
     label: "Exhibitor & Sponsor Portals",
-    note: "Self-service portals for booth and sponsor deliverables.",
+    note: "Booth and sponsor deliverables",
+    icon: ICONS.booth,
+    selected: false,
   },
   {
     slug: "ai-session-recap",
     label: "AI Session Recap & Live Transcription",
-    note: "Live transcription and AI summaries after each session.",
+    note: "Live transcription, AI summaries",
+    icon: ICONS.microphone,
+    selected: false,
   },
   {
     slug: "certificate-builder",
     label: "Certificate Builder",
-    note: "Named certificates delivered by email and WhatsApp.",
+    note: "Certificates by email and WhatsApp",
+    icon: ICONS.award,
+    selected: false,
   },
 ];
 
 const cadences = [
-  { slug: "single-event", label: "Single Event", note: "One flagship run of show" },
-  { slug: "multi-event-annual", label: "Multi-Event / Annual", note: "A calendar of recurring events" },
-  { slug: "white-label-agency", label: "White-Label / Agency", note: "Many brands or clients" },
+  { slug: "single-event", label: "Single Event", note: "One flagship run of show", selected: true },
+  { slug: "multi-event-annual", label: "Multi-Event / Annual", note: "A calendar of recurring events", selected: false },
+  { slug: "white-label-agency", label: "White-Label / Agency", note: "Many brands or clients", selected: false },
 ];
 
 const pricingDrivers = [
   {
     num: "01",
     title: "Attendee scale & frequency",
+    icon: ICONS.users,
     body: "Registration volume, check-in throughput, app usage and the number of events you run each year determine the capacity your workspace needs.",
   },
   {
     num: "02",
     title: "Activated modules",
+    icon: ICONS.grid,
     body: "You pay for the modules you switch on. Start with registration and check-in, then add the mobile app, AI recap, photo gallery or exhibitor portals when your programme calls for them.",
   },
   {
     num: "03",
     title: "Onboarding & onsite support",
+    icon: ICONS.headset,
     body: "From guided setup for your team to a dedicated crew at the registration desk, the level of hands-on support is scoped into the quote.",
   },
 ];
@@ -209,66 +273,59 @@ const faqSchema = {
 
   <div class="pricing-page">
     <!-- Hero -->
-    <section class="pricing-hero ds-stage">
-      <div class="ds-container">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <p class="ds-eyebrow hero-eyebrow">Pricing &amp; custom quotes</p>
-            <h1 class="ds-h1 hero-title">
-              EventHex Pricing, Built Around <span class="ds-hl">Your Event Scope</span>
-            </h1>
-            <p class="hero-lead">
-              There is no single price list, because no two events carry the same scope. Your quote is
-              built from three things: the attendee volume you support, the modules you switch on, and
-              the onboarding and onsite support your team needs.
-            </p>
-            <div class="hero-actions">
-              <a class="ds-btn" href="/book-a-demo/?source=pricing">Book a Demo for Custom Pricing</a>
-              <a
-                class="ds-btn ds-btn--ghost"
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-wa-track="pricing_hero"
-              >
-                Get a Real-Time Quote on WhatsApp
-              </a>
-            </div>
-            <p class="hero-note">
-              Prefer to configure first? <a href="#scope-builder">Build your scope in three steps</a> and
-              carry it straight into WhatsApp or a demo call.
-            </p>
+    <section class="pricing-hero">
+      <div class="hero-mesh" aria-hidden="true"></div>
+      <div class="ds-container hero-container">
+        <div class="hero-center">
+          <p class="hero-eyebrow">
+            <span class="hero-eyebrow__dot" aria-hidden="true"></span>
+            Custom-Scoped · Modular Event Platform
+          </p>
+
+          <h1 class="ds-h1 hero-title">
+            EventHex Pricing, Built Around <span class="ds-hl">Your Event Scope</span>
+          </h1>
+
+          <p class="hero-lead">
+            No fixed price list — your quote follows attendee scale, active modules and support level.
+            Configure it once, then carry the same scope into a real quote.
+          </p>
+
+          <div class="hero-actions">
+            <a class="hero-cta hero-cta--primary" href="/book-a-demo/?source=pricing">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3.5" y="5.5" width="17" height="15" rx="2.5"></rect>
+                <path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"></path>
+                <path d="M8 14h3M8 17h5"></path>
+              </svg>
+              <span>Book a Demo for Custom Pricing</span>
+            </a>
+            <a
+              class="hero-cta hero-cta--ghost"
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-wa-track="pricing_hero"
+            >
+              <span class="hero-wa-icon" set:html={ICONS.whatsapp}></span>
+              <span>Get a Real-Time Quote on WhatsApp</span>
+            </a>
           </div>
 
-          <aside class="hero-card" aria-label="What goes into an EventHex quote">
-            <p class="hero-card__title">What goes into your quote</p>
-            <ul class="hero-card__list">
-              <li>
-                <span class="hero-card__num" aria-hidden="true">01</span>
-                <div class="hero-card__body">
-                  <strong>Attendee scale &amp; frequency</strong>
-                  <span>Registration volume, check-in throughput and how many events run each year.</span>
-                </div>
-              </li>
-              <li>
-                <span class="hero-card__num" aria-hidden="true">02</span>
-                <div class="hero-card__body">
-                  <strong>Activated modules</strong>
-                  <span>Registration, check-in, mobile app, AI recap, portals and more — on only when you need them.</span>
-                </div>
-              </li>
-              <li>
-                <span class="hero-card__num" aria-hidden="true">03</span>
-                <div class="hero-card__body">
-                  <strong>Onboarding &amp; onsite support</strong>
-                  <span>Guided setup for your team, or a dedicated crew at your registration desk.</span>
-                </div>
-              </li>
-            </ul>
-            <a class="hero-card__link" href="#scope-builder">
-              Configure your scope <span aria-hidden="true">↓</span>
-            </a>
-          </aside>
+          <ul class="hero-trust" aria-label="Pricing commitments">
+            <li>
+              <svg class="trust-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              Modular — pay only for active modules
+            </li>
+            <li>
+              <svg class="trust-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              <span><strong>0%</strong> platform fee with your own payment gateway</span>
+            </li>
+            <li>
+              <svg class="trust-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              Live quote via WhatsApp or demo
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -276,7 +333,7 @@ const faqSchema = {
     <!-- Package archetypes -->
     <section class="pricing-section packages" id="packages">
       <div class="ds-container">
-        <header class="section-head">
+        <header class="section-head section-head--center">
           <p class="ds-eyebrow">Package archetypes</p>
           <h2 class="ds-h2">Three starting points. <span class="ds-hl">One custom quote.</span></h2>
           <p class="ds-lead section-lead">
@@ -287,32 +344,61 @@ const faqSchema = {
 
         <div class="package-grid">
           {packages.map((pkg) => (
-            <article class="package-card">
-              <p class="package-tag">{pkg.tag}</p>
+            <article class:list={["package-card", { "package-card--feature": pkg.featured }]}>
+              {pkg.featured && (
+                <span class="package-badge">
+                  <span class="package-badge__dot" aria-hidden="true"></span>
+                  Most Popular for Teams
+                </span>
+              )}
+
+              <div class="package-head">
+                <span class="package-icon" set:html={pkg.icon} aria-hidden="true"></span>
+                <p class="package-tag">{pkg.tag}</p>
+              </div>
+
               <h3 class="package-name">{pkg.name}</h3>
               <p class="package-audience">{pkg.audience}</p>
+
+              <div class="package-divider" aria-hidden="true"></div>
+
               <p class="package-label">Typical workflow scope</p>
               <ul class="package-scope">
                 {pkg.scope.map((item) => (
                   <li>
-                    <span class="package-check" aria-hidden="true">✓</span>
-                    {item}
+                    <span class="package-check" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                    </span>
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
+
               <div class="package-actions">
                 <a class="package-quote" href={"/book-a-demo/?source=pricing&plan=" + pkg.slug}>
                   Request Custom Quote
+                  <span aria-hidden="true">→</span>
                 </a>
-                <a
-                  class="package-wa"
-                  href={pkg.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-wa-track="pricing_package"
-                >
-                  WhatsApp this scope
-                </a>
+                <div class="package-secondary">
+                  <a
+                    class="package-wa"
+                    href={pkg.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-wa-track="pricing_package"
+                  >
+                    WhatsApp this scope <span aria-hidden="true">→</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="package-build"
+                    data-build-cadence={pkg.cadence}
+                    data-build-modules={pkg.modules.join(",")}
+                    data-build-label={pkg.name}
+                  >
+                    Customize in builder <span aria-hidden="true">↓</span>
+                  </button>
+                </div>
               </div>
             </article>
           ))}
@@ -328,7 +414,7 @@ const faqSchema = {
     <!-- Scope builder -->
     <section class="pricing-section builder" id="scope-builder">
       <div class="ds-container">
-        <header class="section-head">
+        <header class="section-head section-head--center">
           <p class="ds-eyebrow">Real-time quote builder</p>
           <h2 class="ds-h2">Build your scope in <span class="ds-hl">three steps</span></h2>
           <p class="ds-lead section-lead">
@@ -340,102 +426,136 @@ const faqSchema = {
         <div class="builder-grid">
           <div class="builder-form-wrap">
             <form class="builder-form" id="scope-form" aria-label="Event scope builder">
-              <fieldset class="builder-step">
-                <legend class="builder-legend">
+              <div class="builder-step" role="group" aria-labelledby="scope-step-1">
+                <div class="builder-step__head">
                   <span class="builder-step-num" aria-hidden="true">1</span>
-                  <span class="builder-step-label">Attendee scale</span>
-                </legend>
-                <p class="builder-hint">Peak attendees across registration, check-in and the event app.</p>
-                <div class="builder-options">
+                  <div class="builder-step__copy">
+                    <h3 class="builder-step__title" id="scope-step-1">Attendee scale</h3>
+                    <p class="builder-hint">Peak attendees across registration, check-in and the event app.</p>
+                  </div>
+                </div>
+
+                <div class="builder-options builder-options--scale">
                   {scales.map((scale) => (
-                    <label class="builder-option builder-option--radio">
+                    <label class="builder-option builder-option--scale">
                       <input
                         type="radio"
                         name="scale"
                         value={scale.slug}
                         data-label={scale.label}
+                        checked={scale.selected}
                       />
-                      <span class="builder-option__box">
-                        <strong>{scale.label}</strong>
-                        <em>{scale.note}</em>
+                      <span class="builder-option__box scale-box">
+                        <strong class="scale-title">{scale.label}</strong>
+                        <em class="scale-note">{scale.note}</em>
+                        <span class="option-check" aria-hidden="true">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                        </span>
                       </span>
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </div>
 
-              <fieldset class="builder-step">
-                <legend class="builder-legend">
+              <div class="builder-step" role="group" aria-labelledby="scope-step-2">
+                <div class="builder-step__head">
                   <span class="builder-step-num" aria-hidden="true">2</span>
-                  <span class="builder-step-label">Modules needed</span>
-                </legend>
-                <p class="builder-hint">Select every module your team wants in scope.</p>
-                <div class="builder-options">
+                  <div class="builder-step__copy">
+                    <h3 class="builder-step__title" id="scope-step-2">Modules needed</h3>
+                    <p class="builder-hint">Switch on everything your team wants inside this scope.</p>
+                  </div>
+                  <span class="builder-count" id="module-count" aria-live="polite">2 of 8 active</span>
+                </div>
+
+                <div class="builder-options builder-options--modules">
                   {modules.map((module) => (
-                    <label class="builder-option builder-option--check">
+                    <label class="builder-option builder-option--module">
                       <input
                         type="checkbox"
                         name="modules"
                         value={module.slug}
                         data-label={module.label}
+                        checked={module.selected}
                       />
-                      <span class="builder-option__box">
-                        <strong>{module.label}</strong>
-                        <em>{module.note}</em>
+                      <span class="builder-option__box module-box">
+                        <span class="module-icon" set:html={module.icon} aria-hidden="true"></span>
+                        <span class="module-copy">
+                          <strong>{module.label}</strong>
+                          <em>{module.note}</em>
+                        </span>
+                        <span class="module-state" aria-hidden="true">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                        </span>
                       </span>
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </div>
 
-              <fieldset class="builder-step">
-                <legend class="builder-legend">
+              <div class="builder-step" role="group" aria-labelledby="scope-step-3">
+                <div class="builder-step__head">
                   <span class="builder-step-num" aria-hidden="true">3</span>
-                  <span class="builder-step-label">Event frequency</span>
-                </legend>
-                <p class="builder-hint">How often your team runs events on EventHex.</p>
-                <div class="builder-options">
+                  <div class="builder-step__copy">
+                    <h3 class="builder-step__title" id="scope-step-3">Event frequency</h3>
+                    <p class="builder-hint">How often your team runs events on EventHex.</p>
+                  </div>
+                </div>
+
+                <div class="builder-options builder-options--cadence">
                   {cadences.map((cadence) => (
-                    <label class="builder-option builder-option--radio">
+                    <label class="builder-option builder-option--cadence">
                       <input
                         type="radio"
                         name="cadence"
                         value={cadence.slug}
                         data-label={cadence.label}
+                        checked={cadence.selected}
                       />
-                      <span class="builder-option__box">
-                        <strong>{cadence.label}</strong>
-                        <em>{cadence.note}</em>
+                      <span class="builder-option__box cadence-box">
+                        <strong class="cadence-title">{cadence.label}</strong>
+                        <em class="cadence-note">{cadence.note}</em>
+                        <span class="option-check" aria-hidden="true">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                        </span>
                       </span>
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </div>
             </form>
+
+            <span class="visually-hidden" id="builder-status" aria-live="polite"></span>
           </div>
 
           <aside class="builder-summary" aria-labelledby="summary-title">
-            <p class="builder-summary__eyebrow">Your scope</p>
-            <h3 class="builder-summary__title" id="summary-title">Real-time quote summary</h3>
+            <p class="builder-summary__eyebrow">
+              <span class="builder-summary__dot" aria-hidden="true"></span>
+              Live scope
+            </p>
+            <h3 class="builder-summary__title" id="summary-title">Your quote summary</h3>
 
             <div class="builder-summary__live" aria-live="polite">
-              <dl class="builder-summary__list">
+              <dl class="summary-rows">
                 <div>
-                  <dt>Attendee scale</dt>
-                  <dd id="summary-scale">Not set</dd>
+                  <dt>Scale</dt>
+                  <dd id="summary-scale">500–2,000</dd>
                 </div>
                 <div>
-                  <dt>Event frequency</dt>
-                  <dd id="summary-cadence">Not set</dd>
-                </div>
-                <div>
-                  <dt>Modules</dt>
-                  <dd id="summary-modules">None selected</dd>
+                  <dt>Frequency</dt>
+                  <dd id="summary-cadence">Single Event</dd>
                 </div>
               </dl>
-              <ul class="builder-pills" id="summary-pills">
-                <li class="builder-pill builder-pill--empty">No selections yet</li>
-              </ul>
+
+              <div class="summary-modules">
+                <div class="summary-modules__head">
+                  <p class="summary-modules__label">Active modules</p>
+                  <span class="summary-modules__count" id="summary-count">2</span>
+                </div>
+                <ul class="builder-pills" id="summary-pills">
+                  <li class="scope-chip">Event Registration &amp; Ticketing</li>
+                  <li class="scope-chip">QR Check-in &amp; Onsite Badge Printing</li>
+                </ul>
+              </div>
             </div>
 
             <div class="builder-summary__actions">
@@ -445,17 +565,24 @@ const faqSchema = {
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-wa-track="pricing_scope_builder"
               >
+                <span class="builder-wa__icon" set:html={ICONS.whatsapp} aria-hidden="true"></span>
                 Get Real-Time Quote on WhatsApp
               </a>
               <a
                 class="builder-demo"
                 id="summary-demo"
-                href="/book-a-demo/?source=pricing&scale=&cadence=&modules="
+                href="/book-a-demo/?source=pricing&scale=500-2000&cadence=single-event&modules=registration-ticketing,qr-checkin-badges"
               >
                 Book a Demo with This Scope
               </a>
+              <button type="button" class="builder-copy" id="summary-copy">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                  <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a2 2 0 0 0-2 2v6.5A2.5 2.5 0 0 0 6.5 14"></path>
+                </svg>
+                <span id="copy-label" aria-live="polite">Copy Scope Summary</span>
+              </button>
             </div>
 
             <p class="builder-summary__note">
@@ -482,6 +609,7 @@ const faqSchema = {
         <div class="driver-grid">
           {pricingDrivers.map((driver) => (
             <article class="driver-card">
+              <span class="driver-icon" set:html={driver.icon} aria-hidden="true"></span>
               <span class="driver-num" aria-hidden="true">{driver.num}</span>
               <h3 class="driver-title">{driver.title}</h3>
               <p class="driver-body">{driver.body}</p>
@@ -491,7 +619,10 @@ const faqSchema = {
 
         <div class="payments-panel">
           <div class="payments-copy">
-            <p class="payments-eyebrow">Payments</p>
+            <p class="payments-eyebrow">
+              <span class="payments-eyebrow__dot" aria-hidden="true"></span>
+              Payments
+            </p>
             <h3 class="payments-title">Keep your own payment gateway</h3>
             <p class="payments-text">
               EventHex connects to the gateway your finance team already works with. Ticket revenue
@@ -499,11 +630,27 @@ const faqSchema = {
               handles registration, tickets and check-in around it.
             </p>
           </div>
-          <ul class="payments-list" aria-label="Supported payment gateways">
-            <li>Stripe</li>
-            <li>Razorpay</li>
-            <li>Tap Payments</li>
-          </ul>
+
+          <div class="payments-side">
+            <ul class="payments-list" aria-label="Supported payment gateways">
+              <li><span class="payments-dot payments-dot--stripe" aria-hidden="true"></span>Stripe</li>
+              <li><span class="payments-dot payments-dot--razorpay" aria-hidden="true"></span>Razorpay</li>
+              <li><span class="payments-dot payments-dot--tap" aria-hidden="true"></span>Tap Payments</li>
+            </ul>
+
+            <div class="gateway-callout">
+              <span class="gateway-callout__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3Z"></path>
+                  <path d="M9 12l2.1 2.1L15.5 9.7"></path>
+                </svg>
+              </span>
+              <div>
+                <p class="gateway-callout__text"><strong>0%</strong> platform fee with your own payment gateway</p>
+                <p class="gateway-callout__sub">Ticket revenue settles in your provider account.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -519,6 +666,25 @@ const faqSchema = {
               Still unsure what your scope should include? Send the three-step summary on WhatsApp and
               the team will walk through it with you.
             </p>
+
+            <div class="faq-quick">
+              <span class="faq-quick__icon" set:html={ICONS.whatsapp} aria-hidden="true"></span>
+              <p class="faq-quick__title">Have a specific event brief?</p>
+              <p class="faq-quick__text">
+                Send it on WhatsApp and the team will map it to the right modules before you book a call.
+              </p>
+              <a
+                class="faq-quick__button"
+                href={whatsappFor("event brief")}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-wa-track="pricing_faq"
+              >
+                Send it on WhatsApp
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
             <a class="faq-side__link" href="#scope-builder">Back to the scope builder</a>
           </div>
 
@@ -527,7 +693,11 @@ const faqSchema = {
               <details class="faq-item" open={index === 0}>
                 <summary>
                   <strong>{question}</strong>
-                  <span class="faq-icon" aria-hidden="true"></span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 5v14M5 12h14"></path>
+                    </svg>
+                  </span>
                 </summary>
                 <div class="faq-answer">
                   <p>{answer}</p>
@@ -560,19 +730,54 @@ const faqSchema = {
   };
 
   const form = document.querySelector<HTMLFormElement>("#scope-form");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const copyText = (text: string, done: () => void) => {
+    const fallback = () => {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-1000px";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* Clipboard can be blocked; the scope stays visible on screen. */
+      }
+      textarea.remove();
+      done();
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  };
 
   if (form) {
     const scaleOutput = document.querySelector<HTMLElement>("#summary-scale");
     const cadenceOutput = document.querySelector<HTMLElement>("#summary-cadence");
-    const modulesOutput = document.querySelector<HTMLElement>("#summary-modules");
+    const moduleCount = document.querySelector<HTMLElement>("#module-count");
+    const summaryCount = document.querySelector<HTMLElement>("#summary-count");
     const pillList = document.querySelector<HTMLElement>("#summary-pills");
     const whatsappLink = document.querySelector<HTMLAnchorElement>("#summary-whatsapp");
     const demoLink = document.querySelector<HTMLAnchorElement>("#summary-demo");
+    const copyButton = document.querySelector<HTMLButtonElement>("#summary-copy");
+    const copyLabel = document.querySelector<HTMLElement>("#copy-label");
+    const builderSection = document.getElementById("scope-builder");
+    const builderStatus = document.getElementById("builder-status");
 
     const WHATSAPP_BASE = "https://wa.me/917356733317?text=";
     const DEMO_BASE = "/book-a-demo/?source=pricing";
+    const MODULE_TOTAL = form.querySelectorAll('input[name="modules"]').length;
 
     let lastTrackedSignature = "";
+    let trackTimer = 0;
+    let copyTimer = 0;
 
     const readScope = (): Scope => {
       const scaleInput = form.querySelector<HTMLInputElement>('input[name="scale"]:checked');
@@ -594,29 +799,18 @@ const faqSchema = {
     const renderPills = (scope: Scope) => {
       if (!pillList) return;
 
-      const labels = [
-        scope.scaleLabel,
-        scope.cadenceLabel,
-        ...scope.moduleLabels,
-      ].filter((label) => label.length > 0);
-
-      if (labels.length === 0) {
+      if (scope.moduleLabels.length === 0) {
         const empty = document.createElement("li");
-        empty.className = "builder-pill builder-pill--empty";
-        empty.textContent = "No selections yet";
+        empty.className = "scope-chip scope-chip--empty";
+        empty.textContent = "No modules selected";
         pillList.replaceChildren(empty);
         return;
       }
 
       pillList.replaceChildren(
-        ...labels.map((label, index) => {
+        ...scope.moduleLabels.map((label) => {
           const pill = document.createElement("li");
-          pill.className =
-            index === 0
-              ? "builder-pill builder-pill--scale"
-              : index === 1
-                ? "builder-pill builder-pill--cadence"
-                : "builder-pill";
+          pill.className = "scope-chip";
           pill.textContent = label;
           return pill;
         }),
@@ -628,14 +822,8 @@ const faqSchema = {
 
       if (scaleOutput) scaleOutput.textContent = scope.scaleLabel || "Not set";
       if (cadenceOutput) cadenceOutput.textContent = scope.cadenceLabel || "Not set";
-      if (modulesOutput) {
-        modulesOutput.textContent =
-          scope.moduleLabels.length === 0
-            ? "None selected"
-            : scope.moduleLabels.length === 1
-              ? "1 module selected"
-              : scope.moduleLabels.length + " modules selected";
-      }
+      if (moduleCount) moduleCount.textContent = scope.modules.length + " of " + MODULE_TOTAL + " active";
+      if (summaryCount) summaryCount.textContent = String(scope.modules.length);
 
       renderPills(scope);
 
@@ -682,8 +870,6 @@ const faqSchema = {
       });
     };
 
-    let trackTimer = 0;
-
     form.addEventListener("change", () => {
       const scope = render();
       window.clearTimeout(trackTimer);
@@ -702,12 +888,66 @@ const faqSchema = {
       });
     });
 
-    document.querySelectorAll<HTMLAnchorElement>('a[data-wa-track="pricing_hero"], a[data-wa-track="pricing_package"]').forEach((link) => {
+    document.querySelectorAll<HTMLAnchorElement>("a[data-wa-track]").forEach((link) => {
       link.addEventListener("click", () => {
         track("pricing_quote_whatsapp", {
           source: link.dataset.waTrack || "pricing_page",
           page_path: "/pricing/",
         });
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-build-cadence]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const cadenceSlug = button.dataset.buildCadence || "";
+        const moduleSlugs = (button.dataset.buildModules || "").split(",").filter(Boolean);
+        const cadenceInput = form.querySelector<HTMLInputElement>(
+          'input[name="cadence"][value="' + cadenceSlug + '"]',
+        );
+
+        if (cadenceInput) cadenceInput.checked = true;
+
+        form.querySelectorAll<HTMLInputElement>('input[name="modules"]').forEach((input) => {
+          input.checked = moduleSlugs.includes(input.value);
+        });
+
+        form.dispatchEvent(new Event("change", { bubbles: true }));
+
+        if (builderSection) {
+          builderSection.scrollIntoView({
+            behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+            block: "start",
+          });
+          builderSection.classList.remove("is-flashing");
+          void builderSection.offsetWidth;
+          builderSection.classList.add("is-flashing");
+          window.setTimeout(() => builderSection.classList.remove("is-flashing"), 1600);
+        }
+
+        if (builderStatus) {
+          builderStatus.textContent =
+            "Scope builder updated with the " + (button.dataset.buildLabel || "selected") + " scope.";
+        }
+      });
+    });
+
+    copyButton?.addEventListener("click", () => {
+      const scope = readScope();
+      const summary = [
+        "EventHex scope summary",
+        "Attendee scale: " + (scope.scaleLabel || "not set"),
+        "Event frequency: " + (scope.cadenceLabel || "not set"),
+        "Modules: " + (scope.moduleLabels.length > 0 ? scope.moduleLabels.join(", ") : "none selected"),
+      ].join("\n");
+
+      copyText(summary, () => {
+        if (copyLabel) copyLabel.textContent = "Copied ✓";
+        copyButton.classList.add("is-copied");
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          if (copyLabel) copyLabel.textContent = "Copy Scope Summary";
+          copyButton.classList.remove("is-copied");
+        }, 2000);
       });
     });
 
@@ -720,6 +960,18 @@ const faqSchema = {
     background: var(--ds-white);
   }
 
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   /* ---------- Shared section scaffolding ---------- */
   .pricing-section {
     padding: clamp(56px, 7vw, 100px) 0;
@@ -727,6 +979,11 @@ const faqSchema = {
   .section-head {
     max-width: 760px;
     margin-bottom: clamp(32px, 4vw, 52px);
+  }
+  .section-head--center {
+    max-width: 780px;
+    margin-inline: auto;
+    text-align: center;
   }
   .section-head .ds-eyebrow {
     margin-bottom: 12px;
@@ -738,12 +995,15 @@ const faqSchema = {
   .section-lead {
     max-width: 660px;
   }
+  .section-head--center .section-lead {
+    margin-inline: auto;
+  }
   .packages,
   .drivers {
     background: var(--ds-white);
   }
   .builder {
-    background: var(--ds-surface);
+    background: linear-gradient(180deg, #f7f9ff 0%, var(--ds-white) 100%);
     border-block: 1px solid var(--ds-line);
   }
   .faq {
@@ -758,162 +1018,245 @@ const faqSchema = {
 
   /* ---------- Hero ---------- */
   .pricing-hero {
-    padding: clamp(48px, 6vw, 88px) 0 clamp(56px, 7vw, 104px);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(56px, 6.5vw, 92px) 0 clamp(120px, 14vw, 184px);
+    background: var(--ds-g4-stage);
   }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr);
+  .hero-mesh {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-mesh::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(46% 56% at 50% -12%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 68%),
+      radial-gradient(34% 42% at 50% 42%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 72%);
+  }
+  .hero-mesh::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(30, 22, 112, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 22, 112, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(58% 62% at 50% 38%, #000 0%, transparent 76%);
+    mask-image: radial-gradient(58% 62% at 50% 38%, #000 0%, transparent 76%);
+    opacity: 0.75;
+  }
+  .hero-container {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-center {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: clamp(32px, 5vw, 72px);
+    text-align: center;
   }
   .hero-eyebrow {
-    margin-bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    margin: 0 0 24px;
+    padding: 7px 15px 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(55, 93, 251, 0.16);
+    box-shadow: inset 0 1px 0 #fff, 0 8px 20px -16px rgba(30, 22, 112, 0.45);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font-family: var(--ds-font-body);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ds-ink-2);
+  }
+  .hero-eyebrow__dot {
+    position: relative;
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ds-success);
+    box-shadow: 0 0 0 4px rgba(18, 183, 106, 0.14);
+  }
+  .hero-eyebrow__dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: hero-dot-pulse 2.6s ease-out infinite;
+  }
+  @keyframes hero-dot-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
   }
   .hero-title {
-    margin-bottom: 20px;
-    max-width: 17ch;
+    max-width: 920px;
+    margin: 0 0 22px;
     text-wrap: balance;
   }
   .hero-lead {
-    font-size: clamp(16px, 1.4vw, 18px);
+    max-width: 700px;
+    margin: 0 0 32px;
+    font-size: clamp(16px, 1.35vw, 18px);
     line-height: 1.65;
     color: var(--ds-body);
-    margin: 0 0 28px;
-    max-width: 60ch;
+    text-wrap: pretty;
   }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    justify-content: center;
     gap: 12px;
+    width: 100%;
   }
-  .hero-note {
-    margin: 20px 0 0;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--ds-muted);
-  }
-  .hero-note a {
-    color: var(--ds-blue);
-    font-weight: 500;
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
-  }
-  .hero-note a:hover {
-    border-bottom-color: var(--ds-blue);
-  }
-
-  .hero-card {
-    position: relative;
-    padding: clamp(24px, 3vw, 34px);
-    background: var(--ds-white);
-    border: 1px solid var(--ds-line);
-    border-radius: var(--ds-r-xl);
-    box-shadow: var(--ds-shadow-hero);
-    overflow: hidden;
-  }
-  .hero-card::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: var(--ds-g1-text);
-  }
-  .hero-card__title {
-    margin: 6px 0 20px;
-    font-family: var(--ds-font-heading);
-    font-size: 20px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--ds-ink);
-  }
-  .hero-card__list {
-    list-style: none;
-    margin: 0 0 22px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .hero-card__list li {
-    display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 12px;
-    align-items: start;
-  }
-  .hero-card__num {
+  .hero-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--ds-surface-tint);
-    color: var(--ds-blue);
-    font-family: var(--ds-font-heading);
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .hero-card__body strong {
-    display: block;
-    margin-bottom: 4px;
+    gap: 9px;
+    padding: 15px 24px;
+    border-radius: 12px;
+    font-family: var(--ds-font-body);
     font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+  .hero-cta svg {
+    flex: 0 0 auto;
+  }
+  .hero-cta--primary {
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    box-shadow: var(--ds-shadow-btn);
+  }
+  .hero-cta--primary:hover {
+    background: var(--ds-blue-hover);
+    color: var(--ds-white);
+    transform: translateY(-1px);
+  }
+  .hero-cta--ghost {
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--ds-ink);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 14px 30px -22px rgba(16, 24, 40, 0.5);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .hero-cta--ghost:hover {
+    background: var(--ds-white);
+    color: var(--ds-ink);
+    transform: translateY(-1px);
+  }
+  .hero-wa-icon {
+    display: inline-flex;
+    color: var(--ds-success);
+  }
+  .hero-trust {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 10px;
+    margin: 28px 0 0;
+    padding: 0;
+  }
+  .hero-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--ds-sub);
+  }
+  .hero-trust strong {
     font-weight: 600;
     color: var(--ds-ink);
   }
-  .hero-card__body span {
-    display: block;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--ds-body);
-  }
-  .hero-card__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ds-blue);
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
-    padding-bottom: 2px;
-  }
-  .hero-card__link:hover {
-    border-bottom-color: var(--ds-blue);
+  .trust-check {
+    flex: 0 0 13px;
+    color: var(--ds-success);
   }
 
   /* ---------- Package archetypes ---------- */
+  .packages {
+    position: relative;
+    z-index: 2;
+    margin-top: calc(-1 * clamp(48px, 6vw, 80px));
+    padding: clamp(48px, 5.5vw, 76px) 0 clamp(64px, 7vw, 100px);
+    border-radius: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
+    box-shadow: 0 -24px 60px -44px rgba(30, 22, 112, 0.4);
+  }
   .package-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    gap: 22px;
+    align-items: stretch;
   }
   .package-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: clamp(24px, 2.6vw, 32px);
-    background: var(--ds-white);
-    border: 1px solid var(--ds-line);
-    border-radius: var(--ds-r-lg);
-    box-shadow: var(--ds-shadow-shot);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.76) 100%);
+    border: 1px solid rgba(232, 236, 242, 0.95);
+    border-radius: 22px;
+    box-shadow: 0 20px 44px -32px rgba(16, 24, 40, 0.4), inset 0 1px 0 #fff;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
   .package-card:hover {
-    border-color: color-mix(in srgb, var(--ds-blue) 35%, var(--ds-line));
-    box-shadow: var(--ds-shadow-hero);
-    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--ds-blue) 32%, var(--ds-line));
+    box-shadow: 0 30px 60px -34px rgba(16, 24, 40, 0.45);
+    transform: translateY(-3px);
   }
-  .package-tag {
+  .package-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .package-icon {
     display: inline-flex;
-    align-self: flex-start;
-    margin: 0 0 16px;
-    padding: 5px 12px;
-    border-radius: 999px;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
     background: var(--ds-surface-tint);
     color: var(--ds-blue);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .package-tag {
+    margin: 0;
     font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+    color: var(--ds-blue);
   }
   .package-name {
     margin: 0 0 10px;
@@ -925,33 +1268,38 @@ const faqSchema = {
     color: var(--ds-ink);
   }
   .package-audience {
-    margin: 0 0 22px;
-    font-size: 15px;
+    margin: 0 0 20px;
+    font-size: 14.5px;
     line-height: 1.6;
     color: var(--ds-body);
   }
+  .package-divider {
+    height: 1px;
+    margin-bottom: 20px;
+    background: var(--ds-line);
+  }
   .package-label {
     margin: 0 0 14px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ds-label);
   }
   .package-scope {
     list-style: none;
-    margin: 0 0 26px;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
     flex: 1;
+    margin: 0 0 26px;
+    padding: 0;
   }
   .package-scope li {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr);
     gap: 9px;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.55;
     color: var(--ds-body);
   }
@@ -961,17 +1309,15 @@ const faqSchema = {
     justify-content: center;
     width: 18px;
     height: 18px;
-    margin-top: 2px;
+    margin-top: 1px;
     border-radius: 50%;
-    background: var(--ds-success-soft);
-    color: var(--ds-success);
-    font-size: 11px;
-    font-weight: 700;
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
   }
   .package-actions {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     padding-top: 22px;
     border-top: 1px solid var(--ds-line);
   }
@@ -979,103 +1325,263 @@ const faqSchema = {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 20px;
+    gap: 8px;
+    padding: 13px 20px;
     border-radius: 12px;
     background: var(--ds-blue);
     color: var(--ds-white);
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 500;
     text-decoration: none;
-    transition: background-color 0.2s ease;
+    box-shadow: 0 12px 24px -16px rgba(55, 93, 251, 0.8);
+    transition: background-color 0.2s ease, transform 0.2s ease;
   }
   .package-quote:hover {
     background: var(--ds-blue-hover);
     color: var(--ds-white);
+    transform: translateY(-1px);
   }
-  .package-wa {
+  .package-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .package-wa,
+  .package-build {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 20px;
-    border-radius: 12px;
-    border: 1px solid var(--ds-line-strong);
-    color: var(--ds-ink);
-    font-size: 14px;
+    gap: 5px;
+    padding: 0;
+    font-family: var(--ds-font-body);
+    font-size: 12.5px;
     font-weight: 500;
+    line-height: 1.4;
     text-decoration: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .package-wa {
+    color: var(--ds-blue);
   }
   .package-wa:hover {
-    border-color: var(--ds-success);
-    background: var(--ds-success-soft);
-    color: var(--ds-ink);
+    text-decoration: underline;
+  }
+  .package-build {
+    color: var(--ds-muted);
+  }
+  .package-build:hover {
+    color: var(--ds-blue);
+  }
+
+  /* Highlighted flagship card */
+  .package-card--feature {
+    background:
+      radial-gradient(120% 72% at 50% -12%, rgba(99, 132, 255, 0.38) 0%, rgba(99, 132, 255, 0) 64%),
+      linear-gradient(158deg, #0c1226 0%, #162044 100%);
+    border: 1px solid rgba(99, 132, 255, 0.35);
+    border-radius: 24px;
+    box-shadow: 0 40px 80px -36px rgba(12, 18, 38, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .package-card--feature::before {
+    content: "";
+    position: absolute;
+    inset: 0 16% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(185, 203, 255, 0.9), transparent);
+  }
+  .package-card--feature:hover {
+    border-color: rgba(120, 150, 255, 0.55);
+    box-shadow: 0 44px 86px -34px rgba(12, 18, 38, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-3px);
+  }
+  .package-card--feature .package-icon {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #c7d4ff;
+    box-shadow: none;
+  }
+  .package-card--feature .package-tag {
+    color: #b9c8ff;
+  }
+  .package-card--feature .package-name {
+    color: var(--ds-on-night);
+  }
+  .package-card--feature .package-audience {
+    color: #c3cce8;
+  }
+  .package-card--feature .package-divider,
+  .package-card--feature .package-actions {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .package-card--feature .package-label {
+    color: #8e9bc4;
+  }
+  .package-card--feature .package-scope li {
+    color: #d6ddf2;
+  }
+  .package-card--feature .package-check {
+    background: #c7d4ff;
+    color: #101733;
+  }
+  .package-card--feature .package-quote {
+    background: var(--ds-white);
+    color: var(--ds-band-ink);
+    box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.7);
+  }
+  .package-card--feature .package-quote:hover {
+    background: #eef2ff;
+    color: var(--ds-band-ink);
+  }
+  .package-card--feature .package-wa {
+    color: #b9c8ff;
+  }
+  .package-card--feature .package-build {
+    color: #93a0c6;
+  }
+  .package-card--feature .package-build:hover {
+    color: var(--ds-on-night);
+  }
+  .package-card--feature .package-wa:hover {
+    color: var(--ds-on-night);
+  }
+
+  .package-badge {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffffff 0%, #e9eeff 100%);
+    box-shadow: 0 12px 26px -12px rgba(30, 22, 112, 0.6), inset 0 1px 0 #fff;
+    color: var(--ds-band-ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .package-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ds-success);
+    box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.18);
   }
   .package-footnote {
-    margin: 24px 0 0;
-    font-size: 14px;
+    margin: 28px 0 0;
+    max-width: 720px;
+    font-size: 13.5px;
     line-height: 1.6;
     color: var(--ds-muted);
-    max-width: 720px;
   }
 
   /* ---------- Scope builder ---------- */
   .builder-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.9fr);
-    gap: clamp(24px, 3vw, 40px);
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 28px;
     align-items: start;
   }
   .builder-form {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-  }
-  .builder-step {
-    margin: 0;
-    padding: clamp(20px, 2.4vw, 28px);
-    border: 1px solid var(--ds-line);
-    border-radius: var(--ds-r-lg);
+    gap: 26px;
+    padding: clamp(20px, 2.6vw, 32px);
     background: var(--ds-white);
+    border: 1px solid var(--ds-line);
+    border-radius: 24px;
+    box-shadow: 0 24px 50px -40px rgba(16, 24, 40, 0.35);
   }
-  .builder-legend {
+  .is-flashing .builder-form {
+    animation: builder-flash 1.5s ease;
+  }
+  @keyframes builder-flash {
+    0% {
+      box-shadow: 0 0 0 0 rgba(55, 93, 251, 0.4);
+    }
+    35% {
+      box-shadow: 0 0 0 6px rgba(55, 93, 251, 0.14);
+    }
+    100% {
+      box-shadow: 0 24px 50px -40px rgba(16, 24, 40, 0.35);
+    }
+  }
+  .builder-step + .builder-step {
+    padding-top: 26px;
+    border-top: 1px dashed var(--ds-line);
+  }
+  .builder-step__head {
     display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .builder-step__copy {
+    min-width: 0;
+  }
+  .builder-step-num {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 6px;
-    margin-bottom: 4px;
+    justify-content: center;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border-radius: 9px;
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    font-family: var(--ds-font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 14px -8px rgba(55, 93, 251, 0.8);
+  }
+  .builder-step__title {
+    margin: 0;
     font-family: var(--ds-font-heading);
     font-size: 17px;
     font-weight: 500;
     letter-spacing: -0.015em;
     color: var(--ds-ink);
   }
-  .builder-step-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
-    background: var(--ds-blue);
-    color: var(--ds-white);
-    font-family: var(--ds-font-body);
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .builder-step-label {
-    display: inline-block;
-  }
   .builder-hint {
-    margin: 0 0 16px;
+    margin: 4px 0 0;
     font-size: 13px;
     line-height: 1.5;
     color: var(--ds-muted);
   }
+  .builder-count {
+    flex: 0 0 auto;
+    margin-left: auto;
+    margin-top: 2px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ds-blue) 22%, var(--ds-line));
+    background: var(--ds-surface);
+    color: var(--ds-blue);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   .builder-options {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  .builder-options--scale {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .builder-options--modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .builder-options--cadence {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .builder-option {
     position: relative;
@@ -1096,207 +1602,321 @@ const faqSchema = {
     flex-direction: column;
     gap: 3px;
     height: 100%;
-    padding: 13px 42px 13px 15px;
+    padding: 14px 32px 14px 14px;
     border: 1px solid var(--ds-line-strong);
-    border-radius: var(--ds-r-md);
+    border-radius: 14px;
     background: var(--ds-white);
     transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-  }
-  .builder-option__box::after {
-    content: "";
-    position: absolute;
-    top: 13px;
-    right: 14px;
-    z-index: 1;
-    width: 17px;
-    height: 17px;
-    border: 1.5px solid var(--ds-line-strong);
-    border-radius: 5px;
-    background: var(--ds-white);
-    transition: border-color 0.18s ease, background-color 0.18s ease;
-  }
-  .builder-option--radio .builder-option__box::after {
-    border-radius: 50%;
-  }
-  .builder-option__box strong {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--ds-ink);
-  }
-  .builder-option__box em {
-    font-size: 12.5px;
-    font-style: normal;
-    line-height: 1.45;
-    color: var(--ds-muted);
   }
   .builder-option:hover .builder-option__box {
     border-color: color-mix(in srgb, var(--ds-blue) 45%, var(--ds-line-strong));
   }
   .builder-option input:checked + .builder-option__box {
     border-color: var(--ds-blue);
-    background: var(--ds-surface);
-    box-shadow: 0 0 0 1px var(--ds-blue) inset;
-  }
-  .builder-option input:checked + .builder-option__box::after {
-    border-color: var(--ds-blue);
-    background: var(--ds-blue);
-  }
-  .builder-option--radio input:checked + .builder-option__box::after {
-    box-shadow: inset 0 0 0 4px var(--ds-white);
-  }
-  .builder-option--check input:checked + .builder-option__box::before {
-    content: "✓";
-    position: absolute;
-    top: 11px;
-    right: 16px;
-    z-index: 2;
-    color: var(--ds-white);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
+    background: linear-gradient(180deg, #f5f8ff 0%, #ecf1ff 100%);
+    box-shadow: 0 0 0 1px var(--ds-blue) inset, 0 10px 20px -18px rgba(55, 93, 251, 0.7);
   }
   .builder-option input:focus-visible + .builder-option__box {
-    outline: 3px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
+    outline: 3px solid color-mix(in srgb, var(--ds-blue) 32%, transparent);
     outline-offset: 2px;
   }
+  .scale-title,
+  .cadence-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ds-ink);
+  }
+  .scale-note,
+  .cadence-note {
+    font-size: 11.5px;
+    font-style: normal;
+    line-height: 1.4;
+    color: var(--ds-muted);
+  }
+  .option-check {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .builder-option input:checked + .builder-option__box .option-check {
+    opacity: 1;
+    transform: none;
+  }
 
+  /* Module tiles */
+  .module-box {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 11px;
+    align-items: start;
+    padding: 13px 32px 13px 13px;
+  }
+  .module-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--ds-line);
+    background: var(--ds-surface);
+    color: var(--ds-blue);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+  .builder-option input:checked + .builder-option__box .module-icon {
+    border-color: color-mix(in srgb, var(--ds-blue) 22%, var(--ds-line));
+    background: var(--ds-surface-tint);
+  }
+  .module-copy {
+    min-width: 0;
+    padding-top: 1px;
+  }
+  .module-copy strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ds-ink);
+    text-wrap: pretty;
+  }
+  .module-copy em {
+    display: block;
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-style: normal;
+    line-height: 1.4;
+    color: var(--ds-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .module-state {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .builder-option input:checked + .builder-option__box .module-state {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Sticky live summary */
   .builder-summary {
     position: sticky;
-    top: 92px;
-    padding: clamp(22px, 2.4vw, 28px);
-    border: 1px solid var(--ds-line);
-    border-radius: var(--ds-r-lg);
-    background: var(--ds-white);
-    box-shadow: var(--ds-shadow-hero);
+    top: 96px;
+    overflow: hidden;
+    padding: 26px 24px 24px;
+    border: 1px solid rgba(99, 132, 255, 0.28);
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 55% at 50% 0%, rgba(55, 93, 251, 0.3) 0%, rgba(55, 93, 251, 0) 70%),
+      linear-gradient(165deg, #0d1328 0%, #0a1122 100%);
+    box-shadow: 0 30px 60px -30px rgba(13, 19, 40, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--ds-on-night);
+  }
+  .builder-summary::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--ds-g1-text);
   }
   .builder-summary__eyebrow {
-    margin: 0 0 6px;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 8px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--ds-blue);
+    color: #8fa8ff;
+  }
+  .builder-summary__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.14);
   }
   .builder-summary__title {
     margin: 0 0 18px;
     font-family: var(--ds-font-heading);
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 500;
     letter-spacing: -0.02em;
-    color: var(--ds-ink);
+    color: var(--ds-on-night);
   }
-  .builder-summary__list {
-    margin: 0;
+  .summary-rows {
+    margin: 0 0 16px;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
   }
-  .builder-summary__list > div {
+  .summary-rows > div {
     display: grid;
-    grid-template-columns: 108px minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
     align-items: baseline;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--ds-line);
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .builder-summary__list > div:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
+  .summary-rows > div:first-child {
+    padding-top: 0;
   }
-  .builder-summary__list dt {
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ds-label);
+  .summary-rows dt {
+    font-size: 12px;
+    color: #8b96b8;
   }
-  .builder-summary__list dd {
+  .summary-rows dd {
     margin: 0;
     font-size: 14px;
     font-weight: 500;
     line-height: 1.45;
-    color: var(--ds-ink);
     text-align: right;
+    color: #f2f5ff;
+  }
+  .summary-modules__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .summary-modules__label {
+    margin: 0;
+    font-size: 12px;
+    color: #8b96b8;
+  }
+  .summary-modules__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    padding: 2px 8px;
+    border: 1px solid rgba(99, 132, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(99, 132, 255, 0.16);
+    color: #c3d0ff;
+    font-size: 11.5px;
+    font-weight: 600;
   }
   .builder-pills {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 16px 0 0;
+    min-height: 28px;
+    margin: 0;
     padding: 0;
   }
-  /* Pills are re-created on every scope change, so their styles are global. */
-  .builder-pills :global(.builder-pill) {
+  /* Chips are re-created on every scope change, so their styles stay global. */
+  .builder-pills :global(.scope-chip) {
     display: inline-flex;
     align-items: center;
     padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
-    background: var(--ds-surface-tint);
-    color: var(--ds-ink-2);
-    font-size: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #d8e0f7;
+    font-size: 11.5px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.35;
   }
-  .builder-pills :global(.builder-pill--scale) {
-    background: color-mix(in srgb, var(--ds-blue) 12%, white);
-    color: var(--ds-blue);
+  .builder-pills :global(.scope-chip--empty) {
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #8b96b8;
   }
-  .builder-pills :global(.builder-pill--cadence) {
-    background: color-mix(in srgb, var(--ds-indigo) 12%, white);
-    color: var(--ds-indigo);
-  }
-  .builder-pills :global(.builder-pill--empty) {
-    background: var(--ds-surface-tab);
-    color: var(--ds-muted);
-  }
+
   .builder-summary__actions {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 22px;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .builder-wa,
+  .builder-demo,
+  .builder-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-family: var(--ds-font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
   .builder-wa {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px 18px;
-    border-radius: 12px;
-    background: var(--ds-whatsapp);
+    background: #16a34a;
     color: var(--ds-white);
-    font-size: 14.5px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: filter 0.2s ease;
+    box-shadow: 0 14px 26px -16px rgba(22, 163, 74, 0.9);
   }
   .builder-wa:hover {
-    filter: brightness(0.94);
+    background: #15803d;
     color: var(--ds-white);
   }
-  .builder-demo {
+  .builder-wa__icon {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 18px;
-    border-radius: 12px;
-    border: 1px solid var(--ds-line-strong);
-    color: var(--ds-ink);
-    font-size: 14px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .builder-demo {
+    background: var(--ds-white);
+    color: #0d1328;
   }
   .builder-demo:hover {
-    border-color: var(--ds-blue);
-    background: var(--ds-surface);
-    color: var(--ds-ink);
+    background: #eef2ff;
+    color: #0d1328;
+  }
+  .builder-copy {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #c6d0e8;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .builder-copy:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: var(--ds-on-night);
+  }
+  .builder-copy.is-copied {
+    border-color: rgba(74, 222, 128, 0.45);
+    background: rgba(22, 163, 74, 0.14);
+    color: #d9fbe6;
   }
   .builder-summary__note {
-    margin: 16px 0 0;
-    font-size: 12.5px;
+    margin: 14px 0 0;
+    font-size: 11.5px;
     line-height: 1.55;
-    color: var(--ds-muted);
+    color: #8b96b8;
   }
 
   /* ---------- Pricing drivers ---------- */
@@ -1306,20 +1926,39 @@ const faqSchema = {
     gap: 20px;
   }
   .driver-card {
+    position: relative;
     padding: clamp(22px, 2.4vw, 30px);
+    background: var(--ds-white);
     border: 1px solid var(--ds-line);
     border-radius: var(--ds-r-lg);
-    background: var(--ds-white);
-    box-shadow: var(--ds-shadow-shot);
+    box-shadow: 0 16px 34px -30px rgba(16, 24, 40, 0.4);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .driver-card:hover {
+    border-color: color-mix(in srgb, var(--ds-blue) 26%, var(--ds-line));
+    box-shadow: 0 22px 40px -28px rgba(16, 24, 40, 0.45);
+  }
+  .driver-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 18px;
+    border-radius: 13px;
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    box-shadow: inset 0 1px 0 #fff;
   }
   .driver-num {
-    display: inline-block;
-    margin-bottom: 16px;
+    position: absolute;
+    top: 24px;
+    right: 26px;
     font-family: var(--ds-font-heading);
-    font-size: 28px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: -0.04em;
-    color: var(--ds-blue);
+    letter-spacing: 0.1em;
+    color: var(--ds-label);
   }
   .driver-title {
     margin: 0 0 10px;
@@ -1332,28 +1971,46 @@ const faqSchema = {
   }
   .driver-body {
     margin: 0;
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.65;
     color: var(--ds-body);
   }
 
   .payments-panel {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     align-items: center;
-    gap: clamp(24px, 4vw, 48px);
+    gap: clamp(24px, 4vw, 56px);
     margin-top: clamp(24px, 3vw, 36px);
-    padding: clamp(26px, 3.2vw, 40px);
-    border-radius: var(--ds-r-xl);
-    background: var(--ds-night-bg);
+    padding: clamp(28px, 3.4vw, 44px);
+    overflow: hidden;
+    border: 1px solid rgba(120, 140, 255, 0.18);
+    border-radius: 26px;
+    background:
+      radial-gradient(60% 90% at 0% 0%, rgba(91, 71, 238, 0.5) 0%, rgba(91, 71, 238, 0) 65%),
+      radial-gradient(40% 60% at 100% 100%, rgba(55, 93, 251, 0.35) 0%, rgba(55, 93, 251, 0) 70%),
+      #0b1024;
     color: var(--ds-on-night);
+    box-shadow: 0 30px 60px -40px rgba(11, 16, 36, 0.8);
   }
   .payments-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 0 10px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--ds-on-night-accent);
+  }
+  .payments-eyebrow__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ds-cyan);
+    box-shadow: 0 0 0 4px rgba(171, 255, 255, 0.12);
   }
   .payments-title {
     margin: 0 0 12px;
@@ -1365,43 +2022,94 @@ const faqSchema = {
   }
   .payments-text {
     margin: 0;
-    max-width: 62ch;
-    font-size: 15px;
+    max-width: 56ch;
+    font-size: 14.5px;
     line-height: 1.65;
     color: var(--ds-on-night-body);
+  }
+  .payments-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
   .payments-list {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     margin: 0;
     padding: 0;
   }
   .payments-list li {
     display: inline-flex;
     align-items: center;
-    padding: 10px 16px;
-    border: 1px solid var(--ds-glass-dark-edge);
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.07);
+    font-size: 13px;
+    font-weight: 500;
+    color: #e6ebff;
+    white-space: nowrap;
+  }
+  .payments-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .payments-dot--stripe {
+    background: #635bff;
+  }
+  .payments-dot--razorpay {
+    background: #3395ff;
+  }
+  .payments-dot--tap {
+    background: #00c2a8;
+  }
+  .gateway-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    border-radius: 16px;
+    background: rgba(18, 183, 106, 0.1);
+  }
+  .gateway-callout__icon {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: #4ade80;
+  }
+  .gateway-callout__text {
+    margin: 0;
     font-size: 14px;
     font-weight: 500;
-    color: var(--ds-on-night);
-    white-space: nowrap;
+    line-height: 1.5;
+    color: #eaf7ef;
+  }
+  .gateway-callout__text strong {
+    font-weight: 700;
+    color: var(--ds-white);
+  }
+  .gateway-callout__sub {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #9fb0cb;
   }
 
   /* ---------- FAQ ---------- */
   .faq-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
     gap: clamp(28px, 4vw, 64px);
     align-items: start;
   }
   .faq-side {
     position: sticky;
-    top: 92px;
-    max-width: 380px;
+    top: 96px;
+    max-width: 400px;
   }
   .faq-side .ds-eyebrow {
     margin-bottom: 12px;
@@ -1412,16 +2120,68 @@ const faqSchema = {
     text-wrap: balance;
   }
   .faq-side__text {
-    margin: 0 0 18px;
+    margin: 0 0 20px;
     font-size: 15px;
     line-height: 1.65;
     color: var(--ds-body);
+  }
+  .faq-quick {
+    padding: 20px;
+    border: 1px solid #dde6ff;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #f4f7ff 0%, #eaf0ff 100%);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .faq-quick__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--ds-white);
+    color: var(--ds-success);
+    box-shadow: 0 8px 18px -12px rgba(16, 24, 40, 0.4);
+  }
+  .faq-quick__title {
+    margin: 14px 0 6px;
+    font-family: var(--ds-font-heading);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ds-ink);
+  }
+  .faq-quick__text {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ds-body);
+  }
+  .faq-quick__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 11px;
+    background: #16a34a;
+    color: var(--ds-white);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .faq-quick__button:hover {
+    background: #15803d;
+    color: var(--ds-white);
   }
   .faq-side__link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 14px;
+    margin-top: 18px;
+    font-size: 13.5px;
     font-weight: 500;
     color: var(--ds-blue);
     text-decoration: none;
@@ -1437,23 +2197,23 @@ const faqSchema = {
     gap: 12px;
   }
   .faq-item {
-    padding: 2px 24px;
     border: 1px solid var(--ds-line-strong);
     border-radius: 16px;
     background: var(--ds-white);
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .faq-item[open] {
-    background: var(--ds-surface);
-    border-color: color-mix(in srgb, var(--ds-blue) 25%, var(--ds-line-strong));
+    border-color: color-mix(in srgb, var(--ds-blue) 26%, var(--ds-line-strong));
+    background: #fbfcff;
+    box-shadow: 0 14px 30px -28px rgba(30, 22, 112, 0.5);
   }
   .faq-item summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 18px 0;
     min-height: 44px;
+    padding: 19px 22px;
     list-style: none;
     cursor: pointer;
     color: var(--ds-ink);
@@ -1469,54 +2229,85 @@ const faqSchema = {
     font-weight: 500;
   }
   .faq-icon {
-    position: relative;
-    flex: 0 0 18px;
-    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: 50%;
+    background: var(--ds-white);
+    color: var(--ds-blue);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
-  .faq-icon::before,
-  .faq-icon::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
+  .faq-icon svg {
+    transition: transform 0.22s ease;
+  }
+  .faq-item[open] .faq-icon {
+    border-color: var(--ds-blue);
     background: var(--ds-blue);
-    transform: translate(-50%, -50%);
+    color: var(--ds-white);
   }
-  .faq-icon::before {
-    width: 14px;
-    height: 2px;
-  }
-  .faq-icon::after {
-    width: 2px;
-    height: 14px;
-    transition: opacity 0.2s ease;
-  }
-  .faq-item[open] .faq-icon::after {
-    opacity: 0;
+  .faq-item[open] .faq-icon svg {
+    transform: rotate(45deg);
   }
   .faq-answer {
-    max-width: 640px;
-    padding: 0 0 20px;
+    max-width: 660px;
+    padding: 0 22px 20px;
   }
   .faq-answer p {
     margin: 0;
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.7;
     color: var(--ds-body);
   }
+  .faq-item[open] .faq-answer {
+    animation: faq-in 0.24s ease-out;
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   /* ---------- Responsive ---------- */
-  @media (max-width: 1024px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
+  @media (min-width: 1001px) {
+    .package-card--feature {
+      margin-block: -12px;
+      padding-block: calc(clamp(24px, 2.6vw, 32px) + 12px);
     }
-    .hero-title {
-      max-width: 100%;
+  }
+
+  @media (max-width: 1100px) {
+    .builder-grid {
+      grid-template-columns: minmax(0, 1fr) 340px;
     }
-    .package-grid {
+    .builder-options--scale {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  @media (max-width: 1000px) {
+    .package-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 560px;
+      margin-inline: auto;
+    }
+    .package-card--feature {
+      margin-block: 0;
+    }
+    .package-badge {
+      top: -12px;
+    }
+  }
+
+  @media (max-width: 1024px) {
     .builder-grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1533,58 +2324,116 @@ const faqSchema = {
       position: static;
       max-width: 640px;
     }
+    .faq-quick {
+      max-width: 420px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .payments-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 767px) {
     .pricing-hero {
-      padding-top: 36px;
+      padding-top: 40px;
+      padding-bottom: 104px;
     }
-    .hero-actions .ds-btn,
-    .hero-actions .ds-btn--ghost {
-      width: 100%;
+    .packages {
+      margin-top: -48px;
+      border-radius: 24px 24px 0 0;
     }
-    .package-grid {
-      grid-template-columns: minmax(0, 1fr);
+    .hero-trust li {
+      font-size: 12px;
+      padding: 6px 11px;
     }
     .driver-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .builder-options {
+    .builder-options--modules {
       grid-template-columns: minmax(0, 1fr);
     }
-    .builder-legend {
+    .builder-options--cadence {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .builder-step__title {
       font-size: 16px;
     }
-    .builder-summary__list > div {
-      grid-template-columns: 96px minmax(0, 1fr);
-    }
-    .payments-panel {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .payments-list li {
-      padding: 8px 14px;
+    .package-footnote {
       font-size: 13px;
     }
     .faq-item {
-      padding: 2px 18px;
+      padding: 0;
     }
     .faq-item summary {
+      padding: 17px 18px;
       font-size: 15px;
+    }
+    .faq-answer {
+      padding: 0 18px 18px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .builder-step__head {
+      flex-wrap: wrap;
+    }
+    .builder-count {
+      order: 3;
+      margin-left: auto;
+    }
+    .payments-list li {
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+    .gateway-callout {
+      padding: 14px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .hero-cta {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 14px;
+      white-space: normal;
+    }
+    .hero-trust {
+      gap: 7px;
+    }
+    .hero-trust li {
+      justify-content: center;
+      text-align: left;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .hero-eyebrow__dot::after,
+    .faq-item[open] .faq-answer,
+    .is-flashing .builder-form {
+      animation: none;
+    }
+    .hero-cta,
     .package-card,
     .package-quote,
-    .package-wa,
     .builder-option__box,
-    .builder-wa,
-    .builder-demo,
+    .option-check,
+    .module-state,
     .faq-item,
-    .faq-icon::after {
+    .faq-icon,
+    .faq-icon svg,
+    .faq-quick__button {
       transition: none;
     }
-    .package-card:hover {
+    .hero-cta:hover,
+    .package-card:hover,
+    .package-quote:hover,
+    .package-card--feature:hover {
       transform: none;
     }
   }
