@@ -92,6 +92,11 @@ describe("getTrailingSlashRedirect", () => {
     assert.equal(getTrailingSlashRedirect("/api/lead", "", "PUT"), null);
   });
 
+  it("keeps the pricing page indexable and only normalizes its trailing slash", () => {
+    assert.equal(getTrailingSlashRedirect("/pricing", "", "GET"), "/pricing/");
+    assert.equal(getTrailingSlashRedirect("/pricing/", "", "GET"), null);
+  });
+
   it("skips system prefixes and file extensions", () => {
     assert.equal(getTrailingSlashRedirect("/api/health", "", "GET"), null);
     assert.equal(getTrailingSlashRedirect("/_astro/main.css", "", "GET"), null);

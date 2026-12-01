@@ -1,0 +1,1591 @@
+---
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+
+const title = "EventHex Pricing — Modular Event Management Plans & Custom Quotes";
+const description =
+  "EventHex pricing explained: event management software pricing built from attendee scale, modules and support. Configure your scope for a real-time WhatsApp quote.";
+const canonical = "https://eventhex.ai/pricing/";
+
+const WHATSAPP_URL =
+  "https://wa.me/917356733317?text=Hi!%20I'd%20like%20a%20custom%20pricing%20quote%20for%20EventHex.";
+const WHATSAPP_BASE = "https://wa.me/917356733317?text=";
+
+function whatsappFor(topic: string): string {
+  return WHATSAPP_BASE + encodeURIComponent("Hi! I'd like a custom pricing quote for EventHex (" + topic + ").");
+}
+
+const packages = [
+  {
+    slug: "single-flagship-event",
+    tag: "One event, full focus",
+    name: "Single Flagship Event",
+    audience: "Conferences, summits, expos and awards that need one flawless run of show.",
+    scope: [
+      "Event Registration & Ticketing with your own payment gateway",
+      "QR Check-in & Onsite Badge Printing",
+      "Event Mobile App & Networking",
+      "AI Session Recap & Live Transcription",
+      "WhatsApp Event Concierge for attendee questions",
+    ],
+    whatsapp: whatsappFor("Single Flagship Event"),
+  },
+  {
+    slug: "multi-event-annual",
+    tag: "Recurring programmes",
+    name: "Multi-Event / Annual",
+    audience: "Associations, universities and corporate teams running a calendar of events.",
+    scope: [
+      "Everything in a single flagship event",
+      "Multi-event workspace with shared templates and reporting",
+      "Exhibitor & Sponsor Portals for every edition",
+      "AI Photo Gallery (InstaSnap) across the series",
+      "Certificate Builder for speakers, exhibitors and attendees",
+    ],
+    whatsapp: whatsappFor("Multi-Event / Annual"),
+  },
+  {
+    slug: "enterprise-agency-white-label",
+    tag: "Agencies & enterprises",
+    name: "Enterprise & Agency White-Label",
+    audience: "Agencies and enterprise teams running many brands, clients and venues.",
+    scope: [
+      "Multi-event workspaces for each client or brand",
+      "White-label event apps and portals under your own identity",
+      "Bespoke integrations with your existing stack",
+      "Dedicated onsite support for check-in and badge printing",
+      "Every EventHex module available as your programme grows",
+    ],
+    whatsapp: whatsappFor("Enterprise & Agency White-Label"),
+  },
+];
+
+const scales = [
+  { slug: "under-500", label: "Under 500", note: "Single-track, focused audience" },
+  { slug: "500-2000", label: "500–2,000", note: "Multi-session conference" },
+  { slug: "2000-10000", label: "2,000–10,000", note: "Multi-track expo" },
+  { slug: "10000-plus", label: "10,000+ / Multi-track Expo", note: "Large-scale, high-throughput" },
+];
+
+const modules = [
+  {
+    slug: "registration-ticketing",
+    label: "Event Registration & Ticketing",
+    note: "Branded registration forms, ticket tiers and order management.",
+  },
+  {
+    slug: "qr-checkin-badges",
+    label: "QR Check-in & Onsite Badge Printing",
+    note: "Scan-to-check-in desks and badge printing at the venue.",
+  },
+  {
+    slug: "instasnap",
+    label: "AI Photo Gallery (InstaSnap)",
+    note: "Face-matched event photos for attendees, speakers and sponsors.",
+  },
+  {
+    slug: "whatsapp-concierge",
+    label: "WhatsApp Event Concierge",
+    note: "Attendee questions and event updates inside WhatsApp.",
+  },
+  {
+    slug: "mobile-app",
+    label: "Event Mobile App & Networking",
+    note: "Branded app with agenda, profiles and matchmaking.",
+  },
+  {
+    slug: "exhibitor-sponsor-portals",
+    label: "Exhibitor & Sponsor Portals",
+    note: "Self-service portals for booth and sponsor deliverables.",
+  },
+  {
+    slug: "ai-session-recap",
+    label: "AI Session Recap & Live Transcription",
+    note: "Live transcription and AI summaries after each session.",
+  },
+  {
+    slug: "certificate-builder",
+    label: "Certificate Builder",
+    note: "Named certificates delivered by email and WhatsApp.",
+  },
+];
+
+const cadences = [
+  { slug: "single-event", label: "Single Event", note: "One flagship run of show" },
+  { slug: "multi-event-annual", label: "Multi-Event / Annual", note: "A calendar of recurring events" },
+  { slug: "white-label-agency", label: "White-Label / Agency", note: "Many brands or clients" },
+];
+
+const pricingDrivers = [
+  {
+    num: "01",
+    title: "Attendee scale & frequency",
+    body: "Registration volume, check-in throughput, app usage and the number of events you run each year determine the capacity your workspace needs.",
+  },
+  {
+    num: "02",
+    title: "Activated modules",
+    body: "You pay for the modules you switch on. Start with registration and check-in, then add the mobile app, AI recap, photo gallery or exhibitor portals when your programme calls for them.",
+  },
+  {
+    num: "03",
+    title: "Onboarding & onsite support",
+    body: "From guided setup for your team to a dedicated crew at the registration desk, the level of hands-on support is scoped into the quote.",
+  },
+];
+
+const faqs: Array<[string, string]> = [
+  [
+    "How does EventHex pricing work?",
+    "EventHex is priced per scope, not per feature menu. Three things shape your quote: the attendee scale you need to support, the modules you activate, and the level of onboarding and onsite support your team wants. Share your scope on WhatsApp or book a demo and the team turns it into a written quote.",
+  ],
+  [
+    "Why is there no fixed price list on this page?",
+    "A fixed list would either overcharge a single-track conference or undersell a multi-track expo with badge printing on site. Quoting from your actual scope keeps the modules, attendee volume and support level aligned with the event you are running.",
+  ],
+  [
+    "What is included in a custom quote?",
+    "A custom quote lists the modules in your scope, the attendee scale and number of events covered, the onboarding plan, onsite support if you need it, and any integration work. You see the scope in writing before anything is confirmed.",
+  ],
+  [
+    "Can we start with one event and move to an annual programme later?",
+    "Yes. Many teams start with a single flagship event, then extend the same workspace to a multi-event or annual programme. Modules such as Exhibitor & Sponsor Portals, AI Photo Gallery or Certificate Builder can be added when your programme needs them.",
+  ],
+  [
+    "Do we have to use a specific payment gateway?",
+    "No. EventHex supports bring-your-own payment gateway setups with Stripe, Razorpay and Tap Payments, so ticket revenue settles through the provider account you already use.",
+  ],
+  [
+    "How do we get a quote quickly?",
+    "Use the scope builder on this page to describe your attendee scale, modules and event frequency. The WhatsApp option sends that summary to the EventHex team, and the demo option books a call with the same scope attached.",
+  ],
+  [
+    "Is onsite support available for check-in and badge printing?",
+    "Yes. Onsite support for QR check-in desks, badge printing and registration counters is scoped into the quote when you need it, alongside remote onboarding for your team.",
+  ],
+  [
+    "Does onboarding cost extra?",
+    "Onboarding is part of your scope rather than a hidden line item. A single-event rollout needs less setup than a white-label, multi-event programme with bespoke integrations, so the onboarding effort is quoted with the rest of your scope.",
+  ],
+];
+
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://eventhex.ai/pricing/#webpage",
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: "en",
+  isPartOf: { "@id": "https://eventhex.ai/#website" },
+  about: { "@id": "https://eventhex.ai/#organization" },
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://eventhex.ai/pricing/#faq",
+  mainEntity: faqs.map(([question, answer]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
+---
+
+<MarketingLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  footerCtaEyebrow="Pricing & custom quotes"
+  footerCtaTitle="Ready to scope your event and get a quote?"
+  footerCtaSubtitle="Share your attendee scale, modules and frequency — the EventHex team will turn it into a written quote."
+  footerCtaButtonText="Book a Demo for Custom Pricing"
+  footerCtaHref="/book-a-demo/?source=pricing"
+>
+  <slot name="head">
+    <script type="application/ld+json" set:html={JSON.stringify(webPageSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </slot>
+
+  <div class="pricing-page">
+    <!-- Hero -->
+    <section class="pricing-hero ds-stage">
+      <div class="ds-container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="ds-eyebrow hero-eyebrow">Pricing &amp; custom quotes</p>
+            <h1 class="ds-h1 hero-title">
+              EventHex Pricing, Built Around <span class="ds-hl">Your Event Scope</span>
+            </h1>
+            <p class="hero-lead">
+              There is no single price list, because no two events carry the same scope. Your quote is
+              built from three things: the attendee volume you support, the modules you switch on, and
+              the onboarding and onsite support your team needs.
+            </p>
+            <div class="hero-actions">
+              <a class="ds-btn" href="/book-a-demo/?source=pricing">Book a Demo for Custom Pricing</a>
+              <a
+                class="ds-btn ds-btn--ghost"
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-wa-track="pricing_hero"
+              >
+                Get a Real-Time Quote on WhatsApp
+              </a>
+            </div>
+            <p class="hero-note">
+              Prefer to configure first? <a href="#scope-builder">Build your scope in three steps</a> and
+              carry it straight into WhatsApp or a demo call.
+            </p>
+          </div>
+
+          <aside class="hero-card" aria-label="What goes into an EventHex quote">
+            <p class="hero-card__title">What goes into your quote</p>
+            <ul class="hero-card__list">
+              <li>
+                <span class="hero-card__num" aria-hidden="true">01</span>
+                <div class="hero-card__body">
+                  <strong>Attendee scale &amp; frequency</strong>
+                  <span>Registration volume, check-in throughput and how many events run each year.</span>
+                </div>
+              </li>
+              <li>
+                <span class="hero-card__num" aria-hidden="true">02</span>
+                <div class="hero-card__body">
+                  <strong>Activated modules</strong>
+                  <span>Registration, check-in, mobile app, AI recap, portals and more — on only when you need them.</span>
+                </div>
+              </li>
+              <li>
+                <span class="hero-card__num" aria-hidden="true">03</span>
+                <div class="hero-card__body">
+                  <strong>Onboarding &amp; onsite support</strong>
+                  <span>Guided setup for your team, or a dedicated crew at your registration desk.</span>
+                </div>
+              </li>
+            </ul>
+            <a class="hero-card__link" href="#scope-builder">
+              Configure your scope <span aria-hidden="true">↓</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Package archetypes -->
+    <section class="pricing-section packages" id="packages">
+      <div class="ds-container">
+        <header class="section-head">
+          <p class="ds-eyebrow">Package archetypes</p>
+          <h2 class="ds-h2">Three starting points. <span class="ds-hl">One custom quote.</span></h2>
+          <p class="ds-lead section-lead">
+            These archetypes help us scope quickly — they are not fixed price plans. Every quote is built
+            from your attendee scale, the modules you activate and the support you need.
+          </p>
+        </header>
+
+        <div class="package-grid">
+          {packages.map((pkg) => (
+            <article class="package-card">
+              <p class="package-tag">{pkg.tag}</p>
+              <h3 class="package-name">{pkg.name}</h3>
+              <p class="package-audience">{pkg.audience}</p>
+              <p class="package-label">Typical workflow scope</p>
+              <ul class="package-scope">
+                {pkg.scope.map((item) => (
+                  <li>
+                    <span class="package-check" aria-hidden="true">✓</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div class="package-actions">
+                <a class="package-quote" href={"/book-a-demo/?source=pricing&plan=" + pkg.slug}>
+                  Request Custom Quote
+                </a>
+                <a
+                  class="package-wa"
+                  href={pkg.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-wa-track="pricing_package"
+                >
+                  WhatsApp this scope
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p class="package-footnote">
+          Modules can be added or removed between events, so the scope grows with your programme instead of
+          locking you into a package you have outgrown.
+        </p>
+      </div>
+    </section>
+
+    <!-- Scope builder -->
+    <section class="pricing-section builder" id="scope-builder">
+      <div class="ds-container">
+        <header class="section-head">
+          <p class="ds-eyebrow">Real-time quote builder</p>
+          <h2 class="ds-h2">Build your scope in <span class="ds-hl">three steps</span></h2>
+          <p class="ds-lead section-lead">
+            Pick the scale, the modules and the cadence. The summary updates as you go and carries straight
+            into a WhatsApp quote request or a demo booking.
+          </p>
+        </header>
+
+        <div class="builder-grid">
+          <div class="builder-form-wrap">
+            <form class="builder-form" id="scope-form" aria-label="Event scope builder">
+              <fieldset class="builder-step">
+                <legend class="builder-legend">
+                  <span class="builder-step-num" aria-hidden="true">1</span>
+                  <span class="builder-step-label">Attendee scale</span>
+                </legend>
+                <p class="builder-hint">Peak attendees across registration, check-in and the event app.</p>
+                <div class="builder-options">
+                  {scales.map((scale) => (
+                    <label class="builder-option builder-option--radio">
+                      <input
+                        type="radio"
+                        name="scale"
+                        value={scale.slug}
+                        data-label={scale.label}
+                      />
+                      <span class="builder-option__box">
+                        <strong>{scale.label}</strong>
+                        <em>{scale.note}</em>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset class="builder-step">
+                <legend class="builder-legend">
+                  <span class="builder-step-num" aria-hidden="true">2</span>
+                  <span class="builder-step-label">Modules needed</span>
+                </legend>
+                <p class="builder-hint">Select every module your team wants in scope.</p>
+                <div class="builder-options">
+                  {modules.map((module) => (
+                    <label class="builder-option builder-option--check">
+                      <input
+                        type="checkbox"
+                        name="modules"
+                        value={module.slug}
+                        data-label={module.label}
+                      />
+                      <span class="builder-option__box">
+                        <strong>{module.label}</strong>
+                        <em>{module.note}</em>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset class="builder-step">
+                <legend class="builder-legend">
+                  <span class="builder-step-num" aria-hidden="true">3</span>
+                  <span class="builder-step-label">Event frequency</span>
+                </legend>
+                <p class="builder-hint">How often your team runs events on EventHex.</p>
+                <div class="builder-options">
+                  {cadences.map((cadence) => (
+                    <label class="builder-option builder-option--radio">
+                      <input
+                        type="radio"
+                        name="cadence"
+                        value={cadence.slug}
+                        data-label={cadence.label}
+                      />
+                      <span class="builder-option__box">
+                        <strong>{cadence.label}</strong>
+                        <em>{cadence.note}</em>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </form>
+          </div>
+
+          <aside class="builder-summary" aria-labelledby="summary-title">
+            <p class="builder-summary__eyebrow">Your scope</p>
+            <h3 class="builder-summary__title" id="summary-title">Real-time quote summary</h3>
+
+            <div class="builder-summary__live" aria-live="polite">
+              <dl class="builder-summary__list">
+                <div>
+                  <dt>Attendee scale</dt>
+                  <dd id="summary-scale">Not set</dd>
+                </div>
+                <div>
+                  <dt>Event frequency</dt>
+                  <dd id="summary-cadence">Not set</dd>
+                </div>
+                <div>
+                  <dt>Modules</dt>
+                  <dd id="summary-modules">None selected</dd>
+                </div>
+              </dl>
+              <ul class="builder-pills" id="summary-pills">
+                <li class="builder-pill builder-pill--empty">No selections yet</li>
+              </ul>
+            </div>
+
+            <div class="builder-summary__actions">
+              <a
+                class="builder-wa"
+                id="summary-whatsapp"
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-wa-track="pricing_scope_builder"
+              >
+                Get Real-Time Quote on WhatsApp
+              </a>
+              <a
+                class="builder-demo"
+                id="summary-demo"
+                href="/book-a-demo/?source=pricing&scale=&cadence=&modules="
+              >
+                Book a Demo with This Scope
+              </a>
+            </div>
+
+            <p class="builder-summary__note">
+              Nothing on this page is a price. The builder packages your scope so the EventHex team can
+              quote it accurately and quickly.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- How pricing works -->
+    <section class="pricing-section drivers" id="how-pricing-works">
+      <div class="ds-container">
+        <header class="section-head">
+          <p class="ds-eyebrow">Pricing drivers</p>
+          <h2 class="ds-h2">How EventHex pricing <span class="ds-hl">actually works</span></h2>
+          <p class="ds-lead section-lead">
+            Three transparent drivers decide your quote. Nothing is bundled into a mystery tier, and
+            nothing is charged for modules you have not activated.
+          </p>
+        </header>
+
+        <div class="driver-grid">
+          {pricingDrivers.map((driver) => (
+            <article class="driver-card">
+              <span class="driver-num" aria-hidden="true">{driver.num}</span>
+              <h3 class="driver-title">{driver.title}</h3>
+              <p class="driver-body">{driver.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="payments-panel">
+          <div class="payments-copy">
+            <p class="payments-eyebrow">Payments</p>
+            <h3 class="payments-title">Keep your own payment gateway</h3>
+            <p class="payments-text">
+              EventHex connects to the gateway your finance team already works with. Ticket revenue
+              settles through your provider account, under your own commercial terms, while EventHex
+              handles registration, tickets and check-in around it.
+            </p>
+          </div>
+          <ul class="payments-list" aria-label="Supported payment gateways">
+            <li>Stripe</li>
+            <li>Razorpay</li>
+            <li>Tap Payments</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pricing-section faq" id="pricing-faq">
+      <div class="ds-container">
+        <div class="faq-grid">
+          <div class="faq-side">
+            <p class="ds-eyebrow">Pricing FAQ</p>
+            <h2 class="ds-h2">What buyers ask <span class="ds-hl">before the quote</span></h2>
+            <p class="faq-side__text">
+              Still unsure what your scope should include? Send the three-step summary on WhatsApp and
+              the team will walk through it with you.
+            </p>
+            <a class="faq-side__link" href="#scope-builder">Back to the scope builder</a>
+          </div>
+
+          <div class="faq-list">
+            {faqs.map(([question, answer], index) => (
+              <details class="faq-item" open={index === 0}>
+                <summary>
+                  <strong>{question}</strong>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </summary>
+                <div class="faq-answer">
+                  <p>{answer}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</MarketingLayout>
+
+<script>
+  type TrackWindow = Window & {
+    ehTrack?: (event: string, params?: Record<string, unknown>) => void;
+  };
+
+  type Scope = {
+    scale: string;
+    scaleLabel: string;
+    cadence: string;
+    cadenceLabel: string;
+    modules: string[];
+    moduleLabels: string[];
+  };
+
+  const track = (event: string, params: Record<string, unknown>) => {
+    (window as TrackWindow).ehTrack?.(event, params);
+  };
+
+  const form = document.querySelector<HTMLFormElement>("#scope-form");
+
+  if (form) {
+    const scaleOutput = document.querySelector<HTMLElement>("#summary-scale");
+    const cadenceOutput = document.querySelector<HTMLElement>("#summary-cadence");
+    const modulesOutput = document.querySelector<HTMLElement>("#summary-modules");
+    const pillList = document.querySelector<HTMLElement>("#summary-pills");
+    const whatsappLink = document.querySelector<HTMLAnchorElement>("#summary-whatsapp");
+    const demoLink = document.querySelector<HTMLAnchorElement>("#summary-demo");
+
+    const WHATSAPP_BASE = "https://wa.me/917356733317?text=";
+    const DEMO_BASE = "/book-a-demo/?source=pricing";
+
+    let lastTrackedSignature = "";
+
+    const readScope = (): Scope => {
+      const scaleInput = form.querySelector<HTMLInputElement>('input[name="scale"]:checked');
+      const cadenceInput = form.querySelector<HTMLInputElement>('input[name="cadence"]:checked');
+      const moduleInputs = Array.from(
+        form.querySelectorAll<HTMLInputElement>('input[name="modules"]:checked'),
+      );
+
+      return {
+        scale: scaleInput ? scaleInput.value : "",
+        scaleLabel: scaleInput ? scaleInput.dataset.label || scaleInput.value : "",
+        cadence: cadenceInput ? cadenceInput.value : "",
+        cadenceLabel: cadenceInput ? cadenceInput.dataset.label || cadenceInput.value : "",
+        modules: moduleInputs.map((input) => input.value),
+        moduleLabels: moduleInputs.map((input) => input.dataset.label || input.value),
+      };
+    };
+
+    const renderPills = (scope: Scope) => {
+      if (!pillList) return;
+
+      const labels = [
+        scope.scaleLabel,
+        scope.cadenceLabel,
+        ...scope.moduleLabels,
+      ].filter((label) => label.length > 0);
+
+      if (labels.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "builder-pill builder-pill--empty";
+        empty.textContent = "No selections yet";
+        pillList.replaceChildren(empty);
+        return;
+      }
+
+      pillList.replaceChildren(
+        ...labels.map((label, index) => {
+          const pill = document.createElement("li");
+          pill.className =
+            index === 0
+              ? "builder-pill builder-pill--scale"
+              : index === 1
+                ? "builder-pill builder-pill--cadence"
+                : "builder-pill";
+          pill.textContent = label;
+          return pill;
+        }),
+      );
+    };
+
+    const render = () => {
+      const scope = readScope();
+
+      if (scaleOutput) scaleOutput.textContent = scope.scaleLabel || "Not set";
+      if (cadenceOutput) cadenceOutput.textContent = scope.cadenceLabel || "Not set";
+      if (modulesOutput) {
+        modulesOutput.textContent =
+          scope.moduleLabels.length === 0
+            ? "None selected"
+            : scope.moduleLabels.length === 1
+              ? "1 module selected"
+              : scope.moduleLabels.length + " modules selected";
+      }
+
+      renderPills(scope);
+
+      if (demoLink) {
+        demoLink.href =
+          DEMO_BASE +
+          "&scale=" +
+          encodeURIComponent(scope.scale) +
+          "&cadence=" +
+          encodeURIComponent(scope.cadence) +
+          "&modules=" +
+          encodeURIComponent(scope.modules.join(","));
+      }
+
+      if (whatsappLink) {
+        const message =
+          "Hi! I'd like a custom pricing quote for EventHex." +
+          "\n\nAttendee scale: " +
+          (scope.scaleLabel || "not decided yet") +
+          "\nEvent frequency: " +
+          (scope.cadenceLabel || "not decided yet") +
+          "\nModules: " +
+          (scope.moduleLabels.length > 0 ? scope.moduleLabels.join(", ") : "not decided yet");
+
+        whatsappLink.href = WHATSAPP_BASE + encodeURIComponent(message);
+      }
+
+      return scope;
+    };
+
+    const trackScope = (scope: Scope) => {
+      const signature = [scope.scale, scope.cadence, scope.modules.join(",")].join("|");
+
+      if (signature === lastTrackedSignature) return;
+      if (!scope.scale && !scope.cadence && scope.modules.length === 0) return;
+
+      lastTrackedSignature = signature;
+      track("pricing_scope_configured", {
+        scale: scope.scale || "unset",
+        cadence: scope.cadence || "unset",
+        module_count: scope.modules.length,
+        modules: scope.modules.join(",") || "none",
+        page_path: "/pricing/",
+      });
+    };
+
+    let trackTimer = 0;
+
+    form.addEventListener("change", () => {
+      const scope = render();
+      window.clearTimeout(trackTimer);
+      trackTimer = window.setTimeout(() => trackScope(scope), 500);
+    });
+
+    whatsappLink?.addEventListener("click", () => {
+      const scope = readScope();
+      track("pricing_quote_whatsapp", {
+        scale: scope.scale || "unset",
+        cadence: scope.cadence || "unset",
+        module_count: scope.modules.length,
+        modules: scope.modules.join(",") || "none",
+        source: "pricing_scope_builder",
+        page_path: "/pricing/",
+      });
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('a[data-wa-track="pricing_hero"], a[data-wa-track="pricing_package"]').forEach((link) => {
+      link.addEventListener("click", () => {
+        track("pricing_quote_whatsapp", {
+          source: link.dataset.waTrack || "pricing_page",
+          page_path: "/pricing/",
+        });
+      });
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .pricing-page {
+    background: var(--ds-white);
+  }
+
+  /* ---------- Shared section scaffolding ---------- */
+  .pricing-section {
+    padding: clamp(56px, 7vw, 100px) 0;
+  }
+  .section-head {
+    max-width: 760px;
+    margin-bottom: clamp(32px, 4vw, 52px);
+  }
+  .section-head .ds-eyebrow {
+    margin-bottom: 12px;
+  }
+  .section-head .ds-h2 {
+    margin-bottom: 16px;
+    text-wrap: balance;
+  }
+  .section-lead {
+    max-width: 660px;
+  }
+  .packages,
+  .drivers {
+    background: var(--ds-white);
+  }
+  .builder {
+    background: var(--ds-surface);
+    border-block: 1px solid var(--ds-line);
+  }
+  .faq {
+    background: var(--ds-white);
+  }
+  #packages,
+  #scope-builder,
+  #how-pricing-works,
+  #pricing-faq {
+    scroll-margin-top: 92px;
+  }
+
+  /* ---------- Hero ---------- */
+  .pricing-hero {
+    padding: clamp(48px, 6vw, 88px) 0 clamp(56px, 7vw, 104px);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+  }
+  .hero-eyebrow {
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    margin-bottom: 20px;
+    max-width: 17ch;
+    text-wrap: balance;
+  }
+  .hero-lead {
+    font-size: clamp(16px, 1.4vw, 18px);
+    line-height: 1.65;
+    color: var(--ds-body);
+    margin: 0 0 28px;
+    max-width: 60ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-note {
+    margin: 20px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ds-muted);
+  }
+  .hero-note a {
+    color: var(--ds-blue);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
+  }
+  .hero-note a:hover {
+    border-bottom-color: var(--ds-blue);
+  }
+
+  .hero-card {
+    position: relative;
+    padding: clamp(24px, 3vw, 34px);
+    background: var(--ds-white);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-xl);
+    box-shadow: var(--ds-shadow-hero);
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--ds-g1-text);
+  }
+  .hero-card__title {
+    margin: 6px 0 20px;
+    font-family: var(--ds-font-heading);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+  }
+  .hero-card__list {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .hero-card__list li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .hero-card__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    font-family: var(--ds-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .hero-card__body strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ds-ink);
+  }
+  .hero-card__body span {
+    display: block;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ds-body);
+  }
+  .hero-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ds-blue);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
+    padding-bottom: 2px;
+  }
+  .hero-card__link:hover {
+    border-bottom-color: var(--ds-blue);
+  }
+
+  /* ---------- Package archetypes ---------- */
+  .package-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .package-card {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(24px, 2.6vw, 32px);
+    background: var(--ds-white);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-lg);
+    box-shadow: var(--ds-shadow-shot);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .package-card:hover {
+    border-color: color-mix(in srgb, var(--ds-blue) 35%, var(--ds-line));
+    box-shadow: var(--ds-shadow-hero);
+    transform: translateY(-2px);
+  }
+  .package-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    margin: 0 0 16px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .package-name {
+    margin: 0 0 10px;
+    font-family: var(--ds-font-heading);
+    font-size: clamp(21px, 1.9vw, 25px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ds-ink);
+  }
+  .package-audience {
+    margin: 0 0 22px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ds-body);
+  }
+  .package-label {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ds-label);
+  }
+  .package-scope {
+    list-style: none;
+    margin: 0 0 26px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .package-scope li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 9px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ds-body);
+  }
+  .package-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: var(--ds-success-soft);
+    color: var(--ds-success);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .package-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 22px;
+    border-top: 1px solid var(--ds-line);
+  }
+  .package-quote {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .package-quote:hover {
+    background: var(--ds-blue-hover);
+    color: var(--ds-white);
+  }
+  .package-wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--ds-line-strong);
+    color: var(--ds-ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .package-wa:hover {
+    border-color: var(--ds-success);
+    background: var(--ds-success-soft);
+    color: var(--ds-ink);
+  }
+  .package-footnote {
+    margin: 24px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ds-muted);
+    max-width: 720px;
+  }
+
+  /* ---------- Scope builder ---------- */
+  .builder-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.9fr);
+    gap: clamp(24px, 3vw, 40px);
+    align-items: start;
+  }
+  .builder-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .builder-step {
+    margin: 0;
+    padding: clamp(20px, 2.4vw, 28px);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-lg);
+    background: var(--ds-white);
+  }
+  .builder-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px;
+    margin-bottom: 4px;
+    font-family: var(--ds-font-heading);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ds-ink);
+  }
+  .builder-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    font-family: var(--ds-font-body);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .builder-step-label {
+    display: inline-block;
+  }
+  .builder-hint {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ds-muted);
+  }
+  .builder-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .builder-option {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .builder-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .builder-option__box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    height: 100%;
+    padding: 13px 42px 13px 15px;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: var(--ds-r-md);
+    background: var(--ds-white);
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .builder-option__box::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    right: 14px;
+    z-index: 1;
+    width: 17px;
+    height: 17px;
+    border: 1.5px solid var(--ds-line-strong);
+    border-radius: 5px;
+    background: var(--ds-white);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .builder-option--radio .builder-option__box::after {
+    border-radius: 50%;
+  }
+  .builder-option__box strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ds-ink);
+  }
+  .builder-option__box em {
+    font-size: 12.5px;
+    font-style: normal;
+    line-height: 1.45;
+    color: var(--ds-muted);
+  }
+  .builder-option:hover .builder-option__box {
+    border-color: color-mix(in srgb, var(--ds-blue) 45%, var(--ds-line-strong));
+  }
+  .builder-option input:checked + .builder-option__box {
+    border-color: var(--ds-blue);
+    background: var(--ds-surface);
+    box-shadow: 0 0 0 1px var(--ds-blue) inset;
+  }
+  .builder-option input:checked + .builder-option__box::after {
+    border-color: var(--ds-blue);
+    background: var(--ds-blue);
+  }
+  .builder-option--radio input:checked + .builder-option__box::after {
+    box-shadow: inset 0 0 0 4px var(--ds-white);
+  }
+  .builder-option--check input:checked + .builder-option__box::before {
+    content: "✓";
+    position: absolute;
+    top: 11px;
+    right: 16px;
+    z-index: 2;
+    color: var(--ds-white);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .builder-option input:focus-visible + .builder-option__box {
+    outline: 3px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
+    outline-offset: 2px;
+  }
+
+  .builder-summary {
+    position: sticky;
+    top: 92px;
+    padding: clamp(22px, 2.4vw, 28px);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-lg);
+    background: var(--ds-white);
+    box-shadow: var(--ds-shadow-hero);
+  }
+  .builder-summary__eyebrow {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ds-blue);
+  }
+  .builder-summary__title {
+    margin: 0 0 18px;
+    font-family: var(--ds-font-heading);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+  }
+  .builder-summary__list {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .builder-summary__list > div {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ds-line);
+  }
+  .builder-summary__list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .builder-summary__list dt {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ds-label);
+  }
+  .builder-summary__list dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ds-ink);
+    text-align: right;
+  }
+  .builder-pills {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  /* Pills are re-created on every scope change, so their styles are global. */
+  .builder-pills :global(.builder-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--ds-surface-tint);
+    color: var(--ds-ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .builder-pills :global(.builder-pill--scale) {
+    background: color-mix(in srgb, var(--ds-blue) 12%, white);
+    color: var(--ds-blue);
+  }
+  .builder-pills :global(.builder-pill--cadence) {
+    background: color-mix(in srgb, var(--ds-indigo) 12%, white);
+    color: var(--ds-indigo);
+  }
+  .builder-pills :global(.builder-pill--empty) {
+    background: var(--ds-surface-tab);
+    color: var(--ds-muted);
+  }
+  .builder-summary__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .builder-wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    background: var(--ds-whatsapp);
+    color: var(--ds-white);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: filter 0.2s ease;
+  }
+  .builder-wa:hover {
+    filter: brightness(0.94);
+    color: var(--ds-white);
+  }
+  .builder-demo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--ds-line-strong);
+    color: var(--ds-ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .builder-demo:hover {
+    border-color: var(--ds-blue);
+    background: var(--ds-surface);
+    color: var(--ds-ink);
+  }
+  .builder-summary__note {
+    margin: 16px 0 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ds-muted);
+  }
+
+  /* ---------- Pricing drivers ---------- */
+  .driver-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .driver-card {
+    padding: clamp(22px, 2.4vw, 30px);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-r-lg);
+    background: var(--ds-white);
+    box-shadow: var(--ds-shadow-shot);
+  }
+  .driver-num {
+    display: inline-block;
+    margin-bottom: 16px;
+    font-family: var(--ds-font-heading);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    color: var(--ds-blue);
+  }
+  .driver-title {
+    margin: 0 0 10px;
+    font-family: var(--ds-font-heading);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+  }
+  .driver-body {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ds-body);
+  }
+
+  .payments-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(24px, 4vw, 48px);
+    margin-top: clamp(24px, 3vw, 36px);
+    padding: clamp(26px, 3.2vw, 40px);
+    border-radius: var(--ds-r-xl);
+    background: var(--ds-night-bg);
+    color: var(--ds-on-night);
+  }
+  .payments-eyebrow {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ds-on-night-accent);
+  }
+  .payments-title {
+    margin: 0 0 12px;
+    font-family: var(--ds-font-heading);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--ds-on-night);
+  }
+  .payments-text {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ds-on-night-body);
+  }
+  .payments-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+  .payments-list li {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 1px solid var(--ds-glass-dark-edge);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ds-on-night);
+    white-space: nowrap;
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  .faq-side {
+    position: sticky;
+    top: 92px;
+    max-width: 380px;
+  }
+  .faq-side .ds-eyebrow {
+    margin-bottom: 12px;
+  }
+  .faq-side .ds-h2 {
+    margin-bottom: 16px;
+    font-size: clamp(28px, 3vw, 40px);
+    text-wrap: balance;
+  }
+  .faq-side__text {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ds-body);
+  }
+  .faq-side__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ds-blue);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-blue) 35%, transparent);
+    padding-bottom: 2px;
+  }
+  .faq-side__link:hover {
+    border-bottom-color: var(--ds-blue);
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .faq-item {
+    padding: 2px 24px;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: 16px;
+    background: var(--ds-white);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .faq-item[open] {
+    background: var(--ds-surface);
+    border-color: color-mix(in srgb, var(--ds-blue) 25%, var(--ds-line-strong));
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    color: var(--ds-ink);
+    font-family: var(--ds-font-heading);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary strong {
+    font-weight: 500;
+  }
+  .faq-icon {
+    position: relative;
+    flex: 0 0 18px;
+    height: 18px;
+  }
+  .faq-icon::before,
+  .faq-icon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: var(--ds-blue);
+    transform: translate(-50%, -50%);
+  }
+  .faq-icon::before {
+    width: 14px;
+    height: 2px;
+  }
+  .faq-icon::after {
+    width: 2px;
+    height: 14px;
+    transition: opacity 0.2s ease;
+  }
+  .faq-item[open] .faq-icon::after {
+    opacity: 0;
+  }
+  .faq-answer {
+    max-width: 640px;
+    padding: 0 0 20px;
+  }
+  .faq-answer p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ds-body);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .hero-title {
+      max-width: 100%;
+    }
+    .package-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .builder-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .builder-summary {
+      position: static;
+    }
+    .driver-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .faq-side {
+      position: static;
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pricing-hero {
+      padding-top: 36px;
+    }
+    .hero-actions .ds-btn,
+    .hero-actions .ds-btn--ghost {
+      width: 100%;
+    }
+    .package-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .driver-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .builder-options {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .builder-legend {
+      font-size: 16px;
+    }
+    .builder-summary__list > div {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+    .payments-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .payments-list li {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .faq-item {
+      padding: 2px 18px;
+    }
+    .faq-item summary {
+      font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .package-card,
+    .package-quote,
+    .package-wa,
+    .builder-option__box,
+    .builder-wa,
+    .builder-demo,
+    .faq-item,
+    .faq-icon::after {
+      transition: none;
+    }
+    .package-card:hover {
+      transform: none;
+    }
+  }
+</style>

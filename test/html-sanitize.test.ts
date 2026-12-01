@@ -94,6 +94,22 @@ describe("normalizeContentLinks", () => {
     );
   });
 
+  it("normalizes legacy pricing links to the live pricing page instead of the demo page", () => {
+    assert.equal(normalizeContentLinks(`<a href="/pricing">Pricing</a>`), `<a href="/pricing/">Pricing</a>`);
+    assert.equal(
+      normalizeContentLinks(`<a href="https://eventhex.ai/pricing">Pricing</a>`),
+      `<a href="https://eventhex.ai/pricing/">Pricing</a>`
+    );
+    assert.equal(
+      normalizeContentLinks(`<a href="https://eventhex.ai/pricing/">Pricing</a>`),
+      `<a href="https://eventhex.ai/pricing/">Pricing</a>`
+    );
+    assert.equal(
+      normalizeContentLinks(`<a href="https://eventhex.ai/pricing?utm_source=newsletter#plans">Pricing</a>`),
+      `<a href="https://eventhex.ai/pricing/?utm_source=newsletter#plans">Pricing</a>`
+    );
+  });
+
   it("leaves external URLs, mailto, hash-only, and file URLs untouched", () => {
     const html = [
       `<a href="https://google.com/abc">Google</a>`,
