@@ -18,18 +18,24 @@ interface Props {
   renderer?: "svg" | "canvas";
   /** Wait for visibility plus user interaction before loading the animation */
   defer?: boolean;
+  /**
+   * Decorative above-the-fold animation: start after the page load event and a
+   * browser idle slot, so the player chunk and animation data stay off the
+   * critical path (LCP / TBT) while still appearing without user interaction.
+   */
+  idle?: boolean;
   /** Extra data-* attributes forwarded to the container */
   [key: `data-${string}`]: string;
 }
 
-const { src, class: className, eager, renderer = "svg", defer, ...rest } = Astro.props;
+const { src, class: className, eager, renderer = "svg", defer, idle, ...rest } = Astro.props;
 const isDotLottie = src.endsWith(".lottie");
 ---
 
 {isDotLottie ? (
-  <canvas class:list={["lottie-container", className]} data-lottie-src={src} {...(eager ? {"data-lottie-eager": ""} : {})} {...(defer ? {"data-lottie-defer": ""} : {})} {...rest}></canvas>
+  <canvas class:list={["lottie-container", className]} data-lottie-src={src} {...(eager ? {"data-lottie-eager": ""} : {})} {...(defer ? {"data-lottie-defer": ""} : {})} {...(idle ? {"data-lottie-idle": ""} : {})} {...rest}></canvas>
 ) : (
-  <div class:list={["lottie-container", className]} data-lottie-src={src} data-lottie-renderer={renderer} {...(eager ? {"data-lottie-eager": ""} : {})} {...(defer ? {"data-lottie-defer": ""} : {})} {...rest}></div>
+  <div class:list={["lottie-container", className]} data-lottie-src={src} data-lottie-renderer={renderer} {...(eager ? {"data-lottie-eager": ""} : {})} {...(defer ? {"data-lottie-defer": ""} : {})} {...(idle ? {"data-lottie-idle": ""} : {})} {...rest}></div>
 )}
 
 <script>
@@ -115,6 +121,46 @@ const isDotLottie = src.endsWith(".lottie");
         observer.observe(el);
       });
 
+    // Idle: decorative above-the-fold animations start after the load event in a
+    // browser idle slot, keeping the player chunk and animation JSON off the
+    // critical path (LCP / TBT) while still appearing without user interaction.
+    const idleEls = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-lottie-src][data-lottie-idle]"),
+    );
+    if (idleEls.length) {
+      let started = false;
+      const startIdle = () => {
+        if (started) return;
+        started = true;
+        const hasJson = idleEls.some((el) => !el.dataset.lottieSrc?.endsWith(".lottie"));
+        const hasDot = idleEls.some((el) => el.dataset.lottieSrc?.endsWith(".lottie"));
+        if (hasJson) getLottie();
+        if (hasDot) getDotLottie();
+        idleEls.forEach((el) => loadLottie(el, prefersReducedMotion));
+      };
+      const scheduleIdle = () => {
+        const requestIdle = (
+          window as Window & {
+            requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+          }
+        ).requestIdleCallback;
+        if (typeof requestIdle === "function") {
+          requestIdle(startIdle, { timeout: 1200 });
+        } else {
+          window.setTimeout(startIdle, 0);
+        }
+      };
+      if (document.readyState === "complete") {
+        scheduleIdle();
+      } else {
+        window.addEventListener("load", scheduleIdle, { once: true });
+      }
+      // Safety net: a stalled load event must never leave the visual empty.
+      window.setTimeout(() => {
+        if (!started) startIdle();
+      }, 2500);
+    }
+
     // Eager: start lottie import immediately + load in parallel
     const eagerEls = document.querySelectorAll<HTMLElement>(
       "[data-lottie-src][data-lottie-eager]",
@@ -141,7 +187,7 @@ const isDotLottie = src.endsWith(".lottie");
     );
 
     document
-      .querySelectorAll<HTMLElement>("[data-lottie-src]:not([data-lottie-eager]):not([data-lottie-defer])")
+      .querySelectorAll<HTMLElement>("[data-lottie-src]:not([data-lottie-eager]):not([data-lottie-defer]):not([data-lottie-idle])")
       .forEach((el) => observer.observe(el));
   }
 

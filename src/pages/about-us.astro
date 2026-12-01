@@ -4,8 +4,17 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
 import { decodeHtmlEntities, normalizeBlogPosts } from "../lib/editorial";
 import { getPosts } from "../lib/wordpress";
 
-const title = "About EventHex — The Team Behind the AI Event Platform";
-const description = "Meet the team building EventHex: the AI-powered event platform for registration, check-in, photo delivery, and attendee engagement. Our story, mission, and the events we power worldwide.";
+const title = "About EventHex — AI-Powered Event Management Platform";
+const description = "EventHex is the AI-powered event platform behind registration, ticketing, QR check-in, attendee apps, networking, and session recaps. Meet the team.";
+const aboutSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: title,
+  url: "https://eventhex.ai/about-us/",
+  description,
+  about: { "@id": "https://eventhex.ai/#organization" },
+  isPartOf: { "@id": "https://eventhex.ai/#website" },
+});
 const rawPosts = await getPosts({ per_page: "6" });
 const latestPosts = normalizeBlogPosts(rawPosts)
   .slice(0, 6)
@@ -23,12 +32,26 @@ const latestPosts = normalizeBlogPosts(rawPosts)
 ---
 
 <MarketingLayout {title} {description}>
+  <script slot="head" type="application/ld+json" set:html={aboutSchema} />
   <div class="about-top ds-stage">
   <section class="about-hero">
     <div class="about-hero__outer">
       <div class="about-hero__inner">
         <h1 class="about-hero__title">Built To <span class="ds-hl">Keep Them Recurring</span></h1>
         <p class="about-hero__desc">At EventHex, we're transforming the ways event organizers and recurring events approach event personalisation, attendee retention, and event campaigning.</p>
+        <div class="about-hero__actions">
+          <a href="/book-a-demo/" class="ds-btn">Book a Demo</a>
+          <a href="/features/" class="ds-btn ds-btn--ghost">Explore the Platform</a>
+          <a href="/compare/" class="ds-btn ds-btn--ghost">Compare EventHex</a>
+        </div>
+        <ul class="about-hero__capabilities" aria-label="What EventHex runs">
+          <li><a href="/event-registration/">Registration</a></li>
+          <li><a href="/event-ticketing/">Ticketing</a></li>
+          <li><a href="/event-check-in/">QR check-in</a></li>
+          <li><a href="/event-mobile-app/">Attendee apps</a></li>
+          <li><a href="/enhance-networking-ai-smart-connect/">AI networking</a></li>
+          <li><a href="/ai-session-recap/">Session recaps</a></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -103,6 +126,45 @@ const latestPosts = normalizeBlogPosts(rawPosts)
     line-height: 1.5;
     color: var(--ds-sub);
     text-wrap: balance;
+  }
+
+  .about-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .about-hero__capabilities {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 10px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-hero__capabilities a {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border: 1px solid var(--ds-line);
+    border-radius: 999px;
+    background: var(--ds-white);
+    color: var(--ds-sub);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .about-hero__capabilities a:hover {
+    border-color: var(--ds-line-strong);
+    color: var(--ds-ink);
   }
 
   .about-showcase {
@@ -216,6 +278,21 @@ const latestPosts = normalizeBlogPosts(rawPosts)
     .about-hero__desc {
       margin-top: 16px;
       font-size: 18px;
+    }
+
+    .about-hero__actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      margin-top: 26px;
+    }
+
+    .about-hero__actions .ds-btn {
+      justify-content: center;
+    }
+
+    .about-hero__capabilities {
+      margin-top: 22px;
     }
 
     .about-showcase {

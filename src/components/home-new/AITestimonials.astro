@@ -62,8 +62,8 @@ const testimonials = [
             <article class="t-slide">
               <p class="t-quote">&ldquo;{t.quote}&rdquo;</p>
               <div class="t-meta">
-                <img src={t.logo} alt={t.logoAlt} class:list={["t-logo", { "t-logo--black": t.logoBlack }]} loading="lazy" />
-                <img src={t.avatar} alt={t.name} class="t-avatar" loading="lazy" />
+                <img src={t.logo} alt={t.logoAlt} class:list={["t-logo", { "t-logo--black": t.logoBlack }]} loading="lazy" decoding="async" />
+                <img src={t.avatar} alt={t.name} class="t-avatar" loading="lazy" decoding="async" />
                 <div class="t-author-info">
                   <h4 class="t-author-name">{t.name}</h4>
                   <p class="t-author-role" set:html={t.role}></p>
@@ -275,6 +275,19 @@ const testimonials = [
     root?.addEventListener('mouseleave', startAutoplay);
 
     goTo(0);
-    startAutoplay();
+
+    // Below the fold: start autoplay only when the carousel is near the viewport.
+    if (root && "IntersectionObserver" in window) {
+      let started = false;
+      const observer = new IntersectionObserver((entries) => {
+        if (started || !entries.some((entry) => entry.isIntersecting)) return;
+        started = true;
+        observer.disconnect();
+        startAutoplay();
+      }, { rootMargin: "200px 0px" });
+      observer.observe(root);
+    } else {
+      startAutoplay();
+    }
   }
 </script>

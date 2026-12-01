@@ -190,9 +190,24 @@ const aiCards = [
   function onScroll() {
     if (!ticking) { window.requestAnimationFrame(update); ticking = true; }
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  update();
+  // Below the fold: attach the stacking-header scroll handler only when the
+  // section is within ~300px of the viewport.
+  var section = header.closest('section') || lastCard;
+  function initStackMotion() {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+  if ('IntersectionObserver' in window && section) {
+    var stackObserver = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      stackObserver.disconnect();
+      initStackMotion();
+    }, { rootMargin: '300px 0px' });
+    stackObserver.observe(section);
+  } else {
+    initStackMotion();
+  }
 })();
 </script>
 
