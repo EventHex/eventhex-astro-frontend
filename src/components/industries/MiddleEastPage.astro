@@ -6,8 +6,17 @@ import speakerProgramSource from "../speaker-management/ProgramContentSections.a
 import FeatureCards from "../speaker-management/FeatureCards.astro";
 import { Image } from "astro:assets";
 
-interface Props { faqs: [string, string][] }
-const { faqs } = Astro.props;
+interface Props {
+  faqs: [string, string][];
+  directAnswer?: {
+    eyebrow: string;
+    heading: string;
+    answer: string;
+    bullets: string[];
+    links?: { href: string; label: string }[];
+  };
+}
+const { faqs, directAnswer } = Astro.props;
 
 const extractStyles = (source: string) => Array.from(
   source.matchAll(/<style(?:\s+is:global)?>([\s\S]*?)<\/style>/g),
@@ -192,6 +201,25 @@ const eventSuites = [
 
   <section id="demo-fit" class="smd-ai" aria-labelledby="demo-title"><div class="smd-ai__inner"><div class="smd-ai__left"><span class="me-eyebrow">Plan the configuration</span><h2 id="demo-title" class="smd-ai__title animate-on-scroll" data-animation="fadeInUp"><span class="smd-ai__title-line">bring one real event workflow</span><span class="smd-ai__title-line"><span class="ds-hl-dark">to the demo</span></span></h2><p class="smd-ai__copy animate-on-scroll" data-animation="fadeInUp">Use the event format, audience groups, access rules, programme, communication channels, event-day plan, and required integrations to review the supported configuration.</p><div class="smd-ai__actions animate-on-scroll" data-animation="fadeInUp"><a href="/book-a-demo/" class="smd-ai__btn smd-ai__btn--dark ds-btn">Book a Demo →</a><a href="/features/" class="smd-ai__btn smd-ai__btn--light ds-btn--ghost">Explore Features →</a></div></div><div class="smd-ai__right animate-on-scroll" data-animation="fadeInUp"><div class="smd-ai__showcase" role="img" aria-label="EventHex event dashboard and integrations workspace prepared for configuration review"><div class="smd-ai__shot smd-ai__shot--list"><Image src="/images/industries/technology/event-dashboard-web-800.webp" alt="" width={800} height={691} loading="lazy" decoding="async" /></div><div class="smd-ai__shot smd-ai__shot--builder"><Image src="/images/industries/media/app/organization-integrations-web-960.webp" alt="" width={960} height={657} loading="lazy" decoding="async" /></div><span class="smd-ai__status"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 10.2 3 3 6-6"></path></svg>Workflow mapped</span><span class="smd-ai__publish">Review configuration</span><svg class="smd-ai__cursor" viewBox="0 0 28 32" aria-hidden="true"><path d="M3 2.5 23.5 17l-9.2 1.2-5.2 8.3L3 2.5Z"></path></svg></div></div></div></section>
 
+  <!-- s15 · Direct answer (GEO): GCC payments, WhatsApp and surface-level Arabic -->
+  {directAnswer && (
+    <section id="direct-answer" class="me-answer" aria-labelledby="me-answer-title">
+      <div class="me-answer__inner">
+        <span class="me-eyebrow">Direct answer</span>
+        <h2 id="me-answer-title" class="me-answer__title">{directAnswer.heading}</h2>
+        <p class="me-answer__text">{directAnswer.answer}</p>
+        <ul class="me-answer__list">
+          {directAnswer.bullets.map((bullet) => <li><span aria-hidden="true">✓</span>{bullet}</li>)}
+        </ul>
+        {directAnswer.links && directAnswer.links.length > 0 && (
+          <div class="me-answer__links">
+            {directAnswer.links.map((link) => <a href={link.href}>{link.label} <span aria-hidden="true">→</span></a>)}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
   <section id="faq" class="erg-faq" aria-labelledby="faq-title"><div class="erg-faq__inner"><div class="erg-faq__sidebar animate-on-scroll" data-animation="fadeInLeft"><span class="erg-faq__eyebrow">Middle East and GCC event software questions</span><h2 id="faq-title" class="erg-faq__heading">Review the questions<br />that <span class="ds-hl">shape the setup.</span></h2><p class="erg-faq__intro">Clear answers about provider setup, WhatsApp, Arabic and RTL coverage, offline scanning, and protocol boundaries.</p></div><div class="erg-faq__list">{faqs.map(([question, answer], index) => <details class="erg-faq__item" data-me-faq open={index === 0}><summary class="erg-faq__question"><strong>{question}</strong><span class="erg-faq__icon" aria-hidden="true"></span></summary><div class="erg-faq__answer"><p>{answer}</p></div></details>)}</div></div></section>
 
 </main>
@@ -262,6 +290,16 @@ const eventSuites = [
   :global(.middle-east-page .erg-access-redesign__left h2) { white-space: normal; text-wrap: balance; }
     .me-link { color: inherit; text-decoration: none; }
   .me-link > span { display: inline-block; margin-top: 18px; color: var(--brand-blue); font: 700 13px var(--font-body); }
+  .me-answer { padding: clamp(48px, 6vw, 80px) 24px; background: var(--ds-g4-stage, #f4f6fb); }
+  .me-answer__inner { max-width: 880px; margin: 0 auto; padding: clamp(28px, 4vw, 44px); background: #fff; border: 1px solid var(--ds-line); border-left: 3px solid var(--brand-blue); border-radius: 16px; box-shadow: 0 18px 42px rgba(31,41,72,.06); }
+  .me-answer__title { margin: 0 0 14px; color: var(--ds-ink); font: 500 clamp(24px, 3vw, 34px)/1.2 var(--font-heading); letter-spacing: -.02em; }
+  .me-answer__text { margin: 0 0 22px; color: var(--subheading-gray); font: 400 17px/1.68 var(--font-body); }
+  .me-answer__list { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .me-answer__list li { display: flex; align-items: flex-start; gap: 10px; color: var(--subheading-gray); font: 400 15px/1.62 var(--font-body); }
+  .me-answer__list li > span { color: #1a8f5a; font-weight: 700; flex-shrink: 0; }
+  .me-answer__links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .me-answer__links a { color: var(--brand-blue); font: 600 14px var(--font-body); text-decoration: none; }
+  .me-answer__links a:hover { text-decoration: underline; }
   :global(.middle-east-page .erg-flow-quad::before), :global(.middle-east-page .erg-flow-quad::after) { content: ""; position: absolute; z-index: 0; pointer-events: none; background: var(--ds-line); }
   :global(.middle-east-page .erg-flow-quad::before) { top: 0; bottom: 0; left: 50%; width: 1px; }
   :global(.middle-east-page .erg-flow-quad::after) { top: 50%; right: 0; left: 0; height: 1px; }

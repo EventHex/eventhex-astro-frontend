@@ -2,6 +2,7 @@
 import MarketingLayout from "../../layouts/MarketingLayout.astro";
 import { locations } from "../../data/locations";
 import type { LocationData } from "../../data/locations";
+import { cityDirectAnswers, cityGeoFaqs } from "../../data/cityGeoAnswers";
 
 export const prerender = true;
 
@@ -50,7 +51,7 @@ const serviceSchema = {
 };
 
 // FAQ JSON-LD — per-city questions
-const faqItems: { q: string; a: string }[] = (() => {
+const baseFaqItems: { q: string; a: string }[] = (() => {
   if (loc.slug === "dubai") return [
     {
       q: "Does EventHex support Arabic for events in Dubai?",
@@ -179,6 +180,10 @@ const faqItems: { q: string; a: string }[] = (() => {
     },
   ];
 })();
+
+// City-specific direct answer (GEO) and its synced FAQ entries.
+const geoAnswer = cityDirectAnswers[loc.slug];
+const faqItems: { q: string; a: string }[] = [...baseFaqItems, ...(cityGeoFaqs[loc.slug] ?? [])];
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -336,6 +341,29 @@ const whyPoints = [
     </div>
   </section>
 
+  <!-- s15 · Direct answer (GEO): regional payments, WhatsApp, Arabic surfaces -->
+  {geoAnswer && (
+    <section class="geo-answer">
+      <div class="container">
+        <div class="geo-answer__panel">
+          <span class="geo-answer__eyebrow">{geoAnswer.eyebrow}</span>
+          <h2 class="geo-answer__heading">{geoAnswer.heading}</h2>
+          <p class="geo-answer__text">{geoAnswer.answer}</p>
+          <ul class="geo-answer__list">
+            {geoAnswer.bullets.map((bullet) => (
+              <li><span aria-hidden="true">✓</span>{bullet}</li>
+            ))}
+          </ul>
+          <div class="geo-answer__links">
+            {geoAnswer.links.map((link) => (
+              <a href={link.href}>{link.label} <span aria-hidden="true">→</span></a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
   <!-- FAQ -->
   <section class="faq-section">
     <div class="container faq-section__inner">
@@ -364,6 +392,84 @@ const whyPoints = [
 </MarketingLayout>
 
 <style>
+
+  /* ── Direct answer (GEO) ── */
+  .geo-answer {
+    background: var(--ds-g4-stage);
+    padding: 4rem 0 0;
+  }
+  .geo-answer__panel {
+    max-width: 880px;
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 44px);
+    background: var(--ds-white);
+    border: 1px solid var(--ds-line);
+    border-left: 3px solid var(--ds-blue);
+    border-radius: var(--ds-r-lg);
+    box-shadow: 0 18px 42px rgba(31, 41, 72, .06);
+  }
+  .geo-answer__eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--ds-blue);
+    font-family: var(--ds-font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .geo-answer__heading {
+    font-family: var(--ds-font-heading);
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+    margin: 0 0 14px;
+  }
+  .geo-answer__text {
+    font-family: var(--ds-font-body);
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--ds-body);
+    margin: 0 0 22px;
+  }
+  .geo-answer__list {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .geo-answer__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-family: var(--ds-font-body);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--ds-body);
+  }
+  .geo-answer__list li > span {
+    color: var(--ds-success);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .geo-answer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+  .geo-answer__links a {
+    color: var(--ds-blue);
+    font-family: var(--ds-font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .geo-answer__links a:hover { text-decoration: underline; }
+
   /* ── Layout helpers ── */
   .container {
     max-width: 1100px;
