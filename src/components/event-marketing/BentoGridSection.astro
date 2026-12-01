@@ -37,7 +37,7 @@
           decoding="async"
         />
         </div>
-        <div class="emg-flow-composite__caption">
+        <div class="emg-flow-composite__caption" aria-hidden="true">
         <span class="emg-flow-composite__status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>Preview ready</span>
         <span class="emg-flow-composite__action">Continue to review</span>
         </div>
@@ -65,7 +65,7 @@
           decoding="async"
         />
         </div>
-        <div class="emg-flow-composite__caption">
+        <div class="emg-flow-composite__caption" aria-hidden="true">
         <span class="emg-flow-composite__status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>Template approved</span>
         <span class="emg-flow-composite__action">Preview message</span>
         </div>
@@ -91,11 +91,11 @@
       </article>
       <article class="emg-cap__cell animate-on-scroll" data-animation="fadeInUp" data-delay="60">
         <h3 class="emg-cap__label">Previous-event audiences</h3><p class="emg-cap__desc">Choose registrants from other events in the organizer workspace for the next relevant invitation.</p>
-        <div class="emg-cap__visual"><div class="emg-cap__stack"><div class="emg-cap__ticket"><span>Leadership Summit 2025</span><small>1,204</small></div><div class="emg-cap__ticket is-active"><span>Partner Forum 2025</span><small>486</small></div><div class="emg-cap__ticket"><span>Product Week 2024</span><small>728</small></div></div></div>
+        <div class="emg-cap__visual"><div class="emg-cap__stack" aria-hidden="true"><div class="emg-cap__ticket"><span>Leadership Summit 2025</span><small>1,204</small></div><div class="emg-cap__ticket is-active"><span>Partner Forum 2025</span><small>486</small></div><div class="emg-cap__ticket"><span>Product Week 2024</span><small>728</small></div></div></div>
       </article>
       <article class="emg-cap__cell animate-on-scroll" data-animation="fadeInUp" data-delay="120">
         <h3 class="emg-cap__label">People segments</h3><p class="emg-cap__desc">Use available lifecycle segments such as first-time, returning, loyal, lapsed, or no-show-prone people.</p>
-        <div class="emg-cap__visual"><div class="emg-cap__chips"><span class="is-active">Returning</span><span>First-time</span><span>Loyal</span><span>Lapsed</span><span>No-show prone</span></div></div>
+        <div class="emg-cap__visual"><div class="emg-cap__chips" aria-hidden="true"><span class="is-active">Returning</span><span>First-time</span><span>Loyal</span><span>Lapsed</span><span>No-show prone</span></div></div>
       </article>
       <article class="emg-cap__cell animate-on-scroll" data-animation="fadeInUp" data-delay="180">
         <h3 class="emg-cap__label">Saved audiences and exclusions</h3><p class="emg-cap__desc">Reuse a saved audience, exclude people already registered, and check unique email or phone counts before review.</p>
@@ -103,7 +103,7 @@
       </article>
       <article class="emg-cap__cell animate-on-scroll" data-animation="fadeInUp" data-delay="240">
         <h3 class="emg-cap__label">One connected campaign workflow</h3><p class="emg-cap__desc">Choose the audience, channel, message, timing, and then follow recipient status from the same workspace.</p>
-        <div class="emg-cap__visual"><div class="emg-cap__chips"><span>Audience</span><span>Channel</span><span>Message</span><span class="is-active">Review</span><span>Schedule</span><span>Monitor</span></div></div>
+        <div class="emg-cap__visual"><div class="emg-cap__chips" aria-hidden="true"><span>Audience</span><span>Channel</span><span>Message</span><span class="is-active">Review</span><span>Schedule</span><span>Monitor</span></div></div>
       </article>
     </div>
   </div>
@@ -127,10 +127,12 @@
   .emg-flow-capture--primary { top: 0; left: 0; z-index: 1; width: 78%; height: 66%; }
   .emg-flow-capture--secondary { right: 0; bottom: 0; z-index: 2; width: 66%; height: 56%; }
   .emg-flow-capture--audience { object-position: top center; }
-  .emg-flow-composite__caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; }
+  .emg-flow-composite__caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; pointer-events: none; }
   .emg-flow-composite__status, .emg-flow-composite__action { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1.2 var(--ds-font-body); color: var(--ds-muted); }
   .emg-flow-composite__status { color: var(--ds-success); }
   .emg-flow-composite__status svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  /* The mock "action" labels annotate a screenshot; they are not buttons. */
+  .emg-flow-composite__action { pointer-events: none; }
   .emg-content-note { max-width: 850px; margin: 10px auto 0; color: var(--ds-body); font: 400 14px/1.6 var(--ds-font-body); text-align: center; }
   .emg-content-note a { color: var(--ds-blue); font-weight: 500; }
 
@@ -153,10 +155,14 @@
   .emg-cap__stack { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; }
   .emg-cap__ticket { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; color: var(--ds-on-night-body); font: 400 13px/1.2 var(--ds-font-body); }
   .emg-cap__ticket small { color: var(--ds-on-night-muted); }
-  .emg-cap__ticket.is-active { border-color: color-mix(in srgb, var(--ds-violet-soft) 55%, transparent); background: color-mix(in srgb, var(--ds-blue) 22%, transparent); }
-  .emg-cap__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  /* Illustrative mock state, not an interactive control: keep a quiet accent
+     instead of the filled "selected filter" look. */
+  .emg-cap__ticket.is-active { border-color: color-mix(in srgb, var(--ds-on-night-accent) 38%, transparent); background: color-mix(in srgb, var(--ds-white) 8%, transparent); }
+  .emg-cap__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
   .emg-cap__chips span { padding: 7px 12px; border-radius: 99px; color: var(--ds-on-night-body); font: 400 12.5px/1.2 var(--ds-font-body); }
-  .emg-cap__chips span.is-active { border-color: color-mix(in srgb, var(--ds-violet-soft) 60%, transparent); color: var(--ds-on-night); background: color-mix(in srgb, var(--ds-blue) 26%, transparent); }
+  .emg-cap__chips span.is-active { border-color: color-mix(in srgb, var(--ds-on-night-accent) 42%, transparent); color: var(--ds-on-night); background: color-mix(in srgb, var(--ds-white) 9%, transparent); }
+  /* Mock rows/chips are screenshots of state: never cursor- or click-targets. */
+  .emg-cap__stack, .emg-cap__card, .emg-cap__chips { pointer-events: none; cursor: default; }
   @media (max-width: 900px) {
     .emg-cap__cell, .emg-cap__cell:nth-child(n+4) { grid-column: span 3; }
     .emg-cap__cell:last-child { grid-column: span 6; }

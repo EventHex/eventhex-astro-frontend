@@ -136,13 +136,10 @@ const related = [
             </ul>
           </div>
           <div class="emuc-panel__visual">
-            <div class="emuc-showcase">
+            <figure class="emuc-showcase">
               <img src={useCase.image} alt={useCase.imageAlt} loading="lazy" decoding="async" />
-              <span class="emuc-showcase__label">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3zM3 7l7 4.5L17 7"></path></svg>
-                {useCase.visualLabel}
-              </span>
-            </div>
+              <figcaption class="emuc-showcase__caption">{useCase.visualLabel}</figcaption>
+            </figure>
           </div>
         </article>
       ))}
@@ -180,8 +177,13 @@ const related = [
     const tabs = Array.from(suite.querySelectorAll<HTMLButtonElement>(".emuc-tab"));
     const panels = Array.from(suite.querySelectorAll<HTMLElement>(".emuc-panel"));
     let rotationId: number | undefined;
+    // Once someone picks a tab themselves the carousel is theirs to drive;
+    // auto-rotation never restarts and never fights the chosen panel.
+    let userPicked = false;
 
     const activateTab = (tab: HTMLButtonElement) => {
+      // Clicking the tab that is already showing is a no-op, not a re-render.
+      if (tab.classList.contains("emuc-tab--active")) return;
       const targetId = tab.dataset.target;
       tabs.forEach((item) => {
         item.classList.remove("emuc-tab--active");
@@ -200,6 +202,7 @@ const related = [
     };
     const startRotation = () => {
       stopRotation();
+      if (userPicked) return;
       if (tabs.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       rotationId = window.setInterval(() => {
         const current = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
@@ -207,7 +210,11 @@ const related = [
       }, 4000);
     };
 
-    tabs.forEach((tab) => tab.addEventListener("click", () => { activateTab(tab); startRotation(); }));
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      userPicked = true;
+      stopRotation();
+      activateTab(tab);
+    }));
     suite.addEventListener("mouseenter", stopRotation);
     suite.addEventListener("mouseleave", startRotation);
     suite.addEventListener("focusin", stopRotation);
@@ -275,10 +282,10 @@ const related = [
   .emuc-panel__content li { display: flex; align-items: flex-start; gap: 10px; color: var(--ds-muted); font: 500 14.5px/1.4 var(--ds-font-body); }
   .emuc-panel__content li svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 2px; fill: none; stroke: var(--ds-blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .emuc-panel__visual { min-width: 0; }
-  .emuc-showcase { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .emuc-showcase { position: relative; display: flex; flex-direction: column; gap: 12px; margin: 0; }
   .emuc-showcase > img { display: block; width: 100%; aspect-ratio: 1117/837; object-fit: contain; border: 1px solid var(--ds-line-strong); border-radius: var(--ds-r-md); background: var(--ds-white); box-shadow: var(--ds-shadow-shot); }
-  .emuc-showcase__label { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--ds-muted); font: 500 13px/1.2 var(--ds-font-body); }
-  .emuc-showcase__label svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* Static caption under the shot: descriptive, not a control. */
+  .emuc-showcase__caption { margin: 0; text-align: center; color: var(--ds-muted); font: 400 12.5px/1.4 var(--ds-font-body); letter-spacing: .01em; }
 
   /* Related-workflow glass cards. */
   .emr-journeys { padding: var(--ds-section-y) var(--ds-gutter); }
@@ -288,11 +295,18 @@ const related = [
   .emr-journeys__heading h2 .emr-journeys__title-line { display: block; }
   .emr-journeys__heading p { max-width: 650px; margin: 14px auto 0; color: var(--ds-body); font: 400 18px/1.6 var(--ds-font-body); }
   .emr-journeys__grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; }
-  .emr-journeys__card { min-height: 250px; padding: 28px; background: var(--ds-glass-fill); border: 1px solid var(--ds-glass-edge); border-radius: var(--ds-r-xl); box-shadow: var(--ds-glass-shadow); -webkit-backdrop-filter: var(--ds-glass-blur); backdrop-filter: var(--ds-glass-blur); }
+  .emr-journeys__card { position: relative; min-height: 250px; padding: 28px; background: var(--ds-glass-fill); border: 1px solid var(--ds-glass-edge); border-radius: var(--ds-r-xl); box-shadow: var(--ds-glass-shadow); -webkit-backdrop-filter: var(--ds-glass-blur); backdrop-filter: var(--ds-glass-blur); transition: border-color .2s ease, box-shadow .2s ease; }
+  .emr-journeys__card:hover { border-color: color-mix(in srgb, var(--ds-blue) 35%, var(--ds-glass-edge)); box-shadow: var(--ds-glass-shadow), 0 10px 26px -14px color-mix(in srgb, var(--ds-blue) 45%, transparent); }
   .emr-journeys__icon { display: inline-flex; width: 30px; height: 30px; margin-bottom: 28px; color: var(--ds-blue); }
   .emr-journeys__icon svg { width: 100%; height: 100%; }
   .emr-journeys__card h3 { max-width: 230px; margin: 0 0 14px; color: var(--ds-ink); font-family: var(--ds-font-heading); font-size: 21px; font-weight: 500; line-height: 1.15; }
   .emr-journeys__card h3 a { color: inherit; text-decoration: none; }
+  /* Stretch the heading link across the whole card so every pixel of the card
+     is the target, not just the headline text. */
+  .emr-journeys__card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .emr-journeys__card:focus-within { border-color: color-mix(in srgb, var(--ds-blue) 45%, var(--ds-glass-edge)); }
+  .emr-journeys__card h3 a:focus-visible { outline: none; }
+  .emr-journeys__card h3 a:focus-visible::after { outline: 3px solid var(--ds-warning); outline-offset: 4px; border-radius: var(--ds-r-xl); }
   .emr-journeys__card p { margin: 0; color: var(--ds-body); font: 400 15px/1.5 var(--ds-font-body); }
   @media (max-width: 900px) {
     .emb-bento-row { display: flex; flex-direction: column; }

@@ -15,10 +15,26 @@ const WINDOW_DAYS = 7;
 // returned slot instants are absolute, so the browser regroups them into each
 // visitor's local timezone — which means ONE cached entry serves everyone.
 const STALE_MS = 60_000; // serve cached instantly, refresh in background after this
+// Cap the upstream hang: a slow Cal.com response should degrade to the cached
+// list (or the client's retry state) instead of pinning the request open.
+const UPSTREAM_TIMEOUT_MS = 4_500;
 
 // Astro v6 + Cloudflare: runtime secrets come from `cloudflare:workers` env.
 function readEnv(key: string): string | undefined {
   return (env as any)?.[key] ?? import.meta.env[key];
+}
+
+// AbortSignal.timeout() where available, AbortController fallback otherwise.
+function upstreamTimeoutSignal(ms = UPSTREAM_TIMEOUT_MS): AbortSignal | undefined {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+    return AbortSignal.timeout(ms);
+  }
+  if (typeof AbortController !== "undefined") {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), ms);
+    return controller.signal;
+  }
+  return undefined;
 }
 
 function readEventTypeId(key: string, fallback?: number): number | undefined {
@@ -68,6 +84,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
         const res = await fetch(api, {
           headers: { Authorization: `Bearer ${apiKey}`, "cal-api-version": "2024-09-04" },
+          signal: upstreamTimeoutSignal(),
         });
         if (!res.ok) throw new Error(`Cal.com slots ${res.status} for event type ${eventType.id}`);
 

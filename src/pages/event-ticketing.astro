@@ -134,7 +134,7 @@ const rules = [
   },
 ];
 
-const useCases = [
+const useCases: [title: string, description: string, iconPath: string, href: string][] = [
   [
     "Conferences and summits",
     "Early-bird, standard, VIP and sponsor passes with their own prices and capacities.",
@@ -145,16 +145,19 @@ const useCases = [
     "Free community events",
     "Free tickets skip the payment step and go straight to a confirmation with the badge.",
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+    "/use-cases/festivals/",
   ],
   [
     "Workshops with limited seats",
     "Cap the seats, open and close sales on a schedule, and use codes for partner discounts.",
     "M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18",
+    "/use-cases/workshops/",
   ],
   [
     "Invite-only and private sales",
     "Keep a ticket off the public page and share it by direct link, with approval before confirming.",
     "M6.5 9V7a3.5 3.5 0 0 1 7 0v2M5 9h10v8H5z",
+    "/use-cases/corporate-events/",
   ],
 ];
 ---
@@ -253,11 +256,11 @@ const useCases = [
             <img class="erg-flow-composite__screen erg-flow-composite__screen--primary" src="/feature-images/event-ticketing/ticket-list.webp" alt="EventHex ticket list showing a ticket's price, active status and registration count" width="1400" height="790" loading="lazy" />
             <img class="erg-flow-composite__screen erg-flow-composite__screen--secondary" src="/feature-images/event-ticketing/registration-preview.webp" alt="EventHex single registration form preview with ticket price and attendee fields" width="1400" height="898" loading="lazy" />
             <img class="erg-flow-composite__screen erg-flow-composite__screen--detail" src="/feature-images/event-ticketing/ticket-edit.webp" alt="EventHex edit ticket panel with name, category, status and ticket limit" width="800" height="1800" loading="lazy" />
-            <span class="erg-flow-composite__status">
+            <span class="erg-flow-composite__status" aria-hidden="true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
               Ticket live
             </span>
-            <span class="erg-flow-composite__action">Add ticket</span>
+            <span class="erg-flow-composite__action" aria-hidden="true">Add ticket</span>
             <img class="erg-flow-composite__cursor" src="/feature-images/event-registration/cursor.svg" alt="" aria-hidden="true" />
           </div>
         </div>
@@ -267,11 +270,11 @@ const useCases = [
             <img class="erg-flow-composite__screen erg-flow-composite__screen--primary" src="/feature-images/event-registration/checkout-select-tickets.png" alt="EventHex multi-ticket checkout selection" width="1180" height="540" loading="lazy" />
             <img class="erg-flow-composite__screen erg-flow-composite__screen--secondary" src="/feature-images/event-ticketing/discount-coupons.webp" alt="EventHex discount coupons list with usage limits" width="1400" height="602" loading="lazy" />
             <img class="erg-flow-composite__screen erg-flow-composite__screen--detail" src="/feature-images/event-registration/checkout-order-details.png" alt="EventHex checkout order summary" width="360" height="440" loading="lazy" />
-            <span class="erg-flow-composite__status">
+            <span class="erg-flow-composite__status" aria-hidden="true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
               Code applied
             </span>
-            <span class="erg-flow-composite__action">Pay now</span>
+            <span class="erg-flow-composite__action" aria-hidden="true">Pay now</span>
             <img class="erg-flow-composite__cursor" src="/feature-images/event-registration/cursor.svg" alt="" aria-hidden="true" />
           </div>
         </div>
@@ -331,8 +334,8 @@ const useCases = [
             <h3 class="erg-cap__label">Ticket Categories</h3>
             <p class="erg-cap__desc">Group passes into categories and add a thumbnail and description to each.</p>
             <div class="erg-cap__visual">
-              <div class="erg-cap__chips">
-                <span>Early bird</span><span class="is-active">General</span><span>VIP</span><span>Group</span><span>Sponsor</span><span>Student</span>
+              <div class="erg-cap__chips" aria-hidden="true">
+                <span>Early bird</span><span>General</span><span>VIP</span><span>Group</span><span>Sponsor</span><span>Student</span>
               </div>
             </div>
           </article>
@@ -357,8 +360,8 @@ const useCases = [
             <h3 class="erg-cap__label">Delivery by Email and WhatsApp</h3>
             <p class="erg-cap__desc">Confirm every sale on the channels your attendees use, with the badge attached.</p>
             <div class="erg-cap__visual">
-              <div class="erg-cap__chips">
-                <span class="is-active">Email</span><span class="is-active">WhatsApp</span><span class="is-active">Badge</span><span>Approval</span>
+              <div class="erg-cap__chips" aria-hidden="true">
+                <span>Email</span><span>WhatsApp</span><span>Badge</span><span>Approval</span>
               </div>
             </div>
           </article>
@@ -370,9 +373,21 @@ const useCases = [
             <p class="erg-cap__desc">Translate ticket names and descriptions for international audiences.</p>
             <div class="erg-cap__visual">
               <div class="erg-cap__langs">
-                <div class="erg-cap__lang is-active"><span class="erg-cap__lang-code">EN</span><span>Full-day pass</span></div>
-                <div class="erg-cap__lang"><span class="erg-cap__lang-code">AR</span><span>تذكرة اليوم الكامل</span></div>
-                <div class="erg-cap__lang"><span class="erg-cap__lang-code">FR</span><span>Pass journée</span></div>
+                <div class="erg-cap__lang-tabs" role="group" aria-label="Preview the sample ticket in another language">
+                  <button type="button" class="erg-cap__lang is-active" data-lang="en" aria-pressed="true" lang="en">
+                    <span class="erg-cap__lang-code">EN</span>
+                  </button>
+                  <button type="button" class="erg-cap__lang" data-lang="ar" aria-pressed="false" lang="ar">
+                    <span class="erg-cap__lang-code">AR</span>
+                  </button>
+                  <button type="button" class="erg-cap__lang" data-lang="fr" aria-pressed="false" lang="fr">
+                    <span class="erg-cap__lang-code">FR</span>
+                  </button>
+                </div>
+                <p class="erg-cap__lang-preview" data-lang-preview aria-live="polite">
+                  <span class="erg-cap__lang-preview-name" data-lang-name>Full-day pass</span>
+                  <span class="erg-cap__lang-preview-meta" data-lang-meta>Early bird · Email + WhatsApp delivery</span>
+                </p>
               </div>
             </div>
           </article>
@@ -420,11 +435,11 @@ const useCases = [
               <div class="erg-access-rcard__visual erg-access-rcard__visual--product-shot">
                 <div class={`erg-access-product-shot erg-access-product-shot--${r.shot}`}>
                   <img src={r.img} alt={r.alt} width={r.iw} height={r.ih} loading="lazy" decoding="async" />
-                  <span class="erg-access-product-shot__status erg-access-product-shot__status--success">
+                  <span class="erg-access-product-shot__status erg-access-product-shot__status--success" aria-hidden="true">
                     <Fragment set:html={tick} />
                     {r.status}
                   </span>
-                  <span class="erg-access-product-shot__action">{r.action}</span>
+                  <span class="erg-access-product-shot__action" aria-hidden="true">{r.action}</span>
                   <Fragment set:html={cursor} />
                 </div>
               </div>
@@ -453,7 +468,7 @@ const useCases = [
               <div class="erg-use-card__icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d={d}></path></svg>
               </div>
-              <h3>{href ? <a href={href}>{h}</a> : h}</h3>
+              <h3><a href={href}>{h}</a></h3>
               <p>{p}</p>
             </article>
           ))}
@@ -475,9 +490,11 @@ const useCases = [
             <a href="/blog/how-to-choose-event-registration-platform/">how to choose an event registration platform</a>.
             Not sure what to charge? Follow our
             <a href="/blog/event-ticket-pricing/">step-by-step guide to pricing event tickets</a>, then set the rules here.
+            Tickets already live? Follow our
+            <a href="/blog/how-to-promote-an-event/">week-by-week guide on how to promote an event</a>.
           </p>
           <a href="/contact-en/" class="erg-faq__cta">
-            Visit Help Center
+            Talk to our team
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </a>
         </div>
@@ -559,6 +576,44 @@ const useCases = [
     </script>
   </div>
 </MarketingLayout>
+
+<script>
+  // Sample ticket language preview: EN / AR / FR. A local copy swap, no network.
+  type LangCopy = { name: string; meta: string; dir: "ltr" | "rtl" };
+  const LANG_COPY: Record<string, LangCopy> = {
+    en: { name: "Full-day pass", meta: "Early bird · Email + WhatsApp delivery", dir: "ltr" },
+    ar: {
+      name: "تذكرة اليوم الكامل",
+      meta: "الحجز المبكر · التسليم بالبريد الإلكتروني وواتساب",
+      dir: "rtl",
+    },
+    fr: { name: "Pass journée", meta: "Tarif anticipé · Envoi par e-mail et WhatsApp", dir: "ltr" },
+  };
+
+  const langGroup = document.querySelector<HTMLElement>(".erg-cap__lang-tabs");
+  if (langGroup) {
+    const buttons = Array.from(langGroup.querySelectorAll<HTMLButtonElement>(".erg-cap__lang"));
+    const preview = document.querySelector<HTMLElement>("[data-lang-preview]");
+    const nameEl = document.querySelector<HTMLElement>("[data-lang-name]");
+    const metaEl = document.querySelector<HTMLElement>("[data-lang-meta]");
+
+    const selectLang = (code: string) => {
+      const copy = LANG_COPY[code] ?? LANG_COPY.en;
+      buttons.forEach((button) => {
+        const active = button.dataset.lang === code;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      if (nameEl) nameEl.textContent = copy.name;
+      if (metaEl) metaEl.textContent = copy.meta;
+      preview?.setAttribute("dir", copy.dir);
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => selectLang(button.dataset.lang || "en")),
+    );
+  }
+</script>
 
 <script>
   function initErgBandBleed() {

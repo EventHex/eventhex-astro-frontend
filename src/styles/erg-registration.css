@@ -1026,6 +1026,18 @@
     animation: erg-access-cursor-tap 2.4s ease-in-out infinite;
   }
 
+  /* Screenshot annotations ("Connect gateway", "Bulk upload", fake cursors...)
+     illustrate the product; they are not controls. */
+  .erg-access-product-shot__status,
+  .erg-access-product-shot__action,
+  .erg-access-product-shot__cursor,
+  .erg-flow-composite__status,
+  .erg-flow-composite__action,
+  .erg-flow-composite__cursor {
+    pointer-events: none;
+    cursor: default;
+  }
+
   @keyframes erg-access-cursor-tap {
     0%,
     65%,
@@ -2333,6 +2345,9 @@
     flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
+    /* Illustration of ticket categories, not a filter control. */
+    pointer-events: none;
+    cursor: default;
   }
   .erg-cap__chips span {
     padding: 7px 12px;
@@ -2426,7 +2441,51 @@
     max-width: 280px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 10px;
+  }
+  .erg-cap__lang-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  /* The language chips are real controls, so they must not float away. */
+  .erg-cap__lang {
+    min-width: 56px;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .erg-cap__lang:hover {
+    border-color: rgba(150, 170, 255, 0.45);
+    color: #fff;
+  }
+  .erg-cap__lang:focus-visible {
+    outline: 2px solid #b9c4ff;
+    outline-offset: 2px;
+  }
+  .erg-cap__lang-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    text-align: center;
+    font-family: var(--font-body);
+  }
+  .erg-cap__lang-preview-name {
+    color: #fff;
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+  .erg-cap__lang-preview-meta {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 11.5px;
+    line-height: 1.35;
   }
   .erg-cap__lang {
     display: flex;
@@ -2571,7 +2630,6 @@
   }
   .erg-cap__card,
   .erg-cap__stack,
-  .erg-cap__langs,
   .erg-cap__chips {
     animation: cap-float 7s ease-in-out infinite;
   }
@@ -2583,9 +2641,6 @@
   }
   .erg-cap__cell:nth-child(4) .erg-cap__card {
     animation-delay: -4.2s;
-  }
-  .erg-cap__cell:nth-child(5) .erg-cap__langs {
-    animation-delay: -5.6s;
   }
   .erg-cap__visual::before {
     animation: cap-bloom 6s ease-in-out infinite;
@@ -2617,7 +2672,6 @@
   @media (prefers-reduced-motion: reduce) {
     .erg-cap__card,
     .erg-cap__stack,
-    .erg-cap__langs,
     .erg-cap__chips,
     .erg-cap__visual::before,
     .erg-cap__ticket.is-active,
@@ -3254,7 +3308,36 @@
   }
   .erg-use-card h3 a {
     color: inherit;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  }
+  /* Stretch the heading link over the card so the icon, heading and copy are
+     all part of one target. */
+  .erg-use-card h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .erg-use-card {
+    transition: background-color 0.18s ease;
+  }
+  .erg-use-card:hover {
+    background: #f8faff;
+  }
+  .erg-use-card:hover h3 a,
+  .erg-use-card:focus-within h3 a {
+    color: #315dff;
+    text-decoration-color: currentColor;
+  }
+  .erg-use-card h3 a:focus-visible {
+    outline: none;
+  }
+  .erg-use-card h3 a:focus-visible::after {
+    outline: 2px solid #315dff;
+    outline-offset: -4px;
   }
   .erg-use-card p {
     margin: 14px 0 0;

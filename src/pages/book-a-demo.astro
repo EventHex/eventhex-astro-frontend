@@ -53,17 +53,10 @@ const canonical = "https://eventhex.ai/book-a-demo/";
         </p>
       </div>
 
-      <!-- Right column: Calendly inline scheduler -->
+      <!-- Right column: EventHex slot picker (Cal.com API v2, no iframe).
+           The single level-one heading lives in .bd-copy above and stays visible on mobile,
+           so nothing here repeats the heading copy. -->
       <div class="bd-form-wrap animate-on-scroll" data-animation="fadeInUp" data-delay="100">
-        <div class="bd-form__mobile-header">
-          <p class="bd-form__mobile-subtitle">Book a Demo</p>
-          <h2 class="bd-form__mobile-title">See <span class="ds-hl">EventHex in action</span> — built around your event workflow.</h2>
-          <div class="bd-form__mobile-duration">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span style="vertical-align:middle;">Free 30-min walkthrough · Google Meet link by email</span>
-          </div>
-        </div>
-
         <!-- Custom EventHex slot picker + booking form (Cal.com API v2, no iframe) -->
         <div class="ehx-picker" id="ehx-picker">
           <div class="ehx-picker__head">
@@ -87,9 +80,20 @@ const canonical = "https://eventhex.ai/book-a-demo/";
           </div>
 
           <div class="ehx-pick" id="ehx-pick">
-            <div class="ehx-days" id="ehx-days"></div>
+            <!-- Day cells and slot skeletons are server-rendered so the card has
+                 real content on first paint, before /api/demo-slots answers. -->
+            <div class="ehx-days" id="ehx-days" aria-busy="true">
+              {Array.from({ length: 7 }).map(() => (
+                <span class="ehx-day-skeleton" aria-hidden="true"></span>
+              ))}
+            </div>
             <p class="ehx-slots-head" id="ehx-slots-head" hidden></p>
-            <div class="ehx-slots" id="ehx-slots" aria-live="polite"></div>
+            <div class="ehx-slots" id="ehx-slots" aria-live="polite" aria-busy="true">
+              <span class="ehx-slots-loading">Checking live availability…</span>
+              {Array.from({ length: 8 }).map(() => (
+                <span class="ehx-slot-skeleton" aria-hidden="true"></span>
+              ))}
+            </div>
             <p class="ehx-tz" id="ehx-tz"></p>
 
             <div class="ehx-wa">
@@ -273,10 +277,6 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     box-shadow: 0 24px 60px color-mix(in srgb, var(--ds-night) 14%, transparent);
   }
 
-  .bd-form__mobile-header {
-    display: none;
-  }
-
   .calendly-inline-widget {
     border-radius: 10px;
     overflow: hidden;
@@ -290,40 +290,38 @@ const canonical = "https://eventhex.ai/book-a-demo/";
 
     .bd-main__inner {
       grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
+      gap: 24px;
     }
 
     .bd-form-wrap { min-width: 0; width: 100%; }
 
+    /* Keep the single level-one heading visible on mobile: compact the copy column instead
+       of hiding it (a hidden h1 hurt crawlability and mobile orientation). */
     .bd-copy {
-      display: none;
+      padding-top: 0;
     }
 
-    .bd-form__mobile-header {
-      display: block;
-      margin-bottom: 16px;
-      color: var(--ds-ink);
-    }
-
-    .bd-form__mobile-subtitle {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--ds-blue);
+    .bd-copy__subtitle {
       margin: 0 0 8px;
     }
 
-    .bd-form__mobile-title {
-      font-size: 22px;
-      line-height: 1.25;
-      font-weight: 500;
-      margin: 0 0 10px;
+    .bd-copy__title {
+      font-size: 26px;
+      line-height: 1.2;
+      margin: 0 0 12px;
     }
 
-    .bd-form__mobile-duration {
-      font-size: 13px;
-      color: var(--ds-sub);
+    .bd-copy__desc {
+      font-size: 15px;
+      margin: 0;
+      max-width: none;
+    }
+
+    /* The numbered steps and the direct-contact note are covered by the picker
+       itself on mobile, so drop them to keep the scheduler above the fold. */
+    .bd-steps,
+    .bd-copy__note {
+      display: none;
     }
   }
 
@@ -421,6 +419,52 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     margin-bottom: 22px;
   }
 
+  /* Skeleton placeholders: first paint shows a real week strip + slot grid
+     instead of an empty 580px card while /api/demo-slots is in flight. */
+  .ehx-day-skeleton,
+  .ehx-slot-skeleton {
+    display: block;
+    border-radius: 12px;
+    background: linear-gradient(
+      100deg,
+      var(--surface-light, var(--ds-surface)) 30%,
+      color-mix(in srgb, var(--ds-line) 55%, var(--ds-white)) 50%,
+      var(--surface-light, var(--ds-surface)) 70%
+    );
+    background-size: 220% 100%;
+    animation: ehx-skeleton-sheen 1.4s ease-in-out infinite;
+  }
+
+  .ehx-day-skeleton {
+    height: 52px;
+  }
+
+  .ehx-slot-skeleton {
+    height: 43px;
+    border-radius: 10px;
+  }
+
+  .ehx-slots-loading {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--label-gray, var(--ds-label));
+  }
+
+  @keyframes ehx-skeleton-sheen {
+    0% { background-position: 120% 0; }
+    100% { background-position: -80% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ehx-day-skeleton,
+    .ehx-slot-skeleton {
+      animation: none;
+    }
+  }
+
   .ehx-day {
     display: flex;
     flex-direction: column;
@@ -472,6 +516,12 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     border-color: transparent;
   }
 
+  /* Before availability arrives the strip is painted but inert — it should not
+     look disabled, only pending. */
+  .ehx-day.is-loading {
+    cursor: progress;
+  }
+
   .ehx-slots-head {
     font-size: 12px;
     font-weight: 600;
@@ -515,6 +565,38 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     transform: translateY(0);
   }
 
+  /* Approval-required times are flagged before the click, so nobody picks a
+     slot expecting an instant confirmation and gets a request instead. */
+  .ehx-slot--approval {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 6px;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--ds-warning) 55%, var(--ds-line));
+    color: var(--heading-dark, var(--ds-ink));
+  }
+
+  .ehx-slot--approval .ehx-slot__time {
+    color: var(--brand-blue, var(--ds-blue));
+    font-weight: 700;
+  }
+
+  .ehx-slot__tag {
+    font-family: var(--font-body, "Creato Display", sans-serif);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ds-warning) 70%, black);
+  }
+
+  .ehx-slot--approval:hover .ehx-slot__time,
+  .ehx-slot--approval:hover .ehx-slot__tag {
+    color: var(--ds-white);
+  }
+
   .ehx-slots::-webkit-scrollbar {
     width: 6px;
   }
@@ -525,24 +607,52 @@ const canonical = "https://eventhex.ai/book-a-demo/";
 
   .ehx-msg {
     grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
     padding: 28px 8px;
     text-align: center;
     font-size: 14px;
     color: var(--ds-muted);
   }
 
+  .ehx-msg__text {
+    margin: 0;
+  }
+
   .ehx-msg--err {
     color: var(--ds-danger);
   }
 
-  .ehx-msg button {
-    margin-left: 6px;
+  .ehx-msg__cta {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1.5px solid var(--brand-blue, var(--ds-blue));
+    background: var(--ds-white);
+    color: var(--brand-blue, var(--ds-blue));
+    font-family: var(--font-heading, "Creato Display", sans-serif);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .ehx-msg__cta:hover {
+    background: var(--brand-blue, var(--ds-blue));
+    color: var(--ds-white);
+  }
+
+  .ehx-msg__wa {
+    font-size: 13px;
+    font-weight: 600;
     color: var(--brand-blue, var(--ds-blue));
     text-decoration: underline;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font: inherit;
+    text-underline-offset: 3px;
+  }
+
+  .ehx-msg__wa:hover {
+    color: var(--brand-blue-hover, var(--ds-blue-hover));
   }
 
   .ehx-tz {
@@ -683,6 +793,11 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-blue) 18%, transparent);
   }
 
+  .ehx-input.is-invalid {
+    border-color: var(--ds-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-danger) 14%, transparent);
+  }
+
   textarea.ehx-input {
     resize: vertical;
     min-height: 64px;
@@ -776,6 +891,20 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     line-height: 1.5;
   }
 
+  @media (max-width: 900px) {
+    /* No nested scroll trap: on mobile the page scrolls, the slot grid does not.
+       Users were getting stuck in a 300px window they could not escape by swipe. */
+    .ehx-picker {
+      min-height: 0;
+    }
+
+    .ehx-slots {
+      max-height: none;
+      overflow: visible;
+      padding-right: 0;
+    }
+  }
+
   @media (max-width: 480px) {
     .ehx-days {
       grid-template-columns: repeat(7, minmax(40px, 1fr));
@@ -789,7 +918,7 @@ const canonical = "https://eventhex.ai/book-a-demo/";
 <script>
   import { collectSubmissionMetadata } from "../lib/submission-metadata";
 
-  // Custom slot picker — availability via /api/demo-slots (Calendly API), inline Calendly confirm.
+  // Custom slot picker — availability via /api/demo-slots (Cal.com API v2).
   const picker = document.getElementById("ehx-picker");
   if (picker) {
     const daysEl = document.getElementById("ehx-days")!;
@@ -808,7 +937,15 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     const formEl = document.getElementById("ehx-form") as HTMLFormElement;
     const formMsgEl = document.getElementById("ehx-form-msg")!;
     const submitBtn = document.getElementById("ehx-submit") as HTMLButtonElement;
+    const nameInput = formEl.querySelector<HTMLInputElement>('input[name="name"]');
+    const emailInput = formEl.querySelector<HTMLInputElement>('input[name="email"]');
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Availability is only published a few weeks out; stop the forward button at
+    // that horizon instead of letting people click into permanently empty weeks.
+    const MAX_WEEK_OFFSET = 5; // weeks 0–5 = the next 6 weeks
+    const WA_BOOK_HREF =
+      "https://wa.me/917356733317?text=Hi!%20I'd%20like%20to%20book%20an%20EventHex%20demo.";
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
     let selectedStart: string | null = null;
     let selectedRequiresConfirmation = false;
 
@@ -826,8 +963,10 @@ const canonical = "https://eventhex.ai/book-a-demo/";
 
     let weekOffset = 0;
     let selectedDate: string | null = null;
-    let byDate: Record<string, { start: string }[]> = {};
+    let byDate: Record<string, { start: string; requiresConfirmation?: boolean }[]> = {};
     let weekDates: Date[] = [];
+    // False while a week is loading: day cells are painted but inert.
+    let daysInteractive = false;
 
     const localKey = (d: Date) =>
       d.getFullYear() +
@@ -839,12 +978,43 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       return d;
     };
 
+    // "GMT+5:30 (Asia/Kolkata)" — a timezone a human can actually read.
+    function tzLabel(date: Date = new Date()) {
+      let offset = "";
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          timeZoneName: "shortOffset",
+        }).formatToParts(date);
+        offset = parts.find((p) => p.type === "timeZoneName")?.value || "";
+      } catch {
+        /* older engines: fall back to the numeric offset below */
+      }
+      if (!offset) {
+        const minutes = -date.getTimezoneOffset();
+        const sign = minutes >= 0 ? "+" : "-";
+        const abs = Math.abs(minutes);
+        offset =
+          "GMT" + sign +
+          String(Math.floor(abs / 60)).padStart(2, "0") + ":" +
+          String(abs % 60).padStart(2, "0");
+      }
+      return offset + " (" + tz.replace(/_/g, " ") + ")";
+    }
+
     function slotLabel(startISO: string) {
       const d = new Date(startISO);
       return (
         "<strong>" + fmtLong.format(d) + "</strong> at <strong>" +
-        fmtTime.format(d) + "</strong> · " + tz
+        fmtTime.format(d) + "</strong> · " + tzLabel(d)
       );
+    }
+
+    function setRangeLabel() {
+      if (!weekDates.length) return;
+      rangeEl.textContent =
+        fmtMonth.format(weekDates[0]) + " " + fmtDay.format(weekDates[0]) +
+        " – " + fmtMonth.format(weekDates[6]) + " " + fmtDay.format(weekDates[6]);
     }
 
     function book(slot: { start: string; requiresConfirmation?: boolean }) {
@@ -856,6 +1026,7 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       formEl.reset();
       formMsgEl.textContent = "";
       formMsgEl.classList.remove("is-err");
+      emailInput?.classList.remove("is-invalid");
       submitBtn.disabled = false;
       submitBtn.classList.remove("is-loading");
       submitBtn.textContent = selectedRequiresConfirmation ? "Request this time" : "Confirm booking";
@@ -864,7 +1035,17 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       weekEl.style.display = "none";
       confirmEl.hidden = false;
       formStarted = false;
-      track("demo_slot_selected", { slot_start: slot.start });
+      // The confirm panel replaced a shorter picker, so #ehx-confirm could open
+      // above the fold. Bring it into view and land the caret in the first field.
+      requestAnimationFrame(() => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        confirmEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        nameInput?.focus({ preventScroll: true });
+      });
+      track("demo_slot_selected", {
+        slot_start: slot.start,
+        requires_confirmation: selectedRequiresConfirmation,
+      });
     }
 
     // First interaction with the details form after picking a slot.
@@ -885,6 +1066,8 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     const waBook = picker.querySelector('[data-wa="book"]');
     if (waBook) waBook.addEventListener("click", () => track("demo_whatsapp_click", { source: "booking_page" }));
 
+    emailInput?.addEventListener("input", () => emailInput.classList.remove("is-invalid"));
+
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(formEl);
@@ -896,9 +1079,20 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       const notes = String(fd.get("notes") || "").trim();
       const hp = String(fd.get("company_website") || "");
       formMsgEl.classList.remove("is-err");
+      emailInput?.classList.remove("is-invalid");
       if (!name || !email || !company || !selectedStart) {
         track("demo_form_invalid", { missing: [!name && "name", !email && "email", !company && "company"].filter(Boolean).join(",") });
         formMsgEl.textContent = "Please add your name, work email and company.";
+        formMsgEl.classList.add("is-err");
+        return;
+      }
+      // Catch typo'd addresses here instead of sending a calendar invite into
+      // the void and leaving the visitor waiting for a confirmation email.
+      if (!EMAIL_RE.test(email)) {
+        track("demo_form_invalid", { missing: "email_format" });
+        emailInput?.classList.add("is-invalid");
+        emailInput?.focus();
+        formMsgEl.textContent = "That email looks incomplete — check for a typo (for example name@company.com).";
         formMsgEl.classList.add("is-err");
         return;
       }
@@ -956,7 +1150,7 @@ const canonical = "https://eventhex.ai/book-a-demo/";
         formMsgEl.textContent = (err?.message || "Something went wrong. Please try again.") + " ";
         // Never leave a failed booker without a way through.
         const waLink = document.createElement("a");
-        waLink.href = "https://wa.me/917356733317?text=Hi!%20I'd%20like%20to%20book%20an%20EventHex%20demo.";
+        waLink.href = WA_BOOK_HREF;
         waLink.target = "_blank";
         waLink.rel = "noopener noreferrer";
         waLink.textContent = "Or book over WhatsApp";
@@ -966,14 +1160,41 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       }
     });
 
-    function selectDate(k: string | null) {
+    // Empty week: give people a real next step instead of a dead sentence.
+    function renderEmptyWeek() {
+      slotsHead.hidden = true;
+      const atHorizon = weekOffset >= MAX_WEEK_OFFSET;
+      const el = document.createElement("div");
+      el.className = "ehx-msg";
+      el.innerHTML =
+        '<p class="ehx-msg__text">' +
+        (atHorizon
+          ? "No times in the weeks we can show online."
+          : "No times this week.") +
+        "</p>" +
+        (atHorizon
+          ? '<p class="ehx-msg__text">That is as far ahead as the calendar goes.</p>'
+          : '<button type="button" class="ehx-msg__cta" id="ehx-next-week">Show next week →</button>') +
+        '<a class="ehx-msg__wa" href="' + WA_BOOK_HREF + '" target="_blank" rel="noopener noreferrer">' +
+        "Need a specific date? Message us on WhatsApp" +
+        "</a>";
+      slotsEl.replaceChildren(el);
+      document.getElementById("ehx-next-week")?.addEventListener("click", () => goToWeek(weekOffset + 1));
+      el.querySelector(".ehx-msg__wa")?.addEventListener("click", () =>
+        track("demo_whatsapp_click", { source: "empty_week" }),
+      );
+      track("demo_week_empty", { week_offset: weekOffset, at_horizon: atHorizon });
+    }
+
+    function selectDate(k: string | null, fromUser = false) {
       selectedDate = k;
       [...daysEl.children].forEach((c) =>
         (c as HTMLElement).classList.toggle("is-active", (c as HTMLElement).dataset.date === k),
       );
+      slotsEl.removeAttribute("aria-busy");
       if (!k || !byDate[k]) {
-        slotsHead.hidden = true;
-        slotsEl.innerHTML = '<div class="ehx-msg">No times this week. Try the next week →</div>';
+        renderEmptyWeek();
+        if (fromUser) track("demo_day_selected", { week_offset: weekOffset, date: k || "", slot_count: 0 });
         return;
       }
       slotsHead.hidden = false;
@@ -983,37 +1204,83 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       list.forEach((s) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "ehx-slot";
-        b.textContent = fmtTime.format(new Date(s.start));
+        b.className = "ehx-slot" + (s.requiresConfirmation ? " ehx-slot--approval" : "");
+        b.innerHTML = s.requiresConfirmation
+          ? '<span class="ehx-slot__time">' + fmtTime.format(new Date(s.start)) + "</span>" +
+            '<span class="ehx-slot__tag">Needs approval</span>'
+          : fmtTime.format(new Date(s.start));
+        b.setAttribute(
+          "aria-label",
+          fmtTime.format(new Date(s.start)) + (s.requiresConfirmation ? " — needs approval" : ""),
+        );
         b.onclick = () => book(s);
         slotsEl.appendChild(b);
       });
+      if (fromUser) {
+        track("demo_day_selected", { week_offset: weekOffset, date: k, slot_count: list.length });
+      }
     }
 
-    function renderDays() {
+    // "loading" paints the week strip before availability resolves; "ready"
+    // applies the real enabled/disabled state.
+    function renderDays(state: "loading" | "ready") {
+      daysInteractive = state === "ready";
+      daysEl.setAttribute("aria-busy", String(!daysInteractive));
       daysEl.innerHTML = "";
       weekDates.forEach((d) => {
         const k = localKey(d);
         const has = !!byDate[k];
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "ehx-day" + (has ? "" : " is-disabled") + (k === selectedDate ? " is-active" : "");
-        btn.disabled = !has;
+        btn.className =
+          "ehx-day" +
+          (daysInteractive ? (has ? "" : " is-disabled") : " is-loading") +
+          (k === selectedDate ? " is-active" : "");
+        btn.disabled = !daysInteractive || !has;
         btn.dataset.date = k;
         btn.innerHTML =
           '<span class="ehx-day__wd">' + fmtWeekday.format(d) + "</span>" +
           '<span class="ehx-day__n">' + fmtDay.format(d) + "</span>";
-        btn.onclick = () => selectDate(k);
+        btn.onclick = () => selectDate(k, true);
         daysEl.appendChild(btn);
       });
     }
 
+    function showSlotSkeletons() {
+      slotsEl.setAttribute("aria-busy", "true");
+      const label = document.createElement("span");
+      label.className = "ehx-slots-loading";
+      label.textContent = "Checking live availability…";
+      const skeletons = Array.from({ length: 8 }, () => {
+        const s = document.createElement("span");
+        s.className = "ehx-slot-skeleton";
+        s.setAttribute("aria-hidden", "true");
+        return s;
+      });
+      slotsEl.replaceChildren(label, ...skeletons);
+    }
+
+    function goToWeek(next: number) {
+      const clamped = Math.max(0, Math.min(MAX_WEEK_OFFSET, next));
+      if (clamped === weekOffset) return;
+      weekOffset = clamped;
+      void load();
+    }
+
     async function load() {
-      slotsEl.innerHTML = '<div class="ehx-msg">Loading available times…</div>';
-      daysEl.innerHTML = "";
       const winStart = new Date(startOfToday().getTime() + weekOffset * 7 * 86400000);
       weekDates = Array.from({ length: 7 }, (_, i) => new Date(winStart.getTime() + i * 86400000));
+      selectedDate = null;
+
+      // 1) Paint the strip and the range label immediately — never a blank card.
+      renderDays("loading");
+      setRangeLabel();
+      tzEl.textContent = "Times shown in " + tzLabel();
       prevBtn.disabled = weekOffset === 0;
+      nextBtn.disabled = weekOffset >= MAX_WEEK_OFFSET;
+      nextBtn.setAttribute("aria-disabled", String(nextBtn.disabled));
+      slotsHead.hidden = true;
+      showSlotSkeletons();
 
       const startParam = weekOffset === 0 ? new Date().toISOString() : winStart.toISOString();
       let data: any;
@@ -1026,9 +1293,19 @@ const canonical = "https://eventhex.ai/book-a-demo/";
         data = await r.json();
       } catch {
         track("demo_slots_error", { week_offset: weekOffset });
-        slotsEl.innerHTML =
-          '<div class="ehx-msg ehx-msg--err">Couldn\'t load times.<button type="button" id="ehx-retry">Retry</button></div>';
-        document.getElementById("ehx-retry")!.onclick = load;
+        slotsEl.removeAttribute("aria-busy");
+        const el = document.createElement("div");
+        el.className = "ehx-msg ehx-msg--err";
+        el.innerHTML =
+          '<p class="ehx-msg__text">Couldn\'t load times.</p>' +
+          '<button type="button" class="ehx-msg__cta" id="ehx-retry">Retry</button>' +
+          '<a class="ehx-msg__wa" href="' + WA_BOOK_HREF + '" target="_blank" rel="noopener noreferrer">' +
+          "Book over WhatsApp instead</a>";
+        slotsEl.replaceChildren(el);
+        document.getElementById("ehx-retry")!.addEventListener("click", () => void load());
+        el.querySelector(".ehx-msg__wa")?.addEventListener("click", () =>
+          track("demo_whatsapp_click", { source: "slots_error" }),
+        );
         return;
       }
 
@@ -1036,34 +1313,32 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       // Slots are edge-cached for a few minutes; drop ones now inside Cal.com's
       // 60-min minimum notice so a visitor can't pick a time the booking will reject.
       const earliest = Date.now() + 61 * 60000;
-      (data.slots || []).filter((s: { start: string }) => new Date(s.start).getTime() >= earliest).forEach((s: { start: string; requiresConfirmation?: boolean }) => {
-        const k = localKey(new Date(s.start));
-        (byDate[k] = byDate[k] || []).push(s);
-      });
+      (data.slots || [])
+        .filter((s: { start: string }) => new Date(s.start).getTime() >= earliest)
+        .forEach((s: { start: string; requiresConfirmation?: boolean }) => {
+          const k = localKey(new Date(s.start));
+          (byDate[k] = byDate[k] || []).push(s);
+        });
 
-      renderDays();
+      renderDays("ready");
       const firstWithSlots = weekDates.map(localKey).find((k) => byDate[k]);
       selectDate(firstWithSlots || null);
-      rangeEl.textContent =
-        fmtMonth.format(weekDates[0]) + " " + fmtDay.format(weekDates[0]) +
-        " – " + fmtMonth.format(weekDates[6]) + " " + fmtDay.format(weekDates[6]);
-      tzEl.textContent = "Times shown in " + tz;
+      track("demo_slots_loaded", {
+        week_offset: weekOffset,
+        slot_count: (data.slots || []).length,
+        day_count: Object.keys(byDate).length,
+        has_slots: Object.keys(byDate).length > 0,
+      });
 
       // Warm the edge cache for the next week so clicking "next" feels instant.
-      const nextStart = new Date(winStart.getTime() + 7 * 86400000).toISOString();
-      fetch("/api/demo-slots?start=" + encodeURIComponent(nextStart) + "&timeZone=" + encodeURIComponent(tz)).catch(() => {});
+      if (weekOffset < MAX_WEEK_OFFSET) {
+        const nextStart = new Date(winStart.getTime() + 7 * 86400000).toISOString();
+        fetch("/api/demo-slots?start=" + encodeURIComponent(nextStart) + "&timeZone=" + encodeURIComponent(tz)).catch(() => {});
+      }
     }
 
-    prevBtn.onclick = () => {
-      if (weekOffset > 0) {
-        weekOffset--;
-        load();
-      }
-    };
-    nextBtn.onclick = () => {
-      weekOffset++;
-      load();
-    };
-    load();
+    prevBtn.onclick = () => goToWeek(weekOffset - 1);
+    nextBtn.onclick = () => goToWeek(weekOffset + 1);
+    void load();
   }
 </script>
