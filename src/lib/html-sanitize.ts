@@ -76,6 +76,24 @@ const LEGACY_INTERNAL_PATHS: Record<string, string> = {
 const FILE_EXT_RE = /\.[a-z0-9]{1,8}$/i;
 const INTERNAL_HREF_RE = /href=(["'])(https?:\/\/(?:www\.)?eventhex\.ai(?:[/?#][^"']*)?|\/(?!\/)[^"']*)\1/gi;
 
+const OPTIMIZED_CMS_IMAGES: Record<string, string> = {
+  "/wp-content/uploads/2024/12/retention-rate-scaled.jpg": "/blog-images/retention-rate.webp",
+  "/wp-content/uploads/2025/02/output-1.png": "/blog-images/output-1.webp",
+  "/wp-content/uploads/2025/01/free_ticket_mockup_1-copy-1.png": "/blog-images/free-ticket-mockup.webp",
+};
+
+/**
+ * Replaces known multi-hundred-KB WordPress CMS uploads with locally hosted,
+ * compressed WebP assets served directly from Cloudflare Assets.
+ */
+export function rewriteOptimizedImageUrl(url: string): string {
+  if (!url) return "";
+  return url.replace(
+    /https?:\/\/(?:www\.|cms\.)?eventhex\.ai(\/wp-content\/uploads\/[^"'\s),]+)/gi,
+    (full, wpPath: string) => OPTIMIZED_CMS_IMAGES[wpPath.toLowerCase()] ?? full
+  );
+}
+
 /**
  * Normalizes WordPress HTML media URLs to wpUrl and rewrites internal eventhex.ai
  * links (legacy slugs + missing trailing slashes) so rendered posts avoid 301 hops.
@@ -84,7 +102,8 @@ export function normalizeContentLinks(html: string, wpUrl = "https://cms.eventhe
   if (!html) return "";
 
   const cleanWpUrl = wpUrl.replace(/\/+$/, "");
-  const withCmsAssets = html.replace(
+  const withOptimizedImgs = rewriteOptimizedImageUrl(html);
+  const withCmsAssets = withOptimizedImgs.replace(
     /https?:\/\/(?:www\.)?eventhex\.ai\/wp-content\//gi,
     `${cleanWpUrl}/wp-content/`
   );
