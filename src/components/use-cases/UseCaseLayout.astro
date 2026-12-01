@@ -48,6 +48,8 @@ interface Props {
   faqs: FaqItem[];
   supportNote: { title: string; desc: string };
   supportCta: { label: string; href: string };
+  /** Optional HTML sentence rendered above the FAQ accordion. */
+  faqIntro?: string;
   /* seo */
   jsonLd?: Record<string, unknown>;
 }
@@ -63,6 +65,7 @@ const {
   ctaTitle, ctaCopy,
   faqs,
   supportNote, supportCta,
+  faqIntro,
   jsonLd,
 } = Astro.props;
 
@@ -294,6 +297,7 @@ const faqSchema = {
         <span class="uc-faq__eyebrow">Need a custom setup?</span>
         <h2 class="uc-faq__sidebar-title">Frequently Asked <span class="ds-hl">Questions</span></h2>
         <p class="uc-faq__sidebar-desc">{supportNote.desc}</p>
+        {faqIntro && <p class="uc-faq__sidebar-desc" set:html={faqIntro} />}
         <div class="uc-faq__support-card">
           <h3 class="uc-faq__support-title">{supportNote.title}</h3>
           <p class="uc-faq__support-desc">Our experts can walk you through a personalized demo and answer any questions.</p>

@@ -30,6 +30,55 @@ export function getTrailingSlashRedirect(pathname: string, search: string, metho
   return `${pathname}/${search}`;
 }
 
+const LEGACY_ARCHIVE_CATEGORY_SLUGS = new Set([
+  "attendee-engagement",
+  "comparisons-reviews",
+  "event-logistics",
+  "event-planning",
+  "event-planning-strategy",
+  "event-production",
+  "event-technology",
+  "event-technology-ai",
+  "industry-trends",
+  "product-updates",
+]);
+
+const EMPTY_LEGACY_ARCHIVE_SLUGS = new Set(["event-matchmaking", "uncategorized"]);
+
+const LEGACY_PAGINATED_ONLY_PREFIXES: Record<string, string> = {
+  "event-marketing": "/blog/category/event-marketing/",
+  "event-ticketing": "/blog/",
+};
+
+/**
+ * Redirects retired WordPress root-level archives (old category and author
+ * pages) to their surviving Astro equivalents. Root `/event-marketing/` and
+ * `/event-ticketing/` are live pages, so only their paginated variants move.
+ */
+export function getLegacyArchiveRedirect(pathname: string): string | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+
+  if (path === "/author" || path.startsWith("/author/")) {
+    return "/blog/";
+  }
+
+  const match = path.match(/^\/([^/]+)(?:\/page\/\d+)?$/);
+  if (!match) return null;
+  const [, slug] = match;
+  const isPaginated = /\/page\/\d+$/.test(path);
+
+  if (EMPTY_LEGACY_ARCHIVE_SLUGS.has(slug)) {
+    return "/blog/";
+  }
+  if (LEGACY_ARCHIVE_CATEGORY_SLUGS.has(slug)) {
+    return `/blog/category/${slug}/`;
+  }
+  if (isPaginated && LEGACY_PAGINATED_ONLY_PREFIXES[slug]) {
+    return LEGACY_PAGINATED_ONLY_PREFIXES[slug];
+  }
+  return null;
+}
+
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self' https: data: blob:",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://eventhex.ai https://cms.eventhex.ai",

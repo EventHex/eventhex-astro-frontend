@@ -101,7 +101,8 @@ export const glossary: GlossaryEntry[] = [
     short: "An event that combines an in-person venue experience with a live-streamed virtual component so remote and on-site audiences participate simultaneously.",
     body: `<p>A hybrid event serves two audiences at once: those physically present in the venue and those joining remotely via a virtual event platform. The challenge is delivering equal value to both cohorts — virtual attendees shouldn't feel like second-class citizens watching a passive live stream while in-room delegates get the full networking and interactive experience.</p>
 <p>Bridging the gap requires shared interactive features: live polling that both audiences vote on simultaneously, Q&A queues where virtual questions appear alongside in-room ones, and networking lounges where remote participants can schedule 1:1 video calls with in-person attendees. The production complexity is higher than a purely in-person or virtual event, so planning and rehearsal time should be budgeted accordingly.</p>
-<p>EventHex's hybrid event suite unifies registration, check-in, the event app, and virtual platform under one dashboard, giving organisers a single view of engagement across both audiences rather than stitching together separate tools.</p>`,
+<p>EventHex's hybrid event suite unifies registration, check-in, the event app, and virtual platform under one dashboard, giving organisers a single view of engagement across both audiences rather than stitching together separate tools.</p>
+<p>Ready to run one? See <a href="/blog/hybrid-event-planning/" style="color:var(--ds-blue);text-decoration:underline;text-underline-offset:2px">how to plan a hybrid event step by step</a>.</p>`,
     related: [
       "virtual-event-platform",
       "event-app",
@@ -199,7 +200,8 @@ export const glossary: GlossaryEntry[] = [
     short: "A commercial arrangement in which a company provides funding or support to an event in exchange for brand visibility, lead access, and audience association.",
     body: `<p>Event sponsorship is a mutual value exchange: sponsors provide funding or in-kind support (AV equipment, catering, prizes) and receive brand visibility, access to the event's audience, and association with its content and reputation. Sponsorships are typically structured in tiers — Platinum, Gold, Silver — with each level offering escalating benefits such as speaking slots, branded areas, exclusive networking sessions, or attendee data access.</p>
 <p>Successful sponsorship programmes align sponsor objectives with event content. A cybersecurity company sponsoring a tech conference gains credibility by association; a catering brand sponsoring a food festival gains direct product sampling opportunities. The clearer the audience-sponsor fit, the easier renewal conversations become.</p>
-<p>Organisers must demonstrate clear ROI to sponsors through quantified metrics — logo impressions, booth traffic, leads captured, survey mentions. EventHex's sponsor management module tracks these automatically and produces branded sponsor ROI reports, making renewal pitches data-driven rather than anecdotal.</p>`,
+<p>Organisers must demonstrate clear ROI to sponsors through quantified metrics — logo impressions, booth traffic, leads captured, survey mentions. EventHex's sponsor management module tracks these automatically and produces branded sponsor ROI reports, making renewal pitches data-driven rather than anecdotal.</p>
+<p>Looking for sponsors? Follow our <a href="/blog/how-to-get-sponsors-for-an-event/" style="color:var(--ds-blue);text-decoration:underline;text-underline-offset:2px">step-by-step guide to getting sponsors for an event</a>.</p>`,
     related: [
       "event-sponsorship-tiers",
       "event-sponsorship-proposal",
@@ -541,7 +543,8 @@ export const glossary: GlossaryEntry[] = [
     short: "Discounted ticket rates offered to attendees who register before a specified deadline, rewarding early commitment and generating upfront cash flow.",
     body: `<p>Early bird pricing incentivises attendees to register sooner rather than waiting until the last minute, rewarding commitment and reducing the marketing team's reliance on last-minute urgency campaigns. It generates early cash flow for the organiser, provides a demand signal months before the event date, and creates genuine urgency without artificial scarcity — the deadline is real and transparent.</p>
 <p>Multiple early bird tiers are common: a "super early bird" 6 months out offers the steepest discount, a second tier 3 months out offers a moderate discount, and standard pricing applies in the final weeks. This graduated structure maintains the perception of value at each stage while maximising registration across the full promotional window.</p>
-<p>EventHex's ticketing module supports multiple pricing tiers with automatic date-based switching — when the early bird deadline passes at midnight, the price updates without any manual intervention, and organisers can set different early bird structures per ticket type or session package.</p>`,
+<p>EventHex's ticketing module supports multiple pricing tiers with automatic date-based switching — when the early bird deadline passes at midnight, the price updates without any manual intervention, and organisers can set different early bird structures per ticket type or session package.</p>
+<p>See how to set the price, window and discount behind an early bird in our <a href="/blog/event-ticket-pricing/" style="color:var(--ds-blue);text-decoration:underline;text-underline-offset:2px">event ticket pricing guide</a>.</p>`,
     related: [
       "event-ticketing-platform",
       "discount-codes-events",

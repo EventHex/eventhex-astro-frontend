@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from "astro";
 import { getPostBySlug } from "./lib/wordpress";
 import { getLegacyBlogRedirect } from "./lib/blog-redirects";
-import { applySecurityHeaders, getCacheControlHeader, getTrailingSlashRedirect } from "./lib/seo-middleware";
+import { applySecurityHeaders, getCacheControlHeader, getLegacyArchiveRedirect, getTrailingSlashRedirect } from "./lib/seo-middleware";
 
 /** Known Astro route prefixes — skip blog slug lookup for multi-segment paths under these. */
 const SKIP_BLOG_LOOKUP = [
@@ -60,6 +60,11 @@ export const onRequest: MiddlewareHandler = async (_context, next) => {
     }
     return redirect301(`/${featureSlug}/`);
   }
+
+  // Retired WordPress root-level archives (/author/*, legacy category pages)
+  // → surviving blog archives. Runs before trailing-slash normalization.
+  const archiveRedirect = getLegacyArchiveRedirect(path);
+  if (archiveRedirect) return redirect301(archiveRedirect);
 
   // Trailing-slash normalization on GET/HEAD HTML routes
   const slashRedirect = getTrailingSlashRedirect(path, url.search, _context.request.method);

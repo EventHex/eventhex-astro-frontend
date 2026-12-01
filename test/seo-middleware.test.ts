@@ -4,8 +4,75 @@ import {
   applySecurityHeaders,
   CONTENT_SECURITY_POLICY,
   getCacheControlHeader,
+  getLegacyArchiveRedirect,
   getTrailingSlashRedirect,
 } from "../src/lib/seo-middleware.ts";
+
+describe("getLegacyArchiveRedirect", () => {
+  it("redirects author archives to the blog index", () => {
+    for (const path of ["/author", "/author/", "/author/amjad", "/author/amjad/"]) {
+      assert.equal(getLegacyArchiveRedirect(path), "/blog/", path);
+    }
+  });
+
+  it("redirects retired root category archives, with and without pagination", () => {
+    const categories = [
+      "attendee-engagement",
+      "comparisons-reviews",
+      "event-logistics",
+      "event-planning",
+      "event-planning-strategy",
+      "event-production",
+      "event-technology",
+      "event-technology-ai",
+      "industry-trends",
+      "product-updates",
+    ];
+    for (const slug of categories) {
+      const expected = `/blog/category/${slug}/`;
+      assert.equal(getLegacyArchiveRedirect(`/${slug}`), expected, slug);
+      assert.equal(getLegacyArchiveRedirect(`/${slug}/`), expected, slug);
+      assert.equal(getLegacyArchiveRedirect(`/${slug}/page/2`), expected, `${slug} page 2`);
+      assert.equal(getLegacyArchiveRedirect(`/${slug}/page/12/`), expected, `${slug} page 12`);
+    }
+  });
+
+  it("redirects empty legacy categories to the blog index", () => {
+    for (const slug of ["event-matchmaking", "uncategorized"]) {
+      assert.equal(getLegacyArchiveRedirect(`/${slug}`), "/blog/", slug);
+      assert.equal(getLegacyArchiveRedirect(`/${slug}/`), "/blog/", slug);
+      assert.equal(getLegacyArchiveRedirect(`/${slug}/page/3/`), "/blog/", slug);
+    }
+  });
+
+  it("only redirects paginated event-marketing and event-ticketing archives", () => {
+    assert.equal(getLegacyArchiveRedirect("/event-marketing/page/2/"), "/blog/category/event-marketing/");
+    assert.equal(getLegacyArchiveRedirect("/event-marketing/page/2"), "/blog/category/event-marketing/");
+    assert.equal(getLegacyArchiveRedirect("/event-ticketing/page/3/"), "/blog/");
+
+    // Live Astro pages — must never redirect.
+    assert.equal(getLegacyArchiveRedirect("/event-marketing/"), null);
+    assert.equal(getLegacyArchiveRedirect("/event-marketing"), null);
+    assert.equal(getLegacyArchiveRedirect("/event-ticketing/"), null);
+    assert.equal(getLegacyArchiveRedirect("/event-ticketing"), null);
+  });
+
+  it("leaves live routes, nested blog paths and files untouched", () => {
+    for (const path of [
+      "/",
+      "/blog/",
+      "/blog/category/event-technology/",
+      "/blog/category/event-technology/page/2/",
+      "/features/",
+      "/event-registration/",
+      "/news/",
+      "/sitemap-index.xml",
+      "/attendee-engagement/extra/",
+    ]) {
+      assert.equal(getLegacyArchiveRedirect(path), null, path);
+    }
+  });
+});
 
 describe("getTrailingSlashRedirect", () => {
   it("redirects GET and HEAD page routes without a trailing slash", () => {
