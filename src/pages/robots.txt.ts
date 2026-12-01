@@ -6,6 +6,7 @@ Allow: /
 Disallow: /wp-content/
 Disallow: /wp-json/
 Disallow: /wp-admin/
+Disallow: /cdn-cgi/
 
 # AI Crawlers
 User-agent: GPTBot
