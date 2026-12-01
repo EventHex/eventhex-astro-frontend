@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from "astro";
 import { getPostBySlug } from "./lib/wordpress";
 import { getLegacyBlogRedirect } from "./lib/blog-redirects";
-import { applySecurityHeaders, getCacheControlHeader, getLegacyArchiveRedirect, getTrailingSlashRedirect } from "./lib/seo-middleware";
+import { applySecurityHeaders, getCacheControlHeader, getLegacyArchiveRedirect, getProgrammaticConsolidationRedirect, getTrailingSlashRedirect } from "./lib/seo-middleware";
 
 /** Known Astro route prefixes — skip blog slug lookup for multi-segment paths under these. */
 const SKIP_BLOG_LOOKUP = [
@@ -60,6 +60,12 @@ export const onRequest: MiddlewareHandler = async (_context, next) => {
   // → surviving blog archives. Runs before trailing-slash normalization.
   const archiveRedirect = getLegacyArchiveRedirect(path);
   if (archiveRedirect) return redirect301(archiveRedirect);
+
+  // Programmatic feature × event-type consolidations (28 routes) → the exact
+  // surviving hub or event-type page. Runs before trailing-slash normalization
+  // so both /path and /path/ resolve in a single hop.
+  const consolidationRedirect = getProgrammaticConsolidationRedirect(path);
+  if (consolidationRedirect) return redirect301(consolidationRedirect);
 
   // Trailing-slash normalization on GET/HEAD HTML routes
   const slashRedirect = getTrailingSlashRedirect(path, url.search, _context.request.method);

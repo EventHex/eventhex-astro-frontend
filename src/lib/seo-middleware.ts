@@ -79,6 +79,67 @@ export function getLegacyArchiveRedirect(pathname: string): string | null {
   return null;
 }
 
+/**
+ * Programmatic feature × event-type routes that fold into a hub or an
+ * event-type page. Each key is the retired path without a trailing slash;
+ * each value is the exact 200 target. The 19 keepers and 13 noindex routes
+ * are deliberately absent — they must never match this map.
+ */
+const PROGRAMMATIC_CONSOLIDATIONS: Record<string, string> = {
+  // Event ticketing → hub or surviving corporate registration keeper
+  "/event-ticketing/hybrid-events": "/event-ticketing/",
+  "/event-ticketing/networking-events": "/event-ticketing/",
+  "/event-ticketing/corporate-events": "/event-registration/corporate-events/",
+
+  // Event check-in → check-in hub
+  "/event-check-in/award-ceremonies": "/event-check-in/",
+  "/event-check-in/corporate-events": "/event-check-in/",
+  "/event-check-in/fundraising-events": "/event-check-in/",
+  "/event-check-in/hybrid-events": "/event-check-in/",
+  "/event-check-in/networking-events": "/event-check-in/",
+
+  // Event analytics → analytics hub
+  "/event-analytics/fundraising-events": "/event-analytics/",
+  "/event-analytics/hybrid-events": "/event-analytics/",
+  "/event-analytics/networking-events": "/event-analytics/",
+  "/event-analytics/workshops": "/event-analytics/",
+
+  // AI photo gallery → gallery hub
+  "/ai-photo-gallery/corporate-events": "/ai-photo-gallery/",
+  "/ai-photo-gallery/fundraising-events": "/ai-photo-gallery/",
+  "/ai-photo-gallery/networking-events": "/ai-photo-gallery/",
+  "/ai-photo-gallery/workshops": "/ai-photo-gallery/",
+
+  // Live polling & Q&A → polling hub
+  "/live-polling-qa/fundraising-events": "/live-polling-qa/",
+  "/live-polling-qa/hybrid-events": "/live-polling-qa/",
+  "/live-polling-qa/networking-events": "/live-polling-qa/",
+
+  // Academic conference variants → event-type authority page
+  "/event-ticketing/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-registration/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-check-in/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-analytics/academic-conferences": "/use-cases/academic-conferences/",
+  "/live-polling-qa/academic-conferences": "/use-cases/academic-conferences/",
+
+  // Registration variants → event-type authority pages
+  "/event-registration/trade-shows": "/use-cases/trade-shows/",
+  "/event-registration/fundraising-events": "/use-cases/fundraising-events/",
+  "/event-registration/hybrid-events": "/use-cases/hybrid-events/",
+  "/event-registration/networking-events": "/use-cases/networking-events/",
+};
+
+/**
+ * Returns the exact 301 target for a retired programmatic feature × event-type
+ * route, with or without a trailing slash, or null for every other path.
+ * Deliberately pure: the sitemap imports it to exclude the same 28 URLs.
+ */
+export function getProgrammaticConsolidationRedirect(pathname: string): string | null {
+  if (!pathname) return null;
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return PROGRAMMATIC_CONSOLIDATIONS[path] ?? null;
+}
+
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self' https: data: blob:",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com https://eventhex.ai https://cms.eventhex.ai",
