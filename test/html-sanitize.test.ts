@@ -55,6 +55,45 @@ describe("normalizeContentLinks", () => {
     assert.equal(normalizeContentLinks(html), expected);
   });
 
+  it("rewrites cms.eventhex.ai page links to the canonical apex origin", () => {
+    const html = [
+      `<a href="https://cms.eventhex.ai/home-new/">Home</a>`,
+      `<a href="https://cms.eventhex.ai/event-registration/">Registration</a>`,
+      `<a href="https://cms.eventhex.ai/centralized-dashboard/">Dashboard</a>`,
+    ].join(" ");
+
+    const expected = [
+      `<a href="https://eventhex.ai/">Home</a>`,
+      `<a href="https://eventhex.ai/event-registration/">Registration</a>`,
+      `<a href="https://eventhex.ai/centralized-dashboard/">Dashboard</a>`,
+    ].join(" ");
+
+    assert.equal(normalizeContentLinks(html), expected);
+  });
+
+  it("keeps cms-hosted media and admin links on cms.eventhex.ai", () => {
+    const html = [
+      `<a href="https://cms.eventhex.ai/wp-content/uploads/file.pdf">Brochure</a>`,
+      `<a href="https://cms.eventhex.ai/wp-admin/">Admin</a>`,
+    ].join(" ");
+
+    assert.equal(normalizeContentLinks(html), html);
+  });
+
+  it("links consolidated duplicate blog posts straight to the surviving article", () => {
+    const html = `<a href="https://eventhex.ai/blog/why-40-percent-of-attendees-skip-event-registration-forms/">Skip rate</a>`;
+    assert.equal(
+      normalizeContentLinks(html),
+      `<a href="https://eventhex.ai/blog/why-40-percent-attendees-skip-event-registration-forms-how-to-fix-it/">Skip rate</a>`
+    );
+
+    const relative = `<a href="/blog/10-vital-items-on-site-event-emergency-checklist/">Checklist</a>`;
+    assert.equal(
+      normalizeContentLinks(relative),
+      `<a href="/blog/10-vital-items-onsite-event-emergency-checklist/">Checklist</a>`
+    );
+  });
+
   it("leaves external URLs, mailto, hash-only, and file URLs untouched", () => {
     const html = [
       `<a href="https://google.com/abc">Google</a>`,

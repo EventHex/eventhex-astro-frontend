@@ -1,3 +1,5 @@
+import { getLegacyBlogRedirect } from "./blog-redirects.ts";
+
 const HTML_ENTITIES: Record<string, string> = {
   amp: "&",
   apos: "'",
@@ -52,6 +54,7 @@ export function sanitizeBodyHeadings(rawHtml: string, pageTitle?: string): strin
 }
 
 const SKIP_LINK_PREFIXES = [
+  "/wp-admin/",
   "/wp-content/",
   "/wp-json/",
   "/api/",
@@ -67,6 +70,8 @@ const LEGACY_INTERNAL_PATHS: Record<string, string> = {
   "/contact": "/contact-en/",
   "/event-management": "/features/",
   "/features/registration": "/event-registration/",
+  "/event-registration": "/event-registration/",
+  "/centralized-dashboard": "/centralized-dashboard/",
   "/features/live-transcription": "/ai-session-recap/",
   "/badge-certificate-designer": "/badge-builder/",
   "/pricing": "/book-a-demo/",
@@ -74,7 +79,8 @@ const LEGACY_INTERNAL_PATHS: Record<string, string> = {
 };
 
 const FILE_EXT_RE = /\.[a-z0-9]{1,8}$/i;
-const INTERNAL_HREF_RE = /href=(["'])(https?:\/\/(?:www\.)?eventhex\.ai(?:[/?#][^"']*)?|\/(?!\/)[^"']*)\1/gi;
+const INTERNAL_HREF_RE =
+  /href=(["'])(https?:\/\/(?:www\.|cms\.)?eventhex\.ai(?:[/?#][^"']*)?|\/(?!\/)[^"']*)\1/gi;
 
 const OPTIMIZED_CMS_IMAGES: Record<string, string> = {
   "/wp-content/uploads/2024/12/retention-rate-scaled.jpg": "/blog-images/retention-rate.webp",
@@ -121,7 +127,7 @@ export function normalizeContentLinks(html: string, wpUrl = "https://cms.eventhe
   );
 
   return withCmsAssets.replace(INTERNAL_HREF_RE, (_match, quote: string, rawUrl: string) => {
-    const originMatch = rawUrl.match(/^https?:\/\/(?:www\.)?eventhex\.ai/i);
+    const originMatch = rawUrl.match(/^https?:\/\/(?:www\.|cms\.)?eventhex\.ai/i);
     const hasOrigin = Boolean(originMatch);
     const rest = originMatch ? rawUrl.slice(originMatch[0].length) : rawUrl;
 
@@ -148,6 +154,10 @@ export function normalizeContentLinks(html: string, wpUrl = "https://cms.eventhe
     } else {
       normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
     }
+
+    // Consolidated / renamed WordPress articles: link straight to the survivor
+    // instead of sending readers through a 301 hop.
+    normalizedPath = getLegacyBlogRedirect(normalizedPath) ?? normalizedPath;
 
     const prefix = hasOrigin ? "https://eventhex.ai" : "";
     return `href=${quote}${prefix}${normalizedPath}${search}${hash}${quote}`;
