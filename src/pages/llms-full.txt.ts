@@ -73,6 +73,8 @@ Full integrations directory: https://eventhex.ai/integrations/
 - **Middle East & GCC Hub:** https://eventhex.ai/industries/middle-east/
 - **Use Cases Directory:** https://eventhex.ai/use-cases/ (Conferences, Trade Shows, Academic Conferences, Corporate Events, Festivals, Hybrid Events, Networking Events, Award Ceremonies, Fundraising Events, Product Launches, Workshops, Government Events)
 - **Industries Hub:** https://eventhex.ai/industries/ (Technology, Healthcare, Education, Finance, Government, Associations & NGOs, Hospitality, Sports, Media, Retail, Real Estate, Manufacturing)
+- **Pricing & Scoping:** https://eventhex.ai/pricing/ — modular pricing quoted per scope (attendee scale, activated modules, onboarding/onsite support) with an interactive scope builder
+- **Templates:** https://eventhex.ai/templates/ — Conference Agenda Template (https://eventhex.ai/templates/conference-agenda-template/) and Run of Show Template (https://eventhex.ai/templates/run-of-show-template/)
 
 ---
 

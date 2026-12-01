@@ -43,6 +43,13 @@ EventHex provides an end-to-end event management platform with AI-powered tools 
 - [AI Smart Connect](https://eventhex.ai/enhance-networking-ai-smart-connect/): AI-driven attendee matchmaking and networking
 - [Centralized Dashboard](https://eventhex.ai/centralized-dashboard/): Unified event command center
 
+## Pricing & Templates
+
+- [Pricing & Custom Quotes](https://eventhex.ai/pricing/): Modular pricing quoted per scope, with an interactive scope builder for attendee scale, modules and event frequency
+- [Templates](https://eventhex.ai/templates/): Free, editable event planning templates
+  - [Conference Agenda Template](https://eventhex.ai/templates/conference-agenda-template/)
+  - [Run of Show Template](https://eventhex.ai/templates/run-of-show-template/)
+
 ## Use Cases
 
 - [Conferences](https://eventhex.ai/use-cases/conferences/)
