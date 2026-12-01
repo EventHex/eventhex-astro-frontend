@@ -1,13 +1,7 @@
 import type { MiddlewareHandler } from "astro";
 import { getPostBySlug } from "./lib/wordpress";
 import { getLegacyBlogRedirect } from "./lib/blog-redirects";
-import { applySecurityHeaders, getTrailingSlashRedirect } from "./lib/seo-middleware";
-
-/** Paths that fetch live WordPress data and should not be cached long. */
-const DYNAMIC_PATTERNS = ["/blog/", "/news/", "/wp-content/"];
-
-/** Sitemap / robots / llms endpoints need short cache for freshness. */
-const SITEMAP_PATTERNS = ["/sitemap-", "/robots.txt", "/llms"];
+import { applySecurityHeaders, getCacheControlHeader, getTrailingSlashRedirect } from "./lib/seo-middleware";
 
 /** Known Astro route prefixes — skip blog slug lookup for multi-segment paths under these. */
 const SKIP_BLOG_LOOKUP = [
@@ -15,7 +9,9 @@ const SKIP_BLOG_LOOKUP = [
 ];
 
 function redirect301(to: string): Response {
-  return new Response(null, { status: 301, headers: { location: to } });
+  const headers = new Headers({ location: to });
+  applySecurityHeaders(headers, false);
+  return new Response(null, { status: 301, headers });
 }
 
 export const onRequest: MiddlewareHandler = async (_context, next) => {
@@ -102,16 +98,7 @@ export const onRequest: MiddlewareHandler = async (_context, next) => {
 
   const headers = new Headers(response.headers);
   applySecurityHeaders(headers, ct.includes("text/html"));
-
-  if (SITEMAP_PATTERNS.some((p) => path.startsWith(p))) {
-    headers.set("cache-control", "public, s-maxage=3600, max-age=60, stale-while-revalidate=86400");
-  } else if (DYNAMIC_PATTERNS.some((p) => path.startsWith(p))) {
-    // Blog/news pages: CDN cache with long SWR to eliminate origin TTFB stalls
-    headers.set("cache-control", "public, s-maxage=900, max-age=60, stale-while-revalidate=86400");
-  } else {
-    // Static marketing pages: aggressive CDN caching with SWR
-    headers.set("cache-control", "public, s-maxage=86400, max-age=300, stale-while-revalidate=604800");
-  }
+  headers.set("cache-control", getCacheControlHeader(path, response.status));
 
   return new Response(response.body, {
     status: response.status,
