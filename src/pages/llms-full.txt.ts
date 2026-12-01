@@ -83,6 +83,11 @@ Full integrations directory: https://eventhex.ai/integrations/
   - Best Event Management Software 2026: https://eventhex.ai/compare/best-event-management-software-2026/
   - Best Conference Apps 2026: https://eventhex.ai/compare/best-conference-apps/
   - 8 Best Whova Alternatives 2026: https://eventhex.ai/compare/whova-alternatives/
+  - Zoho Backstage Alternatives (India & GCC): https://eventhex.ai/compare/zoho-backstage-alternatives/
+  - Cvent Alternatives: https://eventhex.ai/compare/cvent-alternatives/
+  - vFairs Alternatives (in-person & hybrid): https://eventhex.ai/compare/vfairs-alternatives/
+  - Eventbrite Alternatives (0% platform fee): https://eventhex.ai/compare/eventbrite-alternatives/
+  - EasyChair Alternatives (Call for Papers & peer review): https://eventhex.ai/compare/easychair-alternatives/
   - Head-to-head: Cvent (/compare/eventhex-vs-cvent/), Whova (/compare/eventhex-vs-whova/), Bizzabo (/compare/eventhex-vs-bizzabo/), Eventbrite (/compare/eventhex-vs-eventbrite/), Airmeet (/compare/eventhex-vs-airmeet/), Hopin (/compare/eventhex-vs-hopin/), Splash (/compare/eventhex-vs-splash/)
 - **Glossary:** https://eventhex.ai/glossary/
 - **Blog & News:** https://eventhex.ai/blog/ | https://eventhex.ai/news/

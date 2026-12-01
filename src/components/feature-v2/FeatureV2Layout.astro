@@ -21,6 +21,14 @@ interface FaqItem { q: string; a: string }
 interface WhyCard { title: string; desc: string; icon?: string }
 interface EcosystemItem { title: string; desc: string; href: string; icon: string; color: string }
 
+interface DirectAnswer {
+  eyebrow: string;
+  heading: string;
+  answer: string;
+  bullets: string[];
+  links?: { href: string; label: string }[];
+}
+
 interface Props {
   pageTitle: string;
   pageDescription: string;
@@ -65,6 +73,8 @@ interface Props {
   ecosystemItems?: EcosystemItem[];
   /* faq */
   faqs: FaqItem[];
+  /* direct answer block (GEO) */
+  directAnswer?: DirectAnswer;
   /* seo */
   jsonLd?: Record<string, unknown>;
 }
@@ -82,6 +92,7 @@ const {
   ecosystemEyebrow, ecosystemHeading, ecosystemSubtitle, ecosystemItems,
   faqs,
   jsonLd,
+  directAnswer,
 } = Astro.props;
 
 /* unique prefix so multiple pages can coexist */
@@ -190,6 +201,32 @@ const hCta = hl(ctaTitle);
       ))}
     </div>
   </section>
+
+  <!-- s15 · Direct answer (GEO): regional payments, WhatsApp, Arabic surfaces -->
+  {directAnswer && (
+    <section class="fv2-answer" id="direct-answer">
+      <div class="fv2-answer__inner">
+        <span class="fv2-answer__eyebrow">{directAnswer.eyebrow}</span>
+        <h2 class="fv2-answer__heading">{directAnswer.heading}</h2>
+        <p class="fv2-answer__text">{directAnswer.answer}</p>
+        <ul class="fv2-answer__list">
+          {directAnswer.bullets.map((bullet) => (
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="8" style="fill:var(--ds-blue)" opacity=".12"/><path d="M5 8l2 2 4-4" style="stroke:var(--ds-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+        {directAnswer.links && directAnswer.links.length > 0 && (
+          <div class="fv2-answer__links">
+            {directAnswer.links.map((link) => (
+              <a href={link.href}>{link.label} <span aria-hidden="true">→</span></a>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
 
   <!-- ③ BENTO GRID — tabbed, light bg -->
   <section class="fv2-bento-section" id="fv2-bento">
@@ -744,6 +781,31 @@ const hCta = hl(ctaTitle);
     color: rgba(255,255,255,0.55);
     letter-spacing: 0.02em;
   }
+
+  /* ── DIRECT ANSWER (GEO) ─────────────────── */
+  .fv2-answer { background: var(--ds-g4-stage); padding: 0 1.5rem 72px; }
+  .fv2-answer__inner {
+    max-width: 900px; margin: 0 auto; padding: clamp(28px, 4vw, 44px);
+    background: var(--ds-white); border: 1px solid var(--ds-line);
+    border-left: 3px solid var(--ds-blue); border-radius: var(--ds-r-lg);
+    box-shadow: 0 18px 42px rgba(31, 41, 72, 0.06);
+  }
+  .fv2-answer__eyebrow {
+    display: inline-block; margin-bottom: 12px; color: var(--ds-blue);
+    font-family: var(--ds-font-body); font-size: 0.8125rem; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .fv2-answer__heading {
+    font-family: var(--ds-font-heading); font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--ds-ink); margin: 0 0 14px;
+  }
+  .fv2-answer__text { font-family: var(--ds-font-body); font-size: 1.02rem; line-height: 1.75; color: var(--ds-body); margin: 0 0 22px; }
+  .fv2-answer__list { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .fv2-answer__list li { display: flex; align-items: flex-start; gap: 10px; font-family: var(--ds-font-body); font-size: 0.95rem; line-height: 1.65; color: var(--ds-body); }
+  .fv2-answer__list svg { flex-shrink: 0; margin-top: 3px; }
+  .fv2-answer__links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+  .fv2-answer__links a { color: var(--ds-blue); font-family: var(--ds-font-body); font-size: 0.9rem; font-weight: 500; text-decoration: none; }
+  .fv2-answer__links a:hover { text-decoration: underline; }
 
   /* ══════════════════════════════════════════
      ③ BENTO GRID — tabbed, light bg (Bg.svg)
