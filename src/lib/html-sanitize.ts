@@ -50,3 +50,75 @@ export function sanitizeBodyHeadings(rawHtml: string, pageTitle?: string): strin
       return `<h2${attrs}>${inner}</h2>`;
     });
 }
+
+const SKIP_LINK_PREFIXES = [
+  "/wp-content/",
+  "/wp-json/",
+  "/api/",
+  "/_astro/",
+  "/cdn-cgi/",
+  "/.well-known/",
+  "/favicon",
+];
+
+const LEGACY_INTERNAL_PATHS: Record<string, string> = {
+  "/ai-smart-connect": "/enhance-networking-ai-smart-connect/",
+  "/home-new": "/",
+  "/contact": "/contact-en/",
+  "/event-management": "/features/",
+  "/features/registration": "/event-registration/",
+  "/features/live-transcription": "/ai-session-recap/",
+  "/badge-certificate-designer": "/badge-builder/",
+  "/pricing": "/book-a-demo/",
+  "/ai-event-tech": "/ai-event-copilot/",
+};
+
+const FILE_EXT_RE = /\.[a-z0-9]{1,8}$/i;
+const INTERNAL_HREF_RE = /href=(["'])(https?:\/\/(?:www\.)?eventhex\.ai(?:[/?#][^"']*)?|\/(?!\/)[^"']*)\1/gi;
+
+/**
+ * Normalizes WordPress HTML media URLs to wpUrl and rewrites internal eventhex.ai
+ * links (legacy slugs + missing trailing slashes) so rendered posts avoid 301 hops.
+ */
+export function normalizeContentLinks(html: string, wpUrl = "https://cms.eventhex.ai"): string {
+  if (!html) return "";
+
+  const cleanWpUrl = wpUrl.replace(/\/+$/, "");
+  const withCmsAssets = html.replace(
+    /https?:\/\/(?:www\.)?eventhex\.ai\/wp-content\//gi,
+    `${cleanWpUrl}/wp-content/`
+  );
+
+  return withCmsAssets.replace(INTERNAL_HREF_RE, (_match, quote: string, rawUrl: string) => {
+    const originMatch = rawUrl.match(/^https?:\/\/(?:www\.)?eventhex\.ai/i);
+    const hasOrigin = Boolean(originMatch);
+    const rest = originMatch ? rawUrl.slice(originMatch[0].length) : rawUrl;
+
+    const hashIdx = rest.indexOf("#");
+    const beforeHash = hashIdx >= 0 ? rest.slice(0, hashIdx) : rest;
+    const hash = hashIdx >= 0 ? rest.slice(hashIdx) : "";
+    const queryIdx = beforeHash.indexOf("?");
+    const rawPath = queryIdx >= 0 ? beforeHash.slice(0, queryIdx) : beforeHash;
+    const search = queryIdx >= 0 ? beforeHash.slice(queryIdx) : "";
+
+    const pathname = rawPath || "/";
+    if (SKIP_LINK_PREFIXES.some((p) => pathname === p.slice(0, -1) || pathname.startsWith(p))) {
+      return `href=${quote}${rawUrl}${quote}`;
+    }
+
+    const key = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+    let normalizedPath: string;
+    if (LEGACY_INTERNAL_PATHS[key]) {
+      normalizedPath = LEGACY_INTERNAL_PATHS[key];
+    } else if (pathname === "/") {
+      normalizedPath = "/";
+    } else if (FILE_EXT_RE.test(pathname)) {
+      normalizedPath = pathname;
+    } else {
+      normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+    }
+
+    const prefix = hasOrigin ? "https://eventhex.ai" : "";
+    return `href=${quote}${prefix}${normalizedPath}${search}${hash}${quote}`;
+  });
+}

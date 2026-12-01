@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { sanitizeBodyHeadings } from "../src/lib/html-sanitize.ts";
+import { normalizeContentLinks, sanitizeBodyHeadings } from "../src/lib/html-sanitize.ts";
 
 describe("sanitizeBodyHeadings", () => {
   it("returns empty string for empty input", () => {
@@ -23,5 +23,47 @@ describe("sanitizeBodyHeadings", () => {
     const html = `<h1 id="main" class="section-head">Key Takeaways</h1><p>Details</p>`;
     const result = sanitizeBodyHeadings(html, "Different Article Title");
     assert.equal(result, `<h2 id="main" class="section-head">Key Takeaways</h2><p>Details</p>`);
+  });
+});
+
+describe("normalizeContentLinks", () => {
+  it("rewrites old apex wp-content URLs to cms.eventhex.ai", () => {
+    const html = `<img src="https://eventhex.ai/wp-content/uploads/a.jpg" alt="Demo" />`;
+    assert.equal(
+      normalizeContentLinks(html),
+      `<img src="https://cms.eventhex.ai/wp-content/uploads/a.jpg" alt="Demo" />`
+    );
+  });
+
+  it("normalizes internal root, trailing-slash, and legacy internal links", () => {
+    const html = [
+      `<a href="https://eventhex.ai">Home</a>`,
+      `<a href="https://eventhex.ai/speaker-management">Speakers</a>`,
+      `<a href="https://eventhex.ai/badge-certificate-designer">Badges</a>`,
+      `<a href="https://eventhex.ai/features/live-transcription?utm=1#top">Recap</a>`,
+      `<a href="/features/registration">Reg</a>`,
+    ].join(" ");
+
+    const expected = [
+      `<a href="https://eventhex.ai/">Home</a>`,
+      `<a href="https://eventhex.ai/speaker-management/">Speakers</a>`,
+      `<a href="https://eventhex.ai/badge-builder/">Badges</a>`,
+      `<a href="https://eventhex.ai/ai-session-recap/?utm=1#top">Recap</a>`,
+      `<a href="/event-registration/">Reg</a>`,
+    ].join(" ");
+
+    assert.equal(normalizeContentLinks(html), expected);
+  });
+
+  it("leaves external URLs, mailto, hash-only, and file URLs untouched", () => {
+    const html = [
+      `<a href="https://google.com/abc">Google</a>`,
+      `<a href="mailto:hello@eventhex.ai">Email</a>`,
+      `<a href="#section">Jump</a>`,
+      `<a href="/manifest.json">Manifest</a>`,
+      `<a href="/wp-content/uploads/x.pdf">Brochure</a>`,
+    ].join(" ");
+
+    assert.equal(normalizeContentLinks(html), html);
   });
 });
