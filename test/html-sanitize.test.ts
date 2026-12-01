@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { normalizeContentLinks, sanitizeBodyHeadings } from "../src/lib/html-sanitize.ts";
+import { normalizeContentLinks, rewriteOptimizedImageUrl, sanitizeBodyHeadings } from "../src/lib/html-sanitize.ts";
 
 describe("sanitizeBodyHeadings", () => {
   it("returns empty string for empty input", () => {
@@ -65,5 +65,26 @@ describe("normalizeContentLinks", () => {
     ].join(" ");
 
     assert.equal(normalizeContentLinks(html), html);
+  });
+
+  it("rewrites oversized WordPress CMS image URLs inside HTML and direct calls", () => {
+    assert.equal(
+      rewriteOptimizedImageUrl("https://cms.eventhex.ai/wp-content/uploads/2024/12/Retention-Rate-scaled.jpg"),
+      "/blog-images/retention-rate.webp"
+    );
+    assert.equal(
+      rewriteOptimizedImageUrl("https://eventhex.ai/wp-content/uploads/2025/01/Free_Ticket_Mockup_1-copy-1.png"),
+      "/blog-images/free-ticket-mockup.webp"
+    );
+    assert.equal(
+      rewriteOptimizedImageUrl("https://cms.eventhex.ai/wp-content/uploads/2025/02/other.png"),
+      "https://cms.eventhex.ai/wp-content/uploads/2025/02/other.png"
+    );
+
+    const html = `<img src="https://cms.eventhex.ai/wp-content/uploads/2025/02/output-1.png" alt="Chart" />`;
+    assert.equal(
+      normalizeContentLinks(html),
+      `<img src="/blog-images/output-1.webp" alt="Chart" />`
+    );
   });
 });

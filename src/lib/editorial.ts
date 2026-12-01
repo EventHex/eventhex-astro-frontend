@@ -1,6 +1,6 @@
 import type { WPBaseEntry, WPFaqItem, WPNews, WPPost } from "./wordpress";
 import { rewriteContentUrls } from "./wordpress";
-import { sanitizeBodyHeadings } from "./html-sanitize";
+import { rewriteOptimizedImageUrl, sanitizeBodyHeadings } from "./html-sanitize";
 
 export { sanitizeBodyHeadings } from "./html-sanitize";
 
@@ -137,7 +137,7 @@ function getFeaturedImage(entry: WPBaseEntry, title: string): EditorialImage | n
   }
 
   return {
-    src: media.source_url,
+    src: rewriteOptimizedImageUrl(media.source_url),
     alt: decodeHtmlEntities(media.alt_text || title),
     width: media.media_details?.width,
     height: media.media_details?.height,
