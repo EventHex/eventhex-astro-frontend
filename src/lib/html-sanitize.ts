@@ -74,7 +74,6 @@ const LEGACY_INTERNAL_PATHS: Record<string, string> = {
   "/centralized-dashboard": "/centralized-dashboard/",
   "/features/live-transcription": "/ai-session-recap/",
   "/badge-certificate-designer": "/badge-builder/",
-  "/pricing": "/book-a-demo/",
   "/ai-event-tech": "/ai-event-copilot/",
 };
 
