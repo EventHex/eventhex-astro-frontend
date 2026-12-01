@@ -1,8 +1,9 @@
 ---
 import EditorialIndexPage from "../../../components/editorial/EditorialIndexPage.astro";
 import MarketingLayout from "../../../layouts/MarketingLayout.astro";
+import { buildBlogNavCategories } from "../../../lib/blog-categories";
 import { normalizeBlogPosts, decodeHtmlEntities } from "../../../lib/editorial";
-import { getCategories, getPosts } from "../../../lib/wordpress";
+import { getCategories, getPostSummaries } from "../../../lib/wordpress";
 import type { WPCategory } from "../../../lib/wordpress";
 
 const { slug } = Astro.params;
@@ -15,10 +16,11 @@ if (!category) {
   Astro.response.status = 404;
 }
 
-// Fetch posts for this category
+// Fetch posts for this category without full post HTML or _embed payload
 const posts = category
-  ? normalizeBlogPosts(await getPosts({ per_page: "100", categories: String(category.id), _embed: "true" }))
+  ? normalizeBlogPosts(await getPostSummaries({ per_page: "100", categories: String(category.id) }))
   : [];
+const navCategories = buildBlogNavCategories(allCategories);
 
 const categoryName = category ? decodeHtmlEntities(category.name) : "Category Not Found";
 const categoryDescription = category?.description
@@ -58,6 +60,7 @@ const collectionJsonLd = JSON.stringify({
       pageTitle={categoryName}
       pageDescription={categoryDescription}
       items={posts}
+      categories={navCategories}
     />
   ) : (
     <section style="text-align:center;padding:160px 20px 100px;">

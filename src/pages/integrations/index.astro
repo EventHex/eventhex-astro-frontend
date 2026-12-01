@@ -14,9 +14,10 @@ const integrations = [
     ],
   },
   {
-    category: "CRM",
+    category: "CRM & Growth",
     items: [
       { name: "HubSpot", slug: "hubspot", color: "var(--ds-cat-orange)", tagline: "Bidirectional CRM sync — attendee data, deals, and follow-up sequences in real time.", icon: "🔗" },
+      { name: "LinkedIn", slug: "linkedin", color: "var(--ds-cat-blue)", tagline: "Enable LinkedIn social login for attendees and import verified speaker profiles directly into EventHex.", icon: "💼" },
     ],
   },
   {
@@ -24,32 +25,51 @@ const integrations = [
     items: [
       { name: "WhatsApp", slug: "whatsapp", color: "var(--ds-cat-green)", tagline: "Connect approved WhatsApp accounts and templates for event messages.", icon: "💬" },
       { name: "Email / AWS SES", slug: "email", color: "var(--ds-cat-amber)", tagline: "Transactional and campaign emails via Amazon SES with 99%+ deliverability.", icon: "✉️" },
+      { name: "MailerCloud", slug: "mailercloud", color: "var(--ds-cat-blue)", tagline: "Send bulk event marketing campaigns and transactional emails via MailerCloud with full deliverability tracking.", icon: "📨" },
       { name: "Push Notifications", slug: "push-notifications", color: "var(--ds-cat-amber)", tagline: "Real-time alerts to iOS & Android via Firebase Cloud Messaging.", icon: "🔔" },
+      { name: "Firebase Cloud Messaging", slug: "firebase", color: "var(--ds-cat-amber)", tagline: "Send instant mobile push alerts, automated session reminders, and segmented updates via Firebase.", icon: "📲" },
     ],
   },
   {
-    category: "Automation",
+    category: "Virtual & Hybrid Sessions",
     items: [
-      { name: "Webhooks & Zapier", slug: "webhooks", color: "var(--ds-cat-orange)", tagline: "Trigger workflows with real-time webhooks or connect to 5,000+ apps via Zapier.", icon: "⚡" },
+      { name: "Zoom", slug: "zoom", color: "var(--ds-cat-sky)", tagline: "Auto-create Zoom meeting links for every session and capture attendance, recordings, and AI transcripts.", icon: "🎥" },
+      { name: "Google Meet", slug: "google-meet", color: "var(--ds-cat-green)", tagline: "Run hybrid event sessions on Google Meet with auto-generated links, calendar sync, and attendance capture.", icon: "📹" },
+      { name: "Microsoft Teams", slug: "microsoft-teams", color: "var(--ds-cat-indigo)", tagline: "Host sessions on Microsoft Teams with automatic meeting links, bot attendance, recording, and Outlook sync.", icon: "🖥️" },
+      { name: "YouTube", slug: "youtube", color: "var(--ds-cat-red)", tagline: "Live-stream event sessions to YouTube and automatically publish recordings to your channel via OAuth.", icon: "▶️" },
+    ],
+  },
+  {
+    category: "Scheduling & Venue",
+    items: [
+      { name: "Google Calendar", slug: "google-calendar", color: "var(--ds-cat-blue)", tagline: "Push your entire event agenda to attendees' Google Calendars with real-time schedule sync.", icon: "📅" },
+      { name: "Google Maps", slug: "google-maps", color: "var(--ds-cat-green)", tagline: "Embed venue locations, directions, floor info, and nearby points of interest in your event site and app.", icon: "🗺️" },
+    ],
+  },
+  {
+    category: "Automation & CMS",
+    items: [
+      { name: "Webhooks", slug: "webhooks", color: "var(--ds-cat-orange)", tagline: "Trigger real-time HTTP webhooks from registration, check-in, orders, and leads with automatic retries.", icon: "⚡" },
+      { name: "Zapier", slug: "zapier", color: "var(--ds-cat-orange)", tagline: "Connect EventHex events to 5,000+ apps via no-code Zapier triggers and registration sync.", icon: "🔌" },
       { name: "WordPress", slug: "wordpress", color: "var(--ds-cat-sky)", tagline: "Embed event listings, ticket checkout & attendee portals into any WordPress page.", icon: "🌐" },
     ],
   },
 ];
+
+const flatIntegrationItems = integrations.flatMap((cat) => cat.items);
 
 const itemListSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: "EventHex Integrations",
   description: description,
-  numberOfItems: 9,
-  itemListElement: integrations.flatMap((cat) =>
-    cat.items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: item.name,
-      url: `https://eventhex.ai/integrations/${item.slug}/`,
-    }))
-  ),
+  numberOfItems: flatIntegrationItems.length,
+  itemListElement: flatIntegrationItems.map((item, idx) => ({
+    "@type": "ListItem",
+    position: idx + 1,
+    name: item.name,
+    url: `https://eventhex.ai/integrations/${item.slug}/`,
+  })),
 };
 ---
 

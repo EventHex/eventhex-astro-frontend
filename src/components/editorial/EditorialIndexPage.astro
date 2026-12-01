@@ -10,13 +10,14 @@ interface Props {
   pageDescription: string;
   eyebrow: string;
   items: EditorialEntry[];
+  categories?: { name: string; slug: string }[];
 }
 
-const { kind, pageTitle, pageDescription, eyebrow, items } = Astro.props;
+const { kind, pageTitle, pageDescription, eyebrow, items, categories } = Astro.props;
 
 const featuredItem = items[0] ?? null;
 const archiveItems = items.slice(1);
-const topics = getUniqueCategories(items);
+const topics = categories && categories.length > 0 ? categories : getUniqueCategories(items);
 const activeCategorySlug = Astro.url.pathname.match(/^\/blog\/category\/([^/]+)\/?$/)?.[1] ?? "";
 const isBlogHome = kind === "blog" && !activeCategorySlug;
 const blogGridItems = isBlogHome ? archiveItems : items;

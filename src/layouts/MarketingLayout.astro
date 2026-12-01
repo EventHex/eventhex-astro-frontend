@@ -68,7 +68,13 @@ const resolvedOgImage = ogImage || DEFAULT_OG_IMAGE;
 
 // Auto-derive canonical from current URL if not explicitly provided
 const siteOrigin = (Astro.site?.toString() ?? "https://eventhex.ai").replace(/\/$/, "");
-const resolvedCanonical = canonical || `${siteOrigin}${Astro.url.pathname}`;
+const normalizedPath =
+  Astro.url.pathname === "/" ||
+  Astro.url.pathname.endsWith("/") ||
+  /\.[a-z0-9]{1,8}$/i.test(Astro.url.pathname)
+    ? Astro.url.pathname
+    : `${Astro.url.pathname}/`;
+const resolvedCanonical = canonical || `${siteOrigin}${normalizedPath}`;
 
 const organizationSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -84,7 +90,11 @@ const organizationSchema = JSON.stringify({
       },
       sameAs: [
         "https://www.linkedin.com/company/eventhex/",
-        "https://twitter.com/eventhexai",
+        "https://x.com/EventhexAi",
+        "https://www.instagram.com/eventhex.ai/",
+        "https://www.g2.com/sellers/eventhex-ai",
+        "https://play.google.com/store/apps/details?id=eventhex.scanner.app",
+        "https://apps.apple.com/in/app/eventhex-scanner/id6749537089",
       ],
     },
     {
@@ -123,6 +133,7 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
     <meta name="generator" content={Astro.generator} />
     {robots && <meta name="robots" content={robots} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="dns-prefetch" href="https://cms.eventhex.ai" />
     <link rel="preconnect" href="https://cms.eventhex.ai" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -169,6 +180,7 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
         google_tag_manager?: Record<string, unknown>;
         loadEventHexAnalytics?: () => void;
         ehTrack?: (event: string, params?: TrackParams) => void;
+        ehFlushTrack?: (maxWaitMs?: number) => Promise<void>;
         __eventHexAnalyticsLoaded?: boolean;
       };
 
@@ -216,6 +228,9 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
         eventHexWindow.clarity = stub;
       }
 
+      // Classify this visit (channel, first/last touch) before GTM/page_view fires.
+      try { initAttribution(); } catch { /* attribution must never break the page */ }
+
       eventHexWindow.loadEventHexAnalytics = () => {
         if (!isProductionHost || eventHexWindow.__eventHexAnalyticsLoaded) return;
         eventHexWindow.__eventHexAnalyticsLoaded = true;
@@ -226,29 +241,33 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
         gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MLNN6CLD';
         firstScript.parentNode?.insertBefore(gtm, firstScript);
       };
-      // Consent mode now gates storage per region, so GTM loads for every visitor —
-      // after the window load event to keep it off the critical rendering path.
-      if (document.readyState === 'complete') eventHexWindow.loadEventHexAnalytics();
-      else window.addEventListener('load', () => eventHexWindow.loadEventHexAnalytics?.(), { once: true });
+      // Consent mode gates storage per region and GTM is async; load immediately so
+      // landing_page/page_view are not lost on quick bounces or redirects.
+      eventHexWindow.loadEventHexAnalytics();
 
-      // Site-wide event helper: GA4 (direct gtag, sent once gtag.js is ready),
+      // Site-wide event helper: GA4 (direct gtag with beacon transport),
       // a dataLayer event for future GTM triggers, and a Clarity custom event.
       // GTM has no GA4 tags for these names; adding some would double-count in GA4.
       const pendingEvents: [string, TrackParams][] = [];
       let waitStarted = 0;
       const ga4Ready = () => !!eventHexWindow.google_tag_manager?.[GA4_ID];
+      const flushAllNow = () => {
+        waitStarted = 0;
+        pendingEvents.splice(0).forEach(([name, params]) =>
+          eventHexWindow.gtag?.('event', name, { ...params, send_to: GA4_ID, transport_type: 'beacon' }),
+        );
+      };
       const flushEvents = () => {
         if (!ga4Ready() && Date.now() - waitStarted < 10000) {
           setTimeout(flushEvents, 250);
           return;
         }
-        waitStarted = 0;
-        pendingEvents.splice(0).forEach(([name, params]) =>
-          eventHexWindow.gtag?.('event', name, { ...params, send_to: GA4_ID }),
-        );
+        flushAllNow();
       };
-      // Classify this visit (channel, first/last touch) before any event fires.
-      try { initAttribution(); } catch { /* attribution must never break the page */ }
+      window.addEventListener('pagehide', flushAllNow);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushAllNow();
+      });
 
       eventHexWindow.ehTrack = (event, eventParams = {}) => {
         if (!isProductionHost) return;
@@ -262,6 +281,29 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
           flushEvents();
         }
       };
+
+      eventHexWindow.ehFlushTrack = (maxWaitMs = 150) =>
+        new Promise<void>((resolve) => {
+          if (pendingEvents.length === 0) {
+            resolve();
+            return;
+          }
+          if (ga4Ready()) {
+            flushAllNow();
+            resolve();
+            return;
+          }
+          const start = Date.now();
+          const poll = () => {
+            if (ga4Ready() || Date.now() - start >= maxWaitMs) {
+              flushAllNow();
+              resolve();
+              return;
+            }
+            setTimeout(poll, 25);
+          };
+          setTimeout(poll, 25);
+        });
 
       // Which page and CTA sends people to the demo page.
       document.addEventListener('click', (e) => {

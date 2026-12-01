@@ -1,7 +1,7 @@
 ---
 import MarketingLayout from "../layouts/MarketingLayout.astro";
 
-const title = "Book a Demo - EventHex";
+const title = "Book a Live EventHex Demo — AI Event Management Platform";
 const description =
   "Book a live EventHex walkthrough — registration, ticketing, attendee engagement, and event operations.";
 const canonical = "https://eventhex.ai/book-a-demo/";
@@ -907,9 +907,15 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       submitBtn.textContent = selectedRequiresConfirmation ? "Sending your request…" : "Confirming your slot…";
       formMsgEl.textContent = "";
       const submissionMetadata = await collectSubmissionMetadata();
+      const confirmationMode = selectedRequiresConfirmation ? "requested" : "instant";
       track("demo_booking_submitted", {
         slot_start: selectedStart,
-        confirmation_mode: selectedRequiresConfirmation ? "requested" : "instant",
+        confirmation_mode: confirmationMode,
+      });
+      track("demo_form_submitted", {
+        form_id: "ehx-form",
+        slot_start: selectedStart,
+        confirmation_mode: confirmationMode,
       });
       try {
         const r = await fetch("/api/book-demo", {
@@ -933,6 +939,8 @@ const canonical = "https://eventhex.ai/book-a-demo/";
           track("demo_booking_error", { http_status: r.status, error_message: String(data.error || "").slice(0, 100) });
           throw new Error(data.error || "Booking failed");
         }
+        // Flush pending GA4 conversion beacons briefly before navigating away.
+        await (window as any).ehFlushTrack?.(150);
         // Conversion event fires on the thank-you page.
         const when = data.start || selectedStart;
         const status = data.status === "pending" ? "pending" : "accepted";
