@@ -81,6 +81,7 @@ const OPTIMIZED_CMS_IMAGES: Record<string, string> = {
   "/wp-content/uploads/2025/02/output-1.png": "/blog-images/output-1.webp",
   "/wp-content/uploads/2025/01/free_ticket_mockup_1-copy-1.png": "/blog-images/free-ticket-mockup.webp",
 };
+const OPTIMIZED_CMS_WEBP_PATHS = new Set(Object.values(OPTIMIZED_CMS_IMAGES));
 
 /**
  * Replaces known multi-hundred-KB WordPress CMS uploads with locally hosted,
@@ -89,7 +90,7 @@ const OPTIMIZED_CMS_IMAGES: Record<string, string> = {
 export function rewriteOptimizedImageUrl(url: string): string {
   if (!url) return "";
   return url.replace(
-    /https?:\/\/(?:www\.|cms\.)?eventhex\.ai(\/wp-content\/uploads\/[^"'\s),]+)/gi,
+    /(?:https?:)?\/\/(?:www\.|cms\.)?eventhex\.ai(\/wp-content\/uploads\/[^"'\s),]+)/gi,
     (full, wpPath: string) => OPTIMIZED_CMS_IMAGES[wpPath.toLowerCase()] ?? full
   );
 }
@@ -102,7 +103,18 @@ export function normalizeContentLinks(html: string, wpUrl = "https://cms.eventhe
   if (!html) return "";
 
   const cleanWpUrl = wpUrl.replace(/\/+$/, "");
-  const withOptimizedImgs = rewriteOptimizedImageUrl(html);
+  const withOptimizedImgs = rewriteOptimizedImageUrl(html).replace(
+    /<img\b[^>]*>/gi,
+    (imgTag) => {
+      const srcMatch = imgTag.match(/\bsrc=(["'])([^"']+)\1/i);
+      if (!srcMatch || !OPTIMIZED_CMS_WEBP_PATHS.has(srcMatch[2])) {
+        return imgTag;
+      }
+      return imgTag
+        .replace(/\s+\bsrcset=(["'])[^"']*\1/gi, "")
+        .replace(/\s+\bsizes=(["'])[^"']*\1/gi, "");
+    }
+  );
   const withCmsAssets = withOptimizedImgs.replace(
     /https?:\/\/(?:www\.)?eventhex\.ai\/wp-content\//gi,
     `${cleanWpUrl}/wp-content/`

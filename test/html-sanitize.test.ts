@@ -81,10 +81,24 @@ describe("normalizeContentLinks", () => {
       "https://cms.eventhex.ai/wp-content/uploads/2025/02/other.png"
     );
 
+    assert.equal(
+      rewriteOptimizedImageUrl("//cms.eventhex.ai/wp-content/uploads/2025/01/Free_Ticket_Mockup_1-copy-1.png"),
+      "/blog-images/free-ticket-mockup.webp"
+    );
+
     const html = `<img src="https://cms.eventhex.ai/wp-content/uploads/2025/02/output-1.png" alt="Chart" />`;
     assert.equal(
       normalizeContentLinks(html),
       `<img src="/blog-images/output-1.webp" alt="Chart" />`
     );
+
+    const wpResponsiveImg = `<img src="https://cms.eventhex.ai/wp-content/uploads/2025/01/Free_Ticket_Mockup_1-copy-1.png" alt="Ticket" srcset="//cms.eventhex.ai/wp-content/uploads/2025/01/Free_Ticket_Mockup_1-copy-1.png 836w, //cms.eventhex.ai/wp-content/uploads/2025/01/Free_Ticket_Mockup_1-copy-1-300x175.png 300w" sizes="(max-width: 836px) 100vw, 836px" />`;
+    assert.equal(
+      normalizeContentLinks(wpResponsiveImg),
+      `<img src="/blog-images/free-ticket-mockup.webp" alt="Ticket" />`
+    );
+
+    const nonOptimizedImg = `<img src="https://cms.eventhex.ai/wp-content/uploads/2025/02/other.png" alt="Other" srcset="//cms.eventhex.ai/wp-content/uploads/2025/02/other.png 800w" sizes="100vw" />`;
+    assert.equal(normalizeContentLinks(nonOptimizedImg), nonOptimizedImg);
   });
 });
