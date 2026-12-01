@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { glossaryEntries } from "../data/glossary";
+import { featureEventTypeData } from "../lib/programmatic/feature-event-type-data";
+import { getProgrammaticConsolidationRedirect } from "../lib/seo-middleware";
 
 /**
  * Auto-generated sitemap of public Astro-owned static pages.
@@ -14,6 +16,16 @@ import { glossaryEntries } from "../data/glossary";
 
 // Pages to omit even though they exist as static routes (thank-you, etc.).
 const EXCLUDE = new Set<string>(["/book-a-demo/thank-you/"]);
+
+// Programmatic feature × event-type routes that must stay out of the sitemap:
+// the 13 noindex routes (live for sales/ads) and the 28 consolidated routes
+// (301'd at the edge). Both facts come from the same code the app uses.
+const EXCLUDE_PROGRAMMATIC = new Set<string>(
+  featureEventTypeData.flatMap((entry) => {
+    const path = `/${entry.feature}/${entry.eventType}/`;
+    return entry.noindex === true || getProgrammaticConsolidationRedirect(path) !== null ? [path] : [];
+  })
+);
 
 // Path prefixes never included (proxy / API routes).
 const EXCLUDE_PREFIXES = ["/api/", "/wp-content/"];
@@ -80,6 +92,7 @@ function discoverRoutes(): string[] {
   const all = new Set<string>([...routes, ...SUPPLEMENT]);
   return [...all]
     .filter((p) => !EXCLUDE.has(p))
+    .filter((p) => !EXCLUDE_PROGRAMMATIC.has(p))
     .filter((p) => !EXCLUDE_PREFIXES.some((pre) => p.startsWith(pre)))
     .sort();
 }

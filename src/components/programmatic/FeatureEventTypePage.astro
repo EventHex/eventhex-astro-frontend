@@ -1,26 +1,55 @@
 ---
 import MarketingLayout from "../../layouts/MarketingLayout.astro";
 import { featureEventTypeData, type FeatureEventTypeEntry } from "../../lib/programmatic/feature-event-type-data";
+import { getProgrammaticConsolidationRedirect } from "../../lib/seo-middleware";
 
 interface Props {
   entry: FeatureEventTypeEntry;
 }
 
 const { entry } = Astro.props;
-const { feature, featureLabel, eventTypeLabel, heroCopy, useCases, faqs, metaTitle, metaDescription } = entry;
+const {
+  feature,
+  featureLabel,
+  eventTypeLabel,
+  heroCopy,
+  useCases,
+  faqs,
+  metaTitle,
+  metaDescription,
+  operationalIntro,
+  workflowSections,
+  differentiatorNote,
+  contextualLinks,
+} = entry;
 
 const canonical = `https://eventhex.ai/${feature}/${entry.eventType}/`;
 const featureUrl = `/${feature}/`;
 
-/* Related pages: same feature, different event types */
-const sameFeaturePages = featureEventTypeData
-  .filter((e) => e.feature === feature && e.eventType !== entry.eventType)
-  .slice(0, 5);
+/* Related cards may only point at keepers: not at noindex pages and not at any
+   of the 28 consolidated routes that the edge middleware 301s. */
+const survivorEntries = featureEventTypeData.filter(
+  (candidate) =>
+    candidate.noindex !== true &&
+    getProgrammaticConsolidationRedirect(`/${candidate.feature}/${candidate.eventType}/`) === null
+);
 
-/* Related pages: same event type, different features */
-const sameEventTypePages = featureEventTypeData
-  .filter((e) => e.eventType === entry.eventType && e.feature !== feature)
-  .slice(0, 5);
+const MAX_RELATED_CARDS = 6;
+
+const sameFeaturePages = survivorEntries
+  .filter((candidate) => candidate.feature === feature && candidate.eventType !== entry.eventType)
+  .slice(0, 4);
+
+const sameEventTypePages = survivorEntries
+  .filter((candidate) => candidate.eventType === entry.eventType && candidate.feature !== feature)
+  .slice(0, Math.max(0, MAX_RELATED_CARDS - sameFeaturePages.length));
+
+/** Curated card copy only — never a character slice that can cut a word. */
+function cardBlurb(candidate: FeatureEventTypeEntry): string {
+  if (candidate.relatedBlurb) return candidate.relatedBlurb;
+  const [firstSentence] = candidate.heroCopy.split(/(?<=[.!?])\s+/);
+  return firstSentence || candidate.heroCopy;
+}
 
 /* FAQ JSON‑LD */
 const faqLd = {
@@ -45,7 +74,12 @@ const breadcrumbLd = {
 };
 ---
 
-<MarketingLayout title={metaTitle} description={metaDescription} canonical={canonical}>
+<MarketingLayout
+  title={metaTitle}
+  description={metaDescription}
+  canonical={canonical}
+  robots={entry.noindex ? "noindex, follow" : undefined}
+>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
@@ -67,7 +101,20 @@ const breadcrumbLd = {
     </div>
   </section>
 
-  <!-- ② USE CASES ────────────────────────────────────── -->
+  <!-- ② OPERATIONAL INTRO ───────────────────────────── -->
+  {operationalIntro && (
+    <section class="fet-intro">
+      <div class="fet-intro__inner">
+        <span class="fet-intro__eyebrow animate-on-scroll">The operating reality</span>
+        <h2 class="fet-section-heading animate-on-scroll" data-delay="60">
+          What <strong>{eventTypeLabel}</strong> Actually Demands
+        </h2>
+        <p class="fet-intro__copy animate-on-scroll" data-delay="120">{operationalIntro}</p>
+      </div>
+    </section>
+  )}
+
+  <!-- ③ USE CASES ────────────────────────────────────── -->
   <section class="fet-usecases ds-stage">
     <div class="fet-usecases__inner">
       <h2 class="fet-section-heading animate-on-scroll">
@@ -85,7 +132,31 @@ const breadcrumbLd = {
     </div>
   </section>
 
-  <!-- ③ FAQ ──────────────────────────────────────────── -->
+  <!-- ④ WORKFLOW PROSE ──────────────────────────────── -->
+  {workflowSections && workflowSections.length > 0 && (
+    <section class="fet-prose">
+      <div class="fet-prose__inner">
+        {workflowSections.map((section, i) => (
+          <article class="fet-prose__block animate-on-scroll" data-delay={String(i * 70)}>
+            <h2 class="fet-prose__heading">{section.heading}</h2>
+            <p class="fet-prose__body">{section.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- ⑤ DIFFERENTIATOR ──────────────────────────────── -->
+  {differentiatorNote && (
+    <section class="fet-diff ds-stage">
+      <div class="fet-diff__inner animate-on-scroll">
+        <span class="fet-diff__eyebrow">Why EventHex</span>
+        <p class="fet-diff__copy">{differentiatorNote}</p>
+      </div>
+    </section>
+  )}
+
+  <!-- ⑥ FAQ ──────────────────────────────────────────── -->
   {faqs.length > 0 && (
     <section class="fet-faq">
       <div class="fet-faq__inner">
@@ -105,7 +176,26 @@ const breadcrumbLd = {
     </section>
   )}
 
-  <!-- ④ RELATED: Same feature, other event types ───── -->
+  <!-- ⑦ CONTEXTUAL LINKS ───────────────────────────── -->
+  {contextualLinks && contextualLinks.length > 0 && (
+    <section class="fet-links">
+      <div class="fet-links__inner">
+        <h2 class="fet-links__heading animate-on-scroll">Keep exploring</h2>
+        <ul class="fet-links__list">
+          {contextualLinks.map((link, i) => (
+            <li class="animate-on-scroll" data-delay={String(i * 50)}>
+              <a href={link.href} class="fet-links__link">
+                {link.label}
+                <span class="fet-links__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- ⑧ RELATED: Same feature, other keepers ────────── -->
   {sameFeaturePages.length > 0 && (
     <section class="fet-related">
       <div class="fet-related__inner">
@@ -116,7 +206,7 @@ const breadcrumbLd = {
           {sameFeaturePages.map((p, i) => (
             <a href={`/${p.feature}/${p.eventType}/`} class="fet-related__card animate-on-scroll" data-delay={String(i * 60)}>
               <span class="fet-related__label">{p.eventTypeLabel}</span>
-              <p class="fet-related__desc">{p.heroCopy.slice(0, 120)}…</p>
+              <p class="fet-related__desc">{cardBlurb(p)}</p>
             </a>
           ))}
         </div>
@@ -124,7 +214,7 @@ const breadcrumbLd = {
     </section>
   )}
 
-  <!-- ⑤ RELATED: Same event type, other features ───── -->
+  <!-- ⑨ RELATED: Same event type, other keepers ─────── -->
   {sameEventTypePages.length > 0 && (
     <section class="fet-related fet-related--alt ds-stage">
       <div class="fet-related__inner">
@@ -135,7 +225,7 @@ const breadcrumbLd = {
           {sameEventTypePages.map((p, i) => (
             <a href={`/${p.feature}/${p.eventType}/`} class="fet-related__card animate-on-scroll" data-delay={String(i * 60)}>
               <span class="fet-related__label">{p.featureLabel}</span>
-              <p class="fet-related__desc">{p.heroCopy.slice(0, 120)}…</p>
+              <p class="fet-related__desc">{cardBlurb(p)}</p>
             </a>
           ))}
         </div>
@@ -143,7 +233,7 @@ const breadcrumbLd = {
     </section>
   )}
 
-  <!-- ⑥ CTA ──────────────────────────────────────────── -->
+  <!-- ⑩ CTA ──────────────────────────────────────────── -->
   <section class="fet-cta">
     <div class="fet-cta__inner">
       <div class="fet-cta__card animate-on-scroll">
@@ -347,6 +437,142 @@ const breadcrumbLd = {
     color: var(--ds-body);
   }
 
+  /* ── OPERATIONAL INTRO ─────────────────────────────── */
+  .fet-intro {
+    background: var(--ds-white);
+    padding: 5.5rem 1.5rem 3.5rem;
+  }
+  .fet-intro__inner {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .fet-intro__eyebrow {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ds-blue);
+    margin-bottom: 0.85rem;
+  }
+  .fet-intro__copy {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+    color: var(--ds-body);
+  }
+
+  /* ── WORKFLOW PROSE ────────────────────────────────── */
+  .fet-prose {
+    background: var(--ds-white);
+    padding: 0 1.5rem 5rem;
+  }
+  .fet-prose__inner {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .fet-prose__block {
+    padding: 1.75rem 0 0 1.5rem;
+    border-left: 2px solid color-mix(in srgb, var(--ds-blue) 18%, transparent);
+    margin-top: 1.75rem;
+  }
+  .fet-prose__heading {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+    margin-bottom: 0.65rem;
+  }
+  .fet-prose__body {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--ds-body);
+  }
+
+  /* ── DIFFERENTIATOR ────────────────────────────────── */
+  .fet-diff {
+    padding: 4.5rem 1.5rem;
+  }
+  .fet-diff__inner {
+    max-width: 880px;
+    margin: 0 auto;
+    background: color-mix(in srgb, var(--ds-white) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ds-blue) 16%, transparent);
+    border-left: 3px solid var(--ds-blue);
+    border-radius: var(--ds-r-md);
+    padding: 2rem 2.25rem;
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
+  .fet-diff__eyebrow {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ds-blue);
+    margin-bottom: 0.65rem;
+  }
+  .fet-diff__copy {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--ds-sub);
+  }
+
+  /* ── CONTEXTUAL LINKS ──────────────────────────────── */
+  .fet-links {
+    background: var(--ds-white);
+    padding: 0 1.5rem 3rem;
+  }
+  .fet-links__inner {
+    max-width: 820px;
+    margin: 0 auto;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--ds-line);
+  }
+  .fet-links__heading {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ds-ink);
+    margin-bottom: 1rem;
+  }
+  .fet-links__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fet-links__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ds-blue);
+    text-decoration: none;
+    padding: 0.55rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--ds-blue) 20%, transparent);
+    border-radius: 999px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .fet-links__link:hover {
+    background: color-mix(in srgb, var(--ds-blue) 6%, transparent);
+    border-color: color-mix(in srgb, var(--ds-blue) 40%, transparent);
+  }
+  .fet-links__arrow {
+    font-size: 0.875rem;
+  }
+
   /* ── FAQ ────────────────────────────────────────────── */
   .fet-faq {
     background: var(--ds-white);
@@ -511,6 +737,24 @@ const breadcrumbLd = {
     }
     .fet-usecases__grid {
       grid-template-columns: 1fr;
+    }
+    .fet-intro {
+      padding: 3.5rem 1rem 2.5rem;
+    }
+    .fet-prose {
+      padding: 0 1rem 3.5rem;
+    }
+    .fet-prose__block {
+      padding-left: 1.1rem;
+    }
+    .fet-diff {
+      padding: 3rem 1rem;
+    }
+    .fet-diff__inner {
+      padding: 1.5rem 1.25rem;
+    }
+    .fet-links {
+      padding: 0 1rem 2.5rem;
     }
     .fet-faq {
       padding: 3.5rem 1rem;

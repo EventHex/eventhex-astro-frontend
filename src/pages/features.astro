@@ -1,5 +1,7 @@
 ---
 import MarketingLayout from "../layouts/MarketingLayout.astro";
+import { featureEventTypeData } from "../lib/programmatic/feature-event-type-data";
+import { getProgrammaticConsolidationRedirect } from "../lib/seo-middleware";
 
 const title = "EventHex Platform Features — 25+ Event Management Tools";
 const description = "From AI-powered networking to multi-channel marketing, EventHex gives you 25+ features to plan, promote, and execute events of any scale.";
@@ -70,6 +72,49 @@ const categories: FeatureCategory[] = [
 
 const allFeatures = categories.flatMap((c) => c.features);
 
+/**
+ * Feature guides by event type: the 19 surviving programmatic keepers only.
+ * Noindex routes and the 28 consolidated routes are filtered out, so this hub
+ * never advertises a page that is hidden from search or 301'd elsewhere.
+ */
+const guideFeatureGroups = [
+  { feature: "event-ticketing", label: "Event Ticketing", href: "/event-ticketing/" },
+  { feature: "event-registration", label: "Event Registration", href: "/event-registration/" },
+  { feature: "event-check-in", label: "Event Check-In", href: "/event-check-in/" },
+  { feature: "event-analytics", label: "Event Analytics", href: "/event-analytics/" },
+  { feature: "ai-photo-gallery", label: "AI Photo Gallery", href: "/ai-photo-gallery/" },
+  { feature: "live-polling-qa", label: "Live Polling & Q&A", href: "/live-polling-qa/" },
+];
+
+const guideGroups = guideFeatureGroups
+  .map((group) => ({
+    ...group,
+    guides: featureEventTypeData.filter(
+      (entry) =>
+        entry.feature === group.feature &&
+        entry.noindex !== true &&
+        getProgrammaticConsolidationRedirect(`/${entry.feature}/${entry.eventType}/`) === null
+    ),
+  }))
+  .filter((group) => group.guides.length > 0);
+
+const guideCount = guideGroups.reduce((total, group) => total + group.guides.length, 0);
+
+const guideListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "EventHex feature guides by event type",
+  numberOfItems: guideCount,
+  itemListElement: guideGroups.flatMap((group) =>
+    group.guides.map((guide) => ({
+      "@type": "ListItem",
+      name: `${group.label} for ${guide.eventTypeLabel}`,
+      url: `https://eventhex.ai/${guide.feature}/${guide.eventType}/`,
+      description: guide.relatedBlurb,
+    }))
+  ),
+};
+
 const iconForCategory: Record<string, string> = {
   "Event Planning & Operations": `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   "AI-Powered Features": `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4c0 1.5-.8 2.8-2 3.4V11h3a3 3 0 0 1 3 3v1.5a2.5 2.5 0 0 1-5 0V14H9v1.5a2.5 2.5 0 0 1-5 0V14a3 3 0 0 1 3-3h3V9.4A4 4 0 0 1 12 2z"/><circle cx="12" cy="6" r="1"/></svg>`,
@@ -127,6 +172,7 @@ const featureIcons: Record<string, string> = {
         "description": f.desc,
       })),
     })} />
+    <script type="application/ld+json" set:html={JSON.stringify(guideListSchema)} />
   </slot>
 
   <!-- Hero -->
@@ -165,6 +211,40 @@ const featureIcons: Record<string, string> = {
           </div>
         </div>
       ))}
+    </div>
+  </section>
+
+  <!-- Feature guides by event type (19 keepers only) -->
+  <section class="fhub-guides" id="feature-guides">
+    <div class="fhub-guides__container">
+      <div class="fhub-guides__header">
+        <span class="fhub-guides__eyebrow">Feature guides</span>
+        <h2 class="fhub-guides__title">Feature Guides by <span class="fhub-hero__accent ds-hl">Event Type</span></h2>
+        <p class="fhub-guides__sub">
+          Go deeper on how a feature works for the event type you actually run — the room layout, the approval
+          step, the door queue and the report at the end.
+        </p>
+      </div>
+      <div class="fhub-guides__groups">
+        {guideGroups.map((group) => (
+          <div class="fhub-guide-group">
+            <div class="fhub-guide-group__head">
+              <h3 class="fhub-guide-group__title">{group.label}</h3>
+              <a class="fhub-guide-group__hub" href={group.href}>{group.label} hub &rarr;</a>
+            </div>
+            <ul class="fhub-guide-list">
+              {group.guides.map((guide) => (
+                <li>
+                  <a class="fhub-guide" href={`/${guide.feature}/${guide.eventType}/`}>
+                    <span class="fhub-guide__name">{guide.eventTypeLabel}</span>
+                    <span class="fhub-guide__desc">{guide.relatedBlurb}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 </MarketingLayout>
@@ -318,11 +398,119 @@ const featureIcons: Record<string, string> = {
     transition: gap 0.2s;
   }
 
+  /* ── Feature guides by event type ──────────────────── */
+  .fhub-guides {
+    padding: 72px 24px 96px;
+    background: var(--ds-surface);
+    border-top: 1px solid var(--ds-line);
+  }
+  .fhub-guides__container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .fhub-guides__header {
+    max-width: 720px;
+    margin: 0 auto 48px;
+    text-align: center;
+  }
+  .fhub-guides__eyebrow {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ds-blue) 8%, var(--ds-white));
+    color: var(--ds-blue);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .fhub-guides__title {
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ds-ink);
+    margin-bottom: 12px;
+  }
+  .fhub-guides__sub {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ds-body);
+  }
+  .fhub-guides__groups {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px 48px;
+  }
+  .fhub-guide-group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ds-line);
+    margin-bottom: 14px;
+  }
+  .fhub-guide-group__title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ds-ink);
+  }
+  .fhub-guide-group__hub {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ds-blue);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .fhub-guide-group__hub:hover { text-decoration: underline; }
+  .fhub-guide-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fhub-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px;
+    background: var(--ds-white);
+    border: 1px solid var(--ds-line);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .fhub-guide:hover {
+    border-color: color-mix(in srgb, var(--ds-blue) 35%, transparent);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--ds-blue) 10%, transparent);
+  }
+  .fhub-guide__name {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ds-ink);
+  }
+  .fhub-guide__desc {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ds-muted);
+  }
+
   /* ── Responsive ────────────────────────────────────── */
   @media (max-width: 1024px) {
     .fhub-hero__title { font-size: 38px; }
     .fhub-cat__title { font-size: 24px; }
     .fhub-cat__grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    .fhub-guides__groups { grid-template-columns: 1fr; gap: 32px; }
   }
   @media (max-width: 767px) {
     .fhub-hero { padding: 80px 16px 56px; }
@@ -334,5 +522,8 @@ const featureIcons: Record<string, string> = {
     .fhub-cat__grid { grid-template-columns: 1fr; gap: 14px; }
     .fhub-card { padding: 18px; gap: 12px; }
     .fhub-card__icon { width: 40px; height: 40px; min-width: 40px; }
+    .fhub-guides { padding: 56px 16px 72px; }
+    .fhub-guides__title { font-size: 26px; }
+    .fhub-guide-group__head { flex-wrap: wrap; gap: 6px; }
   }
 </style>

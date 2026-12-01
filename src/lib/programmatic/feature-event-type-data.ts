@@ -1,4 +1,6 @@
-export interface FeatureEventTypeEntry {
+import { programmaticTriageContent, type ProgrammaticTriageContent } from "./feature-event-type-content.ts";
+
+export interface FeatureEventTypeEntry extends ProgrammaticTriageContent {
   feature: string;
   featureLabel: string;
   eventType: string;
@@ -10,7 +12,7 @@ export interface FeatureEventTypeEntry {
   metaDescription: string;
 }
 
-export const featureEventTypeData: FeatureEventTypeEntry[] = [
+const baseEntries: FeatureEventTypeEntry[] = [
   // ── Event Ticketing ──────────────────────────────────────────────────────
   {
     feature: "event-ticketing",
@@ -1351,3 +1353,13 @@ export const featureEventTypeData: FeatureEventTypeEntry[] = [
     metaDescription: "Manage award ceremony registrations with nominee tracking, table allocation, plus-one guest names, dietary collection, and black-tie guest list export.",
   },
 ];
+
+/**
+ * The public programmatic dataset. Base copy is kept per route; the triage
+ * layer at `feature-event-type-content.ts` adds deep keeper content and the
+ * `noindex` flag for the 13 routes that stay live but leave the index.
+ */
+export const featureEventTypeData: FeatureEventTypeEntry[] = baseEntries.map((entry) => {
+  const triage = programmaticTriageContent[`${entry.feature}/${entry.eventType}`];
+  return triage ? { ...entry, ...triage } : entry;
+});

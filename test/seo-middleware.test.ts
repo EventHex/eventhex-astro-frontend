@@ -5,8 +5,82 @@ import {
   CONTENT_SECURITY_POLICY,
   getCacheControlHeader,
   getLegacyArchiveRedirect,
+  getProgrammaticConsolidationRedirect,
   getTrailingSlashRedirect,
 } from "../src/lib/seo-middleware.ts";
+import { featureEventTypeData } from "../src/lib/programmatic/feature-event-type-data.ts";
+
+/** The 28 programmatic routes retired by the 2026-12-01 triage. */
+const PROGRAMMATIC_CONSOLIDATIONS: Record<string, string> = {
+  "/event-ticketing/hybrid-events": "/event-ticketing/",
+  "/event-ticketing/networking-events": "/event-ticketing/",
+  "/event-ticketing/corporate-events": "/event-registration/corporate-events/",
+  "/event-check-in/award-ceremonies": "/event-check-in/",
+  "/event-check-in/corporate-events": "/event-check-in/",
+  "/event-check-in/fundraising-events": "/event-check-in/",
+  "/event-check-in/hybrid-events": "/event-check-in/",
+  "/event-check-in/networking-events": "/event-check-in/",
+  "/event-analytics/fundraising-events": "/event-analytics/",
+  "/event-analytics/hybrid-events": "/event-analytics/",
+  "/event-analytics/networking-events": "/event-analytics/",
+  "/event-analytics/workshops": "/event-analytics/",
+  "/ai-photo-gallery/corporate-events": "/ai-photo-gallery/",
+  "/ai-photo-gallery/fundraising-events": "/ai-photo-gallery/",
+  "/ai-photo-gallery/networking-events": "/ai-photo-gallery/",
+  "/ai-photo-gallery/workshops": "/ai-photo-gallery/",
+  "/live-polling-qa/fundraising-events": "/live-polling-qa/",
+  "/live-polling-qa/hybrid-events": "/live-polling-qa/",
+  "/live-polling-qa/networking-events": "/live-polling-qa/",
+  "/event-ticketing/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-registration/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-check-in/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-analytics/academic-conferences": "/use-cases/academic-conferences/",
+  "/live-polling-qa/academic-conferences": "/use-cases/academic-conferences/",
+  "/event-registration/trade-shows": "/use-cases/trade-shows/",
+  "/event-registration/fundraising-events": "/use-cases/fundraising-events/",
+  "/event-registration/hybrid-events": "/use-cases/hybrid-events/",
+  "/event-registration/networking-events": "/use-cases/networking-events/",
+};
+
+/** The 19 KEEP/ENRICH routes — these must never be redirected. */
+const PROGRAMMATIC_KEEPERS = [
+  "/event-ticketing/conferences/",
+  "/event-ticketing/fundraising-events/",
+  "/event-ticketing/trade-shows/",
+  "/event-ticketing/workshops/",
+  "/event-registration/conferences/",
+  "/event-registration/corporate-events/",
+  "/event-registration/workshops/",
+  "/event-check-in/conferences/",
+  "/event-check-in/trade-shows/",
+  "/event-check-in/workshops/",
+  "/event-analytics/conferences/",
+  "/event-analytics/corporate-events/",
+  "/event-analytics/trade-shows/",
+  "/ai-photo-gallery/award-ceremonies/",
+  "/ai-photo-gallery/conferences/",
+  "/ai-photo-gallery/trade-shows/",
+  "/live-polling-qa/conferences/",
+  "/live-polling-qa/corporate-events/",
+  "/live-polling-qa/workshops/",
+];
+
+/** The 13 NOINDEX routes — live, but never 301'd and never in the sitemap. */
+const PROGRAMMATIC_NOINDEX = [
+  "/event-ticketing/award-ceremonies/",
+  "/event-ticketing/product-launches/",
+  "/event-registration/award-ceremonies/",
+  "/event-registration/product-launches/",
+  "/event-check-in/product-launches/",
+  "/event-analytics/award-ceremonies/",
+  "/event-analytics/product-launches/",
+  "/ai-photo-gallery/academic-conferences/",
+  "/ai-photo-gallery/hybrid-events/",
+  "/ai-photo-gallery/product-launches/",
+  "/live-polling-qa/award-ceremonies/",
+  "/live-polling-qa/product-launches/",
+  "/live-polling-qa/trade-shows/",
+];
 
 describe("getLegacyArchiveRedirect", () => {
   it("redirects author archives to the blog index", () => {
@@ -70,6 +144,86 @@ describe("getLegacyArchiveRedirect", () => {
       "/attendee-engagement/extra/",
     ]) {
       assert.equal(getLegacyArchiveRedirect(path), null, path);
+    }
+  });
+});
+
+describe("getProgrammaticConsolidationRedirect", () => {
+  it("redirects all 28 consolidated routes, with and without a trailing slash", () => {
+    assert.equal(Object.keys(PROGRAMMATIC_CONSOLIDATIONS).length, 28);
+    for (const [path, target] of Object.entries(PROGRAMMATIC_CONSOLIDATIONS)) {
+      assert.equal(getProgrammaticConsolidationRedirect(path), target, path);
+      assert.equal(getProgrammaticConsolidationRedirect(`${path}/`), target, `${path}/`);
+    }
+  });
+
+  it("returns null for all 19 keepers", () => {
+    for (const path of PROGRAMMATIC_KEEPERS) {
+      assert.equal(getProgrammaticConsolidationRedirect(path), null, path);
+      assert.equal(getProgrammaticConsolidationRedirect(path.replace(/\/$/, "")), null, path);
+    }
+  });
+
+  it("returns null for all 13 noindex routes", () => {
+    for (const path of PROGRAMMATIC_NOINDEX) {
+      assert.equal(getProgrammaticConsolidationRedirect(path), null, path);
+      assert.equal(getProgrammaticConsolidationRedirect(path.replace(/\/$/, "")), null, path);
+    }
+  });
+
+  it("never chains a redirect and always targets a trailing-slashed page", () => {
+    for (const [path, target] of Object.entries(PROGRAMMATIC_CONSOLIDATIONS)) {
+      assert.match(target, /\/$/, path);
+      assert.equal(getProgrammaticConsolidationRedirect(target), null, `${path} → ${target}`);
+    }
+  });
+
+  it("partitions the 60 programmatic routes into 19 / 28 / 13 without overlap", () => {
+    const all = [
+      ...PROGRAMMATIC_KEEPERS,
+      ...Object.keys(PROGRAMMATIC_CONSOLIDATIONS),
+      ...PROGRAMMATIC_NOINDEX,
+    ];
+    assert.equal(PROGRAMMATIC_KEEPERS.length, 19);
+    assert.equal(PROGRAMMATIC_NOINDEX.length, 13);
+    assert.equal(Object.keys(PROGRAMMATIC_CONSOLIDATIONS).length, 28);
+    assert.equal(all.length, 60);
+    assert.equal(new Set(all).size, 60);
+  });
+
+  it("agrees with the data file's keep and noindex buckets", () => {
+    const dataNoindex = featureEventTypeData
+      .filter((entry) => entry.noindex === true)
+      .map((entry) => `/${entry.feature}/${entry.eventType}/`)
+      .sort();
+    assert.deepEqual(dataNoindex, [...PROGRAMMATIC_NOINDEX].sort());
+
+    const dataKeepers = featureEventTypeData
+      .filter(
+        (entry) =>
+          entry.noindex !== true &&
+          getProgrammaticConsolidationRedirect(`/${entry.feature}/${entry.eventType}/`) === null
+      )
+      .map((entry) => `/${entry.feature}/${entry.eventType}/`)
+      .sort();
+    assert.deepEqual(dataKeepers, [...PROGRAMMATIC_KEEPERS].sort());
+  });
+
+  it("leaves hubs, event-type pages and unrelated routes untouched", () => {
+    for (const path of [
+      "/",
+      "/event-ticketing/",
+      "/event-registration/",
+      "/event-check-in/",
+      "/event-analytics/",
+      "/ai-photo-gallery/",
+      "/live-polling-qa/",
+      "/use-cases/academic-conferences/",
+      "/features/",
+      "/pricing/",
+      "/blog/",
+    ]) {
+      assert.equal(getProgrammaticConsolidationRedirect(path), null, path);
     }
   });
 });
