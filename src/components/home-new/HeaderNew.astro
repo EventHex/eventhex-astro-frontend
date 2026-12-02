@@ -1,141 +1,511 @@
 ---
 import { BRAND_METRICS } from "../../data/brandMetrics";
-// Source: Elementor template 312 (Home Header) — redesigned mega menu
-// Mega menu 8a1fb6f: Inter 16px/400, gap 30px, active brand blue
-// Features: categorized 3-column layout for scanability
 
-const navItems = [
-  { title: "Home", url: "/" },
-  { title: "Features", url: "#", hasDropdown: true, dropdownId: "mega-dropdown" },
-  { title: "Integrations", url: "/integrations/", hasDropdown: true, dropdownId: "integrations-dropdown" },
-  { title: "Industries", url: "/industries/", hasDropdown: true, dropdownId: "industries-dropdown" },
-  // Hidden from header menu (pages still live & indexable, just not in nav)
-  // { title: "Use Cases", url: "/use-cases/" },
-  // { title: "Customers", url: "/customers/" },
-  { title: "Blog", url: "/blog/" },
-  { title: "Contact", url: "/contact-en/" },
+/* ── Active route helpers ── */
+const rawPath = Astro.url.pathname || "/";
+const currentPath = rawPath === "/" ? "/" : rawPath.endsWith("/") ? rawPath : `${rawPath}/`;
+
+interface PlatformFeaturedItem {
+  title: string;
+  desc: string;
+  url: string;
+  color: string;
+  bg: string;
+  icon: string;
+}
+
+interface PlatformMoreItem {
+  title: string;
+  url: string;
+  accent?: boolean;
+}
+
+interface PlatformPillar {
+  id: string;
+  num: string;
+  shortLabel: string;
+  title: string;
+  subtitle: string;
+  count: number;
+  isAi?: boolean;
+  moreLabel: string;
+  featured: PlatformFeaturedItem[];
+  more: PlatformMoreItem[];
+}
+
+/* ── 4-Pillar Event-Lifecycle Platform Map (ALL 32/32 Modules) ── */
+const platformPillars: PlatformPillar[] = [
+  {
+    id: "plan",
+    num: "01",
+    shortLabel: "Plan",
+    title: "Plan & Sell",
+    subtitle: "Before Event",
+    count: 9,
+    moreLabel: "More in Plan & Sell",
+    featured: [
+      {
+        title: "Event Registration",
+        desc: "Custom forms & sign-up flows",
+        url: "/event-registration/",
+        color: "var(--ds-cat-blue)",
+        bg: "var(--ds-cat-blue-bg)",
+        icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
+      },
+      {
+        title: "Event Ticketing",
+        desc: `${BRAND_METRICS.platformFee} fee on your own gateway`,
+        url: "/event-ticketing/",
+        color: "var(--ds-cat-indigo)",
+        bg: "var(--ds-cat-indigo-bg)",
+        icon: "M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z",
+      },
+      {
+        title: "Payment Processing",
+        desc: "Stripe, Razorpay & Tap supported",
+        url: "/event-payment-processing/",
+        color: "var(--ds-cat-sky)",
+        bg: "var(--ds-cat-sky-bg)",
+        icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z",
+      },
+      {
+        title: "Event Website Builder",
+        desc: "Branded event landing pages",
+        url: "/event-website-builder/",
+        color: "var(--ds-cat-cyan)",
+        bg: "var(--ds-cat-cyan-bg)",
+        icon: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9",
+      },
+    ],
+    more: [
+      { title: "Invoicing & GST", url: "/invoicing-gst/" },
+      { title: "Speaker Management", url: "/speaker-management/" },
+      { title: "Session Management", url: "/session-management/" },
+      { title: "Call for Papers", url: "/call-for-papers/" },
+      { title: "Centralized Dashboard", url: "/centralized-dashboard/" },
+    ],
+  },
+  {
+    id: "onsite",
+    num: "02",
+    shortLabel: "On-Site",
+    title: "Run On-Site & Hybrid",
+    subtitle: "Event Day",
+    count: 7,
+    moreLabel: "More in On-Site & Hybrid",
+    featured: [
+      {
+        title: "Event Check-In",
+        desc: `${BRAND_METRICS.checkInScanSpeed} QR scan & attendance`,
+        url: "/event-check-in/",
+        color: "var(--ds-cat-teal)",
+        bg: "var(--ds-cat-teal-bg)",
+        icon: "M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z",
+      },
+      {
+        title: "Badge Printing",
+        desc: `${BRAND_METRICS.badgePrintSla} arrival-to-badge`,
+        url: "/event-badge-printing/",
+        color: "var(--ds-cat-blue)",
+        bg: "var(--ds-cat-blue-bg)",
+        icon: "M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z",
+      },
+      {
+        title: "Event Mobile App",
+        desc: "White-label attendee app",
+        url: "/event-mobile-app/",
+        color: "var(--ds-cat-amber)",
+        bg: "var(--ds-cat-amber-bg)",
+        icon: "M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z",
+      },
+      {
+        title: "Virtual & Hybrid Events",
+        desc: "Streams, Zoom, Meet & captions",
+        url: "/virtual-hybrid-events/",
+        color: "var(--ds-cat-violet)",
+        bg: "var(--ds-cat-violet-bg)",
+        icon: "M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z",
+      },
+    ],
+    more: [
+      { title: "Badge Builder", url: "/badge-builder/" },
+      { title: "Certificate Builder", url: "/certificate-builder/" },
+      { title: "White-Label & Franchise", url: "/white-label/" },
+    ],
+  },
+  {
+    id: "engage",
+    num: "03",
+    shortLabel: "Engage",
+    title: "Engage & Grow",
+    subtitle: "Audience & ROI",
+    count: 10,
+    moreLabel: "More in Engage & Grow",
+    featured: [
+      {
+        title: "WhatsApp Concierge",
+        desc: "Conversational event bot & Flows",
+        url: "/whatsapp-event-concierge/",
+        color: "var(--ds-cat-green)",
+        bg: "var(--ds-cat-green-bg)",
+        icon: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z",
+      },
+      {
+        title: "Sponsor Management",
+        desc: "Packages, portals & ROI tracking",
+        url: "/sponsor-management/",
+        color: "var(--ds-cat-red)",
+        bg: "var(--ds-cat-red-bg)",
+        icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+      },
+      {
+        title: "Exhibitor Management",
+        desc: "Booth allocations & lead capture",
+        url: "/exhibitor-management/",
+        color: "var(--ds-cat-orange)",
+        bg: "var(--ds-cat-orange-bg)",
+        icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
+      },
+      {
+        title: "Live Polling & Q&A",
+        desc: "Real-time audience interaction",
+        url: "/live-polling-qa/",
+        color: "var(--ds-cat-amber)",
+        bg: "var(--ds-cat-amber-bg)",
+        icon: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4z",
+      },
+    ],
+    more: [
+      { title: "Event Marketing", url: "/event-marketing/" },
+      { title: "Social Advocacy", url: "/social-advocacy/" },
+      { title: "Event Notifications", url: "/event-notifications/" },
+      { title: "Event Gamification", url: "/event-gamification/" },
+      { title: "Appointments & Meetings", url: "/appointments-meetings/" },
+      { title: "Event Analytics", url: "/event-analytics/" },
+    ],
+  },
+  {
+    id: "ai",
+    num: "04",
+    shortLabel: "AI",
+    title: "EventHex AI",
+    subtitle: "Signature Layer",
+    count: 6,
+    isAi: true,
+    moreLabel: "More in EventHex AI",
+    featured: [
+      {
+        title: "AI Event Copilot",
+        desc: "End-to-end event ops assistant",
+        url: "/ai-event-copilot/",
+        color: "var(--ds-blue)",
+        bg: "var(--ds-surface-tint)",
+        icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z",
+      },
+      {
+        title: "AI Session Recap",
+        desc: `${BRAND_METRICS.instaRecapLanguages} languages via Soniox`,
+        url: "/ai-session-recap/",
+        color: "var(--ds-indigo)",
+        bg: "var(--ds-cat-indigo-bg)",
+        icon: "M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z",
+      },
+      {
+        title: "AI Photo Gallery",
+        desc: "Face-match & auto photo delivery",
+        url: "/ai-photo-gallery/",
+        color: "var(--ds-cat-violet)",
+        bg: "var(--ds-cat-violet-bg)",
+        icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+      },
+      {
+        title: "AI Smart-Connect",
+        desc: "Intelligent attendee matchmaking",
+        url: "/enhance-networking-ai-smart-connect/",
+        color: "var(--ds-blue)",
+        bg: "var(--ds-surface-tint)",
+        icon: "M13 10V3L4 14h7v7l9-11h-7z",
+      },
+    ],
+    more: [
+      { title: "AI Form Builder", url: "/ai-form-builder/" },
+      { title: "Explore AI Platform →", url: "/ai-platform/", accent: true },
+    ],
+  },
 ];
 
-/* ── Feature categories — each item has icon + description ── */
-const featureCategories = [
+/* ── Solutions Dropdown Data ── */
+const solutionEventTypes = [
   {
-    label: "Core Management",
+    title: "Conferences",
+    desc: "Multi-track agendas, speakers & check-in",
+    url: "/use-cases/conferences/",
     color: "var(--ds-cat-blue)",
     bg: "var(--ds-cat-blue-bg)",
-    iconPath: "M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5",
-    items: [
-      { icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4", title: "Event Registration", desc: "Custom forms & smart sign-up flows", url: "/event-registration/" },
-      { icon: "M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z", title: "Event Ticketing", desc: "Sell tickets with zero platform fees", url: "/event-ticketing/" },
-      { icon: "M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z", title: "Event Check-In", desc: "QR scanning & real-time attendance", url: "/event-check-in/" },
-      { icon: "M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z", title: "Badge Printing", desc: "Scan, check in & print at the door", url: "/event-badge-printing/" },
-      { icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z", title: "Payment Processing", desc: "Stripe, Razorpay & Tap — zero fees", url: "/event-payment-processing/" },
-      { icon: "M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z", title: "Virtual & Hybrid Events", desc: "Zoom/Meet/Teams hosting, streaming & captions", url: "/virtual-hybrid-events/" },
-      { icon: "M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z", title: "Invoicing & GST", desc: "GST invoices, credit notes & reconciliation", url: "/invoicing-gst/" },
-      { icon: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-3", title: "White-Label & Franchise", desc: "Run unlimited branded orgs & resellers", url: "/white-label/" },
-      { icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z", title: "Centralized Dashboard", desc: "All event data in one command center", url: "/centralized-dashboard/" },
-    ],
+    icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5",
   },
   {
-    label: "Speakers & Content",
-    color: "var(--ds-cat-violet)",
-    bg: "var(--ds-cat-violet-bg)",
-    iconPath: "M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z",
-    items: [
-      { icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z", title: "Speaker Management", desc: "Profiles, bios & outreach workflows", url: "/speaker-management/" },
-      { icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z", title: "Session Management", desc: "Multi-track agendas & schedules", url: "/session-management/" },
-      { icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z", title: "Call for Papers", desc: "Submission portal & peer review", url: "/call-for-papers/" },
-    ],
+    title: "Trade Shows",
+    desc: "Exhibitor booths, badges & lead capture",
+    url: "/use-cases/trade-shows/",
+    color: "var(--ds-cat-orange)",
+    bg: "var(--ds-cat-orange-bg)",
+    icon: "M3 7h18M5 7v11a2 2 0 002 2h10a2 2 0 002-2V7M9 7V5a3 3 0 016 0v2",
   },
   {
-    label: "AI Features",
-    color: "var(--ds-cat-green)",
-    bg: "var(--ds-cat-green-bg)",
-    iconPath: "M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z",
-    items: [
-      { icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z", title: "AI Platform", desc: "All EventHex AI in one place", url: "/ai-platform/" },
-      { icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z", title: "AI Event Copilot", desc: "Your AI assistant for end-to-end event ops", url: "/ai-event-copilot/" },
-      { icon: "M13 10V3L4 14h7v7l9-11h-7z", title: "AI Smart-Connect", desc: "AI matchmaking for attendees", url: "/enhance-networking-ai-smart-connect/" },
-      { icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z", title: "AI Photo Gallery", desc: "Face-match & auto-deliver photos", url: "/ai-photo-gallery/" },
-      { icon: "M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z", title: "AI Session Recap", desc: "Auto transcription & summaries", url: "/ai-session-recap/" },
-      { icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2", title: "AI Form Builder", desc: "Drag-and-drop with AI suggestions", url: "/ai-form-builder/" },
-    ],
+    title: "Corporate Events",
+    desc: "Town halls, summits & executive offsites",
+    url: "/use-cases/corporate-events/",
+    color: "var(--ds-cat-indigo)",
+    bg: "var(--ds-cat-indigo-bg)",
+    icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
   },
   {
-    label: "Marketing & Growth",
-    color: "var(--ds-cat-red)",
-    bg: "var(--ds-cat-red-bg)",
-    iconPath: "M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z",
-    items: [
-      { icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z", title: "Event Marketing", desc: "Email, WhatsApp & campaign tools", url: "/event-marketing/" },
-      { icon: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z", title: "WhatsApp Concierge", desc: "Conversational event bot & Flows", url: "/whatsapp-event-concierge/" },
-      { icon: "M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z", title: "Social Advocacy", desc: "Branded share posters & analytics", url: "/social-advocacy/" },
-      { icon: "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9", title: "Event Notifications", desc: "Push, SMS, email & WhatsApp alerts", url: "/event-notifications/" },
-      { icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z", title: "Sponsor Management", desc: "Packages, portals & ROI tracking", url: "/sponsor-management/" },
-      { icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10", title: "Exhibitor Management", desc: "Booth assignments & lead capture", url: "/exhibitor-management/" },
-    ],
+    title: "Festivals",
+    desc: "High-volume ticketing & rapid QR gates",
+    url: "/use-cases/festivals/",
+    color: "var(--ds-cat-pink)",
+    bg: "var(--ds-cat-pink-bg)",
+    icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z",
   },
   {
-    label: "Engagement",
+    title: "Award Ceremonies",
+    desc: "VIP seating, nominations & live polling",
+    url: "/use-cases/award-ceremonies/",
     color: "var(--ds-cat-amber)",
     bg: "var(--ds-cat-amber-bg)",
-    iconPath: "M13 10V3L4 14h7v7l9-11h-7z",
+    icon: "M12 15l-3.5 2 .7-4-2.9-2.8 4-.6L12 6l1.7 3.6 4 .6-2.9 2.8.7 4L12 15z",
+  },
+  {
+    title: "Product Launches",
+    desc: "Branded microsites, press & live demos",
+    url: "/use-cases/product-launches/",
+    color: "var(--ds-cat-teal)",
+    bg: "var(--ds-cat-teal-bg)",
+    icon: "M13 10V3L4 14h7v7l9-11h-7z",
+  },
+];
+
+const solutionIndustries = [
+  { title: "Technology", url: "/industries/technology/" },
+  { title: "Healthcare", url: "/industries/healthcare/" },
+  { title: "Associations", url: "/industries/associations/" },
+  { title: "Education", url: "/industries/education/" },
+  { title: "Finance", url: "/industries/finance/" },
+  { title: "Real Estate", url: "/industries/real-estate/" },
+  { title: "Hospitality", url: "/industries/hospitality/" },
+  { title: "Government", url: "/industries/government/" },
+  { title: "Media", url: "/industries/media/" },
+  { title: "Manufacturing", url: "/industries/manufacturing/" },
+  { title: "Retail", url: "/industries/retail/" },
+  { title: "Sports", url: "/industries/sports/" },
+  { title: "NGO", url: "/industries/ngo/" },
+  { title: "Cultural", url: "/industries/cultural/" },
+];
+
+const solutionScaleCards = [
+  {
+    title: "Middle East & GCC",
+    desc: "Arabic RTL, Tap, mada & KNET",
+    url: "/industries/middle-east/",
+    accent: false,
+  },
+  {
+    title: "White-Label & Agencies",
+    desc: "Multi-org reseller workspaces",
+    url: "/white-label/",
+    accent: false,
+  },
+  {
+    title: "Book a Custom Demo →",
+    desc: "Scope your event workflow with our team",
+    url: "/book-a-demo/",
+    accent: true,
+  },
+];
+
+/* ── Integrations Dropdown Data (All 9 Integrations) ── */
+const integrationGroups = [
+  {
+    label: `Payments · ${BRAND_METRICS.platformFee} Platform Fee`,
     items: [
-      { icon: "M9 5l7 7-7 7", title: "Live Polling & Q&A", desc: "Real-time audience interaction", url: "/live-polling-qa/" },
-      { icon: "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z", title: "Event Gamification", desc: "Leaderboards, badges & rewards", url: "/event-gamification/" },
-      { icon: "M12 18h.01M8 21h8a2 2 0 002-2v-2H6v2a2 2 0 002 2zM12 3a6 6 0 00-6 6v2h12V9a6 6 0 00-6-6z", title: "Event Mobile App", desc: "White-label app for attendees", url: "/event-mobile-app/" },
-      { icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z", title: "Appointments & Meetings", desc: "B2B 1:1 scheduling & matchmaking", url: "/appointments-meetings/" },
+      {
+        title: "Stripe",
+        desc: `Global card payments · ${BRAND_METRICS.platformFee} fee`,
+        url: "/integrations/stripe/",
+        color: "var(--ds-cat-indigo)",
+        bg: "var(--ds-cat-indigo-bg)",
+        icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z",
+      },
+      {
+        title: "Razorpay",
+        desc: "UPI, cards & net banking for India",
+        url: "/integrations/razorpay/",
+        color: "var(--ds-cat-sky)",
+        bg: "var(--ds-cat-sky-bg)",
+        icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+      },
+      {
+        title: "Tap Payments",
+        desc: "mada, KNET & Apple Pay for MENA",
+        url: "/integrations/tap-payments/",
+        color: "var(--ds-cat-amber)",
+        bg: "var(--ds-cat-amber-bg)",
+        icon: "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z",
+      },
     ],
   },
   {
-    label: "Design & Analytics",
-    color: "var(--ds-cat-cyan)",
-    bg: "var(--ds-cat-cyan-bg)",
-    iconPath: "M3 3v18h18M7 16l4-4 4 4 5-5",
+    label: "Messaging & CRM",
     items: [
-      { icon: "M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z", title: "Event Analytics", desc: "Real-time dashboards & AI insights", url: "/event-analytics/" },
-      { icon: "M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2", title: "Badge Builder", desc: "Design badges, print at the door", url: "/badge-builder/" },
-      { icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z", title: "Certificate Builder", desc: "Named certificates by email & WhatsApp", url: "/certificate-builder/" },
-      { icon: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9", title: "Event Website Builder", desc: "Drag-and-drop event landing pages", url: "/event-website-builder/" },
+      {
+        title: "WhatsApp",
+        desc: "Account routing & templates",
+        url: "/integrations/whatsapp/",
+        color: "var(--ds-cat-green)",
+        bg: "var(--ds-cat-green-bg)",
+        icon: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z",
+      },
+      {
+        title: "Email (AWS SES)",
+        desc: "Own-domain email via AWS SES",
+        url: "/integrations/email/",
+        color: "var(--ds-cat-violet)",
+        bg: "var(--ds-cat-violet-bg)",
+        icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+      },
+      {
+        title: "Push Notifications",
+        desc: "Real-time alerts via Firebase",
+        url: "/integrations/push-notifications/",
+        color: "var(--ds-cat-pink)",
+        bg: "var(--ds-cat-pink-bg)",
+        icon: "M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z",
+      },
+      {
+        title: "HubSpot",
+        desc: "Bidirectional CRM sync",
+        url: "/integrations/hubspot/",
+        color: "var(--ds-cat-red)",
+        bg: "var(--ds-cat-red-bg)",
+        icon: "M17 20h5v-2a3 3 0 00-5.36-1.83M9 20H4v-2a3 3 0 015.36-1.83M15 9a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0zM3 11a3 3 0 110-6 3 3 0 010 6z",
+      },
+    ],
+  },
+  {
+    label: "Automation & Web",
+    items: [
+      {
+        title: "Webhooks & Zapier",
+        desc: "Connect to 5,000+ tools",
+        url: "/integrations/webhooks/",
+        color: "var(--ds-cat-orange)",
+        bg: "var(--ds-cat-orange-bg)",
+        icon: "M13 10V3L4 14h7v7l9-11h-7z",
+      },
+      {
+        title: "WordPress",
+        desc: "Embed registration in your WP site",
+        url: "/integrations/wordpress/",
+        color: "var(--ds-cat-cyan)",
+        bg: "var(--ds-cat-cyan-bg)",
+        icon: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9",
+      },
     ],
   },
 ];
 
-const integrationItems = [
-  { color: "var(--ds-cat-indigo)", bg: "var(--ds-cat-indigo-bg)", icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z", title: "Stripe", desc: "Global card payments · 0% fees", url: "/integrations/stripe/" },
-  { color: "var(--ds-cat-sky)", bg: "var(--ds-cat-sky-bg)", icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z", title: "Razorpay", desc: "UPI, cards & net banking for India", url: "/integrations/razorpay/" },
-  { color: "var(--ds-cat-amber)", bg: "var(--ds-cat-amber-bg)", icon: "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z", title: "Tap Payments", desc: "mada, KNET & Apple Pay for MENA", url: "/integrations/tap-payments/" },
-  { color: "var(--ds-cat-red)", bg: "var(--ds-cat-red-bg)", icon: "M17 20h5v-2a3 3 0 00-5.36-1.83M9 20H4v-2a3 3 0 015.36-1.83M15 9a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0zM3 11a3 3 0 110-6 3 3 0 010 6z", title: "HubSpot", desc: "Bidirectional CRM sync", url: "/integrations/hubspot/" },
-  { color: "var(--ds-cat-green)", bg: "var(--ds-cat-green-bg)", icon: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z", title: "WhatsApp", desc: "Account routing and approved templates", url: "/integrations/whatsapp/" },
-  { color: "var(--ds-cat-violet)", bg: "var(--ds-cat-violet-bg)", icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z", title: "Email (AWS SES)", desc: "Custom-domain email delivery via AWS SES on your domain", url: "/integrations/email/" },
-  { color: "var(--ds-cat-pink)", bg: "var(--ds-cat-pink-bg)", icon: "M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z", title: "Push Notifications", desc: "Real-time alerts via Firebase", url: "/integrations/push-notifications/" },
-  { color: "var(--ds-cat-orange)", bg: "var(--ds-cat-orange-bg)", icon: "M13 10V3L4 14h7v7l9-11h-7z", title: "Webhooks & Zapier", desc: "Connect to 5,000+ tools", url: "/integrations/webhooks/" },
-  { color: "var(--ds-cat-cyan)", bg: "var(--ds-cat-cyan-bg)", icon: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9", title: "WordPress", desc: "Embed registration in your WP site", url: "/integrations/wordpress/" },
+/* ── Resources Dropdown Data ── */
+const resourceGroups = [
+  {
+    label: "Learn",
+    items: [
+      {
+        title: "Blog",
+        desc: "Product guides & ops insights",
+        url: "/blog/",
+        color: "var(--ds-cat-blue)",
+        bg: "var(--ds-cat-blue-bg)",
+        icon: "M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2zM14 4v6h6",
+      },
+      {
+        title: "Event Glossary",
+        desc: "Core terms & workflows defined",
+        url: "/glossary/",
+        color: "var(--ds-cat-violet)",
+        bg: "var(--ds-cat-violet-bg)",
+        icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+      },
+      {
+        title: "Free Templates",
+        desc: "Run sheets, emails & checklists",
+        url: "/templates/",
+        color: "var(--ds-cat-teal)",
+        bg: "var(--ds-cat-teal-bg)",
+        icon: "M4 5a1 1 0 011-1h14a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 10a1 1 0 011-1h6a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z",
+      },
+    ],
+  },
+  {
+    label: "Compare & Connect",
+    items: [
+      {
+        title: "Compare EventHex",
+        desc: "Side-by-side comparisons",
+        url: "/compare/",
+        color: "var(--ds-cat-indigo)",
+        bg: "var(--ds-cat-indigo-bg)",
+        icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+      },
+      {
+        title: "Contact Sales",
+        desc: "Scope an event with our team",
+        url: "/contact-en/",
+        color: "var(--ds-cat-green)",
+        bg: "var(--ds-cat-green-bg)",
+        icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+      },
+    ],
+  },
 ];
 
-const industryItems = [
-  { color: "var(--ds-cat-indigo)", bg: "var(--ds-cat-indigo-bg)", icon: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z", title: "Technology", desc: "SaaS & tech conferences", url: "/industries/technology/" },
-  { color: "var(--ds-cat-red)", bg: "var(--ds-cat-red-bg)", icon: "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z", title: "Healthcare", desc: "CME & medical events", url: "/industries/healthcare/" },
-  { color: "var(--ds-cat-violet)", bg: "var(--ds-cat-violet-bg)", icon: "M17 20h5v-2a3 3 0 00-5.36-1.83M9 20H4v-2a3 3 0 015.36-1.83M15 9a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0zM3 11a3 3 0 110-6 3 3 0 010 6z", title: "Associations", desc: "Member events & AGMs", url: "/industries/associations/" },
-  { color: "var(--ds-cat-amber)", bg: "var(--ds-cat-amber-bg)", icon: "M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z", title: "Education", desc: "Academic conferences", url: "/industries/education/" },
-  { color: "var(--ds-cat-green)", bg: "var(--ds-cat-green-bg)", icon: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z", title: "Finance", desc: "Banking & fintech summits", url: "/industries/finance/" },
-  { color: "var(--ds-cat-sky)", bg: "var(--ds-cat-sky-bg)", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6", title: "Real Estate", desc: "Property expos", url: "/industries/real-estate/" },
-  { color: "var(--ds-cat-orange)", bg: "var(--ds-cat-orange-bg)", icon: "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z", title: "Hospitality", desc: "Hotel & tourism events", url: "/industries/hospitality/" },
-  { color: "var(--ds-cat-slate)", bg: "var(--ds-cat-slate-bg)", icon: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z", title: "Government", desc: "Policy & civic events", url: "/industries/government/" },
-  { color: "var(--ds-cat-pink)", bg: "var(--ds-cat-pink-bg)", icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z", title: "Media", desc: "Festivals & media events", url: "/industries/media/" },
-  { color: "var(--ds-cat-slate)", bg: "var(--ds-cat-slate-bg)", icon: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z", title: "Manufacturing", desc: "Industrial trade fairs", url: "/industries/manufacturing/" },
-  { color: "var(--ds-cat-teal)", bg: "var(--ds-cat-teal-bg)", icon: "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z", title: "Retail", desc: "Expos & brand launches", url: "/industries/retail/" },
-  { color: "var(--ds-cat-green)", bg: "var(--ds-cat-green-bg)", icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z", title: "Sports", desc: "Sports & esports events", url: "/industries/sports/" },
-  { color: "var(--ds-cat-red)", bg: "var(--ds-cat-red-bg)", icon: "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z", title: "NGO", desc: "Galas & volunteer events", url: "/industries/ngo/" },
-  { color: "var(--ds-cat-violet)", bg: "var(--ds-cat-violet-bg)", icon: "M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01", title: "Cultural", desc: "Festivals & exhibitions", url: "/industries/cultural/" },
-  { color: "var(--ds-cat-cyan)", bg: "var(--ds-cat-cyan-bg)", icon: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9", title: "Middle East", desc: "GCC & MENA conferences", url: "/industries/middle-east/" },
-];
+/* ── Route matching for active nav state ── */
+const platformUrls = new Set<string>([
+  "/features/",
+  ...platformPillars.flatMap((p) => [
+    ...p.featured.map((i) => i.url),
+    ...p.more.map((i) => i.url),
+  ]),
+]);
 
+const isPlatformActive =
+  platformUrls.has(currentPath) ||
+  Array.from(platformUrls).some((u) => u !== "/" && currentPath.startsWith(u));
+const isSolutionsActive =
+  currentPath.startsWith("/use-cases/") || currentPath.startsWith("/industries/");
+const isIntegrationsActive =
+  currentPath.startsWith("/integrations/") || currentPath === "/developers/";
+const isPricingActive = currentPath === "/pricing/";
+const isResourcesActive =
+  currentPath.startsWith("/blog/") ||
+  currentPath.startsWith("/glossary/") ||
+  currentPath.startsWith("/templates/") ||
+  currentPath.startsWith("/compare/");
+const isContactActive = currentPath === "/contact-en/";
+
+const isRouteActive = (url: string) =>
+  url === "/" ? currentPath === "/" : currentPath === url || currentPath.startsWith(url);
 ---
 
 <header class="site-header" id="site-header">
+  <!-- Frosted glass bar layer (kept as sibling so position:fixed scrim & mobile sheet are never trapped) -->
+  <div class="header-surface" aria-hidden="true"></div>
+
+  <!-- Subtle frosted scrim behind open desktop dropdown -->
+  <div class="header-scrim" id="header-scrim" aria-hidden="true"></div>
+
   <div class="header-inner">
-    <!-- Logo 25% -->
-    <a href="/" class="header-logo">
+    <a href="/" class="header-logo" aria-label="EventHex Home">
       <img
         src="/brand/eventhex-logo.svg"
         alt="EventHex"
@@ -144,758 +514,2488 @@ const industryItems = [
       />
     </a>
 
-    <!-- Desktop Nav 45% -->
+    <!-- Clean 5-item Desktop Navigation -->
     <nav class="header-nav" aria-label="Main navigation">
-      {navItems.map((item) => (
-        <div class:list={["nav-item", item.hasDropdown && "nav-item--dropdown"]} data-dropdown={item.dropdownId}>
-          <a
-            href={item.url}
-            class:list={["nav-link", item.hasDropdown && "has-dropdown"]}
-            aria-haspopup={item.hasDropdown ? "true" : undefined}
-          >
-            {item.title}
-            {item.hasDropdown && (
-              <svg class="dropdown-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none">
-                <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            )}
-          </a>
-        </div>
-      ))}
+      <div class="nav-item nav-item--dropdown" data-dropdown="platform-dropdown">
+        <button
+          type="button"
+          class:list={["nav-link", "has-dropdown", isPlatformActive && "is-current"]}
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="platform-dropdown"
+        >
+          <span>Platform</span>
+          <svg class="dropdown-arrow" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-item nav-item--dropdown" data-dropdown="solutions-dropdown">
+        <button
+          type="button"
+          class:list={["nav-link", "has-dropdown", isSolutionsActive && "is-current"]}
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="solutions-dropdown"
+        >
+          <span>Solutions</span>
+          <svg class="dropdown-arrow" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-item nav-item--dropdown" data-dropdown="integrations-dropdown">
+        <button
+          type="button"
+          class:list={["nav-link", "has-dropdown", isIntegrationsActive && "is-current"]}
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="integrations-dropdown"
+        >
+          <span>Integrations</span>
+          <svg class="dropdown-arrow" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-item">
+        <a
+          href="/pricing/"
+          class:list={["nav-link", isPricingActive && "is-current"]}
+          aria-current={isPricingActive ? "page" : undefined}
+        >
+          Pricing
+        </a>
+      </div>
+
+      <div class="nav-item nav-item--dropdown" data-dropdown="resources-dropdown" data-align="trigger">
+        <button
+          type="button"
+          class:list={["nav-link", "has-dropdown", isResourcesActive && "is-current"]}
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="resources-dropdown"
+        >
+          <span>Resources</span>
+          <svg class="dropdown-arrow" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
     </nav>
 
-    <!-- CTA 30% -->
+    <!-- Right Action Cluster -->
     <div class="header-cta">
-      <a href="/book-a-demo/" class="cta-button">Get a demo</a>
+      <a
+        href="/contact-en/"
+        class:list={["header-contact", isContactActive && "is-current"]}
+        aria-current={isContactActive ? "page" : undefined}
+      >
+        Contact
+      </a>
+      <a href="/book-a-demo/" class="cta-button" data-cta-location="header">
+        Book a Demo
+      </a>
     </div>
 
-    <!-- Mobile Toggle -->
-    <button class="mobile-toggle" id="mobile-menu-btn" aria-label="Open menu">
-      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+    <!-- Mobile Menu Trigger -->
+    <button
+      class="mobile-toggle"
+      id="mobile-menu-btn"
+      type="button"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
       </svg>
     </button>
   </div>
 
-  <!-- ═══ FEATURES MEGA MENU ═══ -->
-  <div class="mega-dropdown mega-dropdown--features" id="mega-dropdown" role="menu">
+  <!-- ═══════════════════════════════════════════════
+       1. PLATFORM — 4-PILLAR EVENT-LIFECYCLE MEGA-MENU
+       ═══════════════════════════════════════════════ -->
+  <div
+    class="mega-dropdown mega-dropdown--platform"
+    id="platform-dropdown"
+    role="region"
+    aria-label="Platform Event Lifecycle Navigation"
+  >
     <div class="mega-inner">
-      <!-- Two-panel layout -->
-      <div class="feat-layout">
+      <div class="mega-eyebrow-bar">
+        <span class="mega-eyebrow-title">The Full Event Lifecycle</span>
+        <div class="mega-eyebrow-steps" aria-hidden="true">
+          <span class="lifecycle-step"><em>01</em> Plan</span>
+          <span class="lifecycle-arrow">→</span>
+          <span class="lifecycle-step"><em>02</em> On-Site</span>
+          <span class="lifecycle-arrow">→</span>
+          <span class="lifecycle-step"><em>03</em> Engage</span>
+          <span class="lifecycle-arrow">→</span>
+          <span class="lifecycle-step lifecycle-step--ai"><em>04</em> AI</span>
+          <span class="lifecycle-dot">·</span>
+          <span class="lifecycle-total">32 modules</span>
+        </div>
+      </div>
 
-        <!-- Left: category tabs -->
-        <div class="feat-tabs">
-          {featureCategories.map((cat, i) => (
-            <button
-              class:list={["feat-tab", i === 0 && "feat-tab--active"]}
-              data-cat={String(i)}
-              type="button"
-              style={`--cat-color:${cat.color};--cat-bg:${cat.bg}`}
-            >
-              <span class="feat-tab-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={`color:${cat.color}`} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d={cat.iconPath} />
-                </svg>
-              </span>
-              <span class="feat-tab-label">{cat.label}</span>
-              <svg class="feat-tab-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          ))}
+      <div class="pillar-grid">
+        {platformPillars.map((pillar) => (
+          <section class:list={["pillar-col", pillar.isAi && "pillar-col--ai"]} aria-label={pillar.title}>
+            <div class="pillar-head">
+              <div class="pillar-head-top">
+                <span class:list={["pillar-num", pillar.isAi && "pillar-num--ai"]}>{pillar.num}</span>
+                <span class="pillar-title">{pillar.title}</span>
+              </div>
+              <div class="pillar-meta">
+                <span>{pillar.subtitle}</span>
+                <span class="pillar-count">{pillar.count} modules</span>
+              </div>
+            </div>
+
+            <div class="pillar-featured">
+              {pillar.featured.map((item) => (
+                <a
+                  href={item.url}
+                  class:list={["feat-card", isRouteActive(item.url) && "is-active-route"]}
+                  aria-current={isRouteActive(item.url) ? "page" : undefined}
+                >
+                  <span class="feat-icon" style={`background:${item.bg};color:${item.color}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={item.icon} />
+                    </svg>
+                  </span>
+                  <span class="feat-copy">
+                    <span class="feat-title-row">
+                      <span class="feat-title">{item.title}</span>
+                      <span class="feat-arrow" aria-hidden="true">→</span>
+                    </span>
+                    <span class="feat-desc">{item.desc}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            <div class="pillar-divider" aria-hidden="true"></div>
+
+            <div class="pillar-more-wrap">
+              <span class="pillar-more-label">{pillar.moreLabel}</span>
+              <ul class="pillar-more-list">
+                {pillar.more.map((moreItem) => (
+                  <li>
+                    <a
+                      href={moreItem.url}
+                      class:list={[
+                        "more-link",
+                        moreItem.accent && "more-link--accent",
+                        isRouteActive(moreItem.url) && "is-active-route",
+                      ]}
+                      aria-current={isRouteActive(moreItem.url) ? "page" : undefined}
+                    >
+                      <span>{moreItem.title}</span>
+                      {!moreItem.accent && <span class="more-link-arrow" aria-hidden="true">→</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div class="mega-footer">
+        <div class="mega-proof">
+          <span class="mega-proof-dot" aria-hidden="true"></span>
+          <span>
+            <strong>{BRAND_METRICS.eventsPowered}</strong> Events
+            <span class="mega-proof-sep">·</span>
+            <strong>{BRAND_METRICS.countriesServed}</strong> Countries
+            <span class="mega-proof-sep">·</span>
+            <strong>{BRAND_METRICS.g2Rating}</strong> on G2
+          </span>
+        </div>
+        <div class="mega-footer-links">
+          <a href="/features/" class="mega-footer-link mega-footer-link--primary">
+            Explore all {BRAND_METRICS.productModules} modules <span aria-hidden="true">→</span>
+          </a>
+          <a href="/pricing/" class="mega-footer-link">
+            See Pricing <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       2. SOLUTIONS — 3-COLUMN PANEL
+       ═══════════════════════════════════════════════ -->
+  <div
+    class="mega-dropdown mega-dropdown--solutions"
+    id="solutions-dropdown"
+    role="region"
+    aria-label="Solutions Navigation"
+  >
+    <div class="mega-inner">
+      <div class="sol-grid">
+        <!-- Col 1: By Event Type -->
+        <div class="dd-col">
+          <div class="dd-col-head">
+            <span>By Event Type</span>
+            <span class="dd-col-count">6 formats</span>
+          </div>
+          <div class="dd-card-stack">
+            {solutionEventTypes.map((ev) => (
+              <a
+                href={ev.url}
+                class:list={["feat-card", "feat-card--compact", isRouteActive(ev.url) && "is-active-route"]}
+                aria-current={isRouteActive(ev.url) ? "page" : undefined}
+              >
+                <span class="feat-icon" style={`background:${ev.bg};color:${ev.color}`}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={ev.icon} />
+                  </svg>
+                </span>
+                <span class="feat-copy">
+                  <span class="feat-title-row">
+                    <span class="feat-title">{ev.title}</span>
+                    <span class="feat-arrow" aria-hidden="true">→</span>
+                  </span>
+                  <span class="feat-desc">{ev.desc}</span>
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
 
-        <!-- Right: item panels (one per category) -->
-        <div class="feat-panels">
-          {featureCategories.map((cat, i) => (
-            <div class:list={["feat-items", i === 0 && "feat-items--active"]} data-panel={String(i)}>
-              <div class="feat-items-heading" style={`--cat-color:${cat.color}`}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={`color:${cat.color}`} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={cat.iconPath}/></svg>
-                {cat.label}
+        <!-- Col 2: By Industry -->
+        <div class="dd-col dd-col--bordered">
+          <div class="dd-col-head">
+            <span>By Industry</span>
+            <span class="dd-col-count">15 industries</span>
+          </div>
+          <div class="ind-grid">
+            {solutionIndustries.map((ind) => (
+              <a
+                href={ind.url}
+                class:list={["ind-pill-link", isRouteActive(ind.url) && "is-active-route"]}
+                aria-current={isRouteActive(ind.url) ? "page" : undefined}
+              >
+                <span>{ind.title}</span>
+                <span class="ind-arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+          <a href="/industries/" class="dd-inline-cta">
+            All 15 Industries <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <!-- Col 3: Regions & Scale -->
+        <div class="dd-col">
+          <div class="dd-col-head">
+            <span>Regions &amp; Scale</span>
+          </div>
+          <div class="scale-stack">
+            {solutionScaleCards.map((card) => (
+              <a
+                href={card.url}
+                class:list={[
+                  "scale-card",
+                  card.accent && "scale-card--accent",
+                  isRouteActive(card.url) && "is-active-route",
+                ]}
+                aria-current={isRouteActive(card.url) ? "page" : undefined}
+              >
+                <span class="scale-card-title">{card.title}</span>
+                <span class="scale-card-desc">{card.desc}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="mega-footer">
+        <div class="mega-proof">
+          <span class="mega-proof-dot" aria-hidden="true"></span>
+          <span>Built for conferences, expos &amp; multi-event organizations</span>
+        </div>
+        <div class="mega-footer-links">
+          <a href="/use-cases/" class="mega-footer-link mega-footer-link--primary">
+            Explore Use Cases <span aria-hidden="true">→</span>
+          </a>
+          <a href="/industries/" class="mega-footer-link">
+            All 15 Industries <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       3. INTEGRATIONS — 3-GROUP PANEL
+       ═══════════════════════════════════════════════ -->
+  <div
+    class="mega-dropdown mega-dropdown--integrations"
+    id="integrations-dropdown"
+    role="region"
+    aria-label="Integrations Navigation"
+  >
+    <div class="mega-inner">
+      <div class="int-grid">
+        {integrationGroups.map((group, idx) => (
+          <div class:list={["dd-col", idx === 1 && "dd-col--bordered"]}>
+            <div class="dd-col-head">
+              <span>{group.label}</span>
+            </div>
+            <div class="dd-card-stack">
+              {group.items.map((item) => (
+                <a
+                  href={item.url}
+                  class:list={["feat-card", isRouteActive(item.url) && "is-active-route"]}
+                  aria-current={isRouteActive(item.url) ? "page" : undefined}
+                >
+                  <span class="feat-icon" style={`background:${item.bg};color:${item.color}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={item.icon} />
+                    </svg>
+                  </span>
+                  <span class="feat-copy">
+                    <span class="feat-title-row">
+                      <span class="feat-title">{item.title}</span>
+                      <span class="feat-arrow" aria-hidden="true">→</span>
+                    </span>
+                    <span class="feat-desc">{item.desc}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="mega-footer">
+        <div class="mega-proof">
+          <span class="mega-proof-dot" aria-hidden="true"></span>
+          <span>All integrations included · Connect your existing stack</span>
+        </div>
+        <div class="mega-footer-links">
+          <a href="/integrations/" class="mega-footer-link mega-footer-link--primary">
+            Explore all integrations <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       4. RESOURCES — COMPACT 2-COLUMN POPOVER
+       ═══════════════════════════════════════════════ -->
+  <div
+    class="mega-dropdown mega-dropdown--resources"
+    id="resources-dropdown"
+    role="region"
+    aria-label="Resources Navigation"
+  >
+    <div class="mega-inner">
+      <div class="res-grid">
+        {resourceGroups.map((group) => (
+          <div class="dd-col">
+            <div class="dd-col-head">
+              <span>{group.label}</span>
+            </div>
+            <div class="dd-card-stack">
+              {group.items.map((item) => (
+                <a
+                  href={item.url}
+                  class:list={["feat-card", isRouteActive(item.url) && "is-active-route"]}
+                  aria-current={isRouteActive(item.url) ? "page" : undefined}
+                >
+                  <span class="feat-icon" style={`background:${item.bg};color:${item.color}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={item.icon} />
+                    </svg>
+                  </span>
+                  <span class="feat-copy">
+                    <span class="feat-title-row">
+                      <span class="feat-title">{item.title}</span>
+                      <span class="feat-arrow" aria-hidden="true">→</span>
+                    </span>
+                    <span class="feat-desc">{item.desc}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="mega-footer">
+        <div class="mega-proof">
+          <span class="mega-proof-dot" aria-hidden="true"></span>
+          <span>Modular pricing · {BRAND_METRICS.platformFee} platform fee</span>
+        </div>
+        <div class="mega-footer-links">
+          <a href="/pricing/" class="mega-footer-link mega-footer-link--primary">
+            See Pricing <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MOBILE FULL-VIEWPORT TACTILE SHEET (<= 900px)
+       ═══════════════════════════════════════════════ -->
+  <div
+    id="mobile-menu"
+    class="mobile-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mobile navigation"
+    hidden
+  >
+    <div class="mobile-sheet-header">
+      <a href="/" class="mobile-sheet-logo" aria-label="EventHex Home">
+        <img
+          src="/brand/eventhex-logo.svg"
+          alt="EventHex"
+          width="150"
+          height="30"
+        />
+      </a>
+      <button
+        type="button"
+        class="mobile-close-btn"
+        id="mobile-menu-close"
+        aria-label="Close menu"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-sheet-scroll" aria-label="Mobile navigation">
+      <!-- Highlighted Pricing Card -->
+      <a
+        href="/pricing/"
+        class:list={["mob-pricing-card", isPricingActive && "is-active-route"]}
+        aria-current={isPricingActive ? "page" : undefined}
+      >
+        <div class="mob-pricing-copy">
+          <div class="mob-pricing-top">
+            <span class="mob-pricing-title">Pricing</span>
+            <span class="mob-pricing-pill">Modular · {BRAND_METRICS.platformFee} Fee</span>
+          </div>
+          <span class="mob-pricing-sub">Configure modules &amp; payment gateways</span>
+        </div>
+        <span class="mob-pricing-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <!-- Platform 4-Stage Lifecycle Section -->
+      <div class="mob-section-row">
+        <span class="mob-section-kicker">Platform · Event Lifecycle</span>
+        <a href="/features/" class="mob-section-link">All 32 modules →</a>
+      </div>
+
+      {platformPillars.map((pillar, idx) => (
+        <div class:list={["mob-acc", pillar.isAi && "mob-acc--ai", idx === 0 && "is-open"]}>
+          <button
+            type="button"
+            class="mob-acc-btn"
+            aria-expanded={idx === 0 ? "true" : "false"}
+            aria-controls={`mob-panel-${pillar.id}`}
+          >
+            <span class="mob-acc-left">
+              <span class:list={["mob-acc-badge", pillar.isAi && "mob-acc-badge--ai"]}>{pillar.num}</span>
+              <span class="mob-acc-heading">
+                <span class="mob-acc-title">{pillar.title}</span>
+                <span class="mob-acc-sub">{pillar.subtitle}</span>
+              </span>
+            </span>
+            <span class="mob-acc-right">
+              <span class="mob-acc-count">{pillar.count} modules</span>
+              <svg class="mob-acc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="mob-acc-body" id={`mob-panel-${pillar.id}`} hidden={idx !== 0}>
+            <div class="mob-feat-list">
+              {pillar.featured.map((item) => (
+                <a
+                  href={item.url}
+                  class:list={["mob-feat-row", isRouteActive(item.url) && "is-active-route"]}
+                  aria-current={isRouteActive(item.url) ? "page" : undefined}
+                >
+                  <span class="mob-feat-icon" style={`background:${item.bg};color:${item.color}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={item.icon} />
+                    </svg>
+                  </span>
+                  <span class="mob-feat-copy">
+                    <span class="mob-feat-title">{item.title}</span>
+                    <span class="mob-feat-desc">{item.desc}</span>
+                  </span>
+                  <span class="mob-row-chev" aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+
+            <div class="mob-chips-section">
+              <span class="mob-chips-label">{pillar.moreLabel}</span>
+              <div class="mob-chip-cloud">
+                {pillar.more.map((moreItem) => (
+                  <a
+                    href={moreItem.url}
+                    class:list={[
+                      "mob-chip",
+                      moreItem.accent && "mob-chip--accent",
+                      isRouteActive(moreItem.url) && "is-active-route",
+                    ]}
+                    aria-current={isRouteActive(moreItem.url) ? "page" : undefined}
+                  >
+                    {moreItem.title}
+                  </a>
+                ))}
               </div>
-              <div class="feat-items-grid">
-                {cat.items.map((item) => (
-                  <a href={item.url} class="integ-card">
-                    <span class="integ-icon" style={`background:${cat.bg}`}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={`color:${cat.color}`} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <!-- Explore Section: Solutions, Integrations, Resources -->
+      <div class="mob-section-row mob-section-row--spaced">
+        <span class="mob-section-kicker">Explore</span>
+      </div>
+
+      <!-- Solutions Accordion -->
+      <div class="mob-acc">
+        <button
+          type="button"
+          class="mob-acc-btn"
+          aria-expanded="false"
+          aria-controls="mob-panel-solutions"
+        >
+          <span class="mob-acc-left">
+            <span class="mob-acc-icon-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" />
+              </svg>
+            </span>
+            <span class="mob-acc-heading">
+              <span class="mob-acc-title">Solutions</span>
+              <span class="mob-acc-sub">6 Event Types · 15 Industries · GCC</span>
+            </span>
+          </span>
+          <span class="mob-acc-right">
+            <svg class="mob-acc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+
+        <div class="mob-acc-body" id="mob-panel-solutions" hidden>
+          <div class="mob-feat-list">
+            {solutionEventTypes.map((ev) => (
+              <a
+                href={ev.url}
+                class:list={["mob-feat-row", isRouteActive(ev.url) && "is-active-route"]}
+                aria-current={isRouteActive(ev.url) ? "page" : undefined}
+              >
+                <span class="mob-feat-icon" style={`background:${ev.bg};color:${ev.color}`}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={ev.icon} />
+                  </svg>
+                </span>
+                <span class="mob-feat-copy">
+                  <span class="mob-feat-title">{ev.title}</span>
+                  <span class="mob-feat-desc">{ev.desc}</span>
+                </span>
+                <span class="mob-row-chev" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+
+          <div class="mob-chips-section">
+            <span class="mob-chips-label">Industries &amp; Scale</span>
+            <div class="mob-chip-cloud">
+              {solutionIndustries.map((ind) => (
+                <a
+                  href={ind.url}
+                  class:list={["mob-chip", isRouteActive(ind.url) && "is-active-route"]}
+                  aria-current={isRouteActive(ind.url) ? "page" : undefined}
+                >
+                  {ind.title}
+                </a>
+              ))}
+              <a
+                href="/industries/middle-east/"
+                class:list={["mob-chip", "mob-chip--accent", isRouteActive("/industries/middle-east/") && "is-active-route"]}
+                aria-current={isRouteActive("/industries/middle-east/") ? "page" : undefined}
+              >
+                Middle East &amp; GCC
+              </a>
+              <a
+                href="/white-label/"
+                class:list={["mob-chip", "mob-chip--accent", isRouteActive("/white-label/") && "is-active-route"]}
+                aria-current={isRouteActive("/white-label/") ? "page" : undefined}
+              >
+                White-Label &amp; Agencies
+              </a>
+              <a href="/industries/" class="mob-chip mob-chip--accent">All 15 Industries →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrations Accordion -->
+      <div class="mob-acc">
+        <button
+          type="button"
+          class="mob-acc-btn"
+          aria-expanded="false"
+          aria-controls="mob-panel-integrations"
+        >
+          <span class="mob-acc-left">
+            <span class="mob-acc-icon-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </span>
+            <span class="mob-acc-heading">
+              <span class="mob-acc-title">Integrations</span>
+              <span class="mob-acc-sub">Payments · Messaging · Automation</span>
+            </span>
+          </span>
+          <span class="mob-acc-right">
+            <span class="mob-acc-count">9 tools</span>
+            <svg class="mob-acc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+
+        <div class="mob-acc-body" id="mob-panel-integrations" hidden>
+          {integrationGroups.map((group, gIdx) => (
+            <div class:list={["mob-group-block", gIdx > 0 && "mob-group-block--spaced"]}>
+              <span class="mob-chips-label">{group.label}</span>
+              <div class="mob-feat-list">
+                {group.items.map((item) => (
+                  <a
+                    href={item.url}
+                    class:list={["mob-feat-row", isRouteActive(item.url) && "is-active-route"]}
+                    aria-current={isRouteActive(item.url) ? "page" : undefined}
+                  >
+                    <span class="mob-feat-icon" style={`background:${item.bg};color:${item.color}`}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d={item.icon} />
                       </svg>
                     </span>
-                    <span class="integ-text">
-                      <span class="integ-title">{item.title}</span>
-                      <span class="integ-desc">{item.desc}</span>
+                    <span class="mob-feat-copy">
+                      <span class="mob-feat-title">{item.title}</span>
+                      <span class="mob-feat-desc">{item.desc}</span>
                     </span>
+                    <span class="mob-row-chev" aria-hidden="true">→</span>
                   </a>
                 ))}
               </div>
             </div>
           ))}
+          <div class="mob-chips-section">
+            <a href="/integrations/" class="mob-chip mob-chip--accent">Explore all integrations →</a>
+          </div>
         </div>
-
       </div>
 
-      <!-- Footer strip -->
-      <div class="mega-footer">
-        <div class="mega-footer-stats">
-          <span class="mega-footer-stat"><strong>{BRAND_METRICS.productModules}</strong> Event Modules</span>
-          <span class="mega-footer-sep">·</span>
-          <span class="mega-footer-stat"><strong>{BRAND_METRICS.eventsPowered}</strong> Events run</span>
-          <span class="mega-footer-sep">·</span>
-          <span class="mega-footer-stat"><strong>{BRAND_METRICS.countriesServed}</strong> Countries</span>
-        </div>
-        <a href="/book-a-demo/" class="mega-footer-cta">
-          See it live
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ INTEGRATIONS MEGA MENU ═══ -->
-  <div class="mega-dropdown mega-dropdown--sm" id="integrations-dropdown" role="menu">
-    <div class="mega-inner">
-      <div class="mega-header">
-        <span class="mega-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101"/><path d="M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-          Integrations
-        </span>
-        <span class="mega-header-text">Connect your existing tools</span>
-      </div>
-      <div class="integ-grid">
-        {integrationItems.map((item) => (
-          <a href={item.url} class="integ-card">
-            <span class="integ-icon" style={`background:${item.bg}`}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={`color:${item.color}`} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d={item.icon} />
+      <!-- Resources Accordion -->
+      <div class="mob-acc">
+        <button
+          type="button"
+          class="mob-acc-btn"
+          aria-expanded="false"
+          aria-controls="mob-panel-resources"
+        >
+          <span class="mob-acc-left">
+            <span class="mob-acc-icon-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2zM14 4v6h6" />
               </svg>
             </span>
-            <span class="integ-text">
-              <span class="integ-title">{item.title}</span>
-              <span class="integ-desc">{item.desc}</span>
+            <span class="mob-acc-heading">
+              <span class="mob-acc-title">Resources</span>
+              <span class="mob-acc-sub">Blog · Glossary · Templates · Compare</span>
             </span>
-          </a>
-        ))}
-      </div>
-      <div class="mega-footer">
-        <span class="mega-footer-stat">All integrations are free with every plan</span>
-        <a href="/integrations/" class="mega-footer-cta">
-          View all
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ INDUSTRIES MEGA MENU ═══ -->
-  <div class="mega-dropdown mega-dropdown--sm" id="industries-dropdown" role="menu">
-    <div class="mega-inner">
-      <div class="mega-header">
-        <span class="mega-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
-          Industries
-        </span>
-        <span class="mega-header-text">Built for your sector</span>
-      </div>
-      <div class="integ-grid">
-        {industryItems.map((item) => (
-          <a href={item.url} class="integ-card">
-            <span class="integ-icon" style={`background:${item.bg}`}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={`color:${item.color}`} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d={item.icon} />
-              </svg>
-            </span>
-            <span class="integ-text">
-              <span class="integ-title">{item.title}</span>
-              <span class="integ-desc">{item.desc}</span>
-            </span>
-          </a>
-        ))}
-      </div>
-      <div class="mega-footer">
-        <span class="mega-footer-stat">Tailored workflows for 15+ industries</span>
-        <a href="/industries/" class="mega-footer-cta">
-          View all
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Menu -->
-  <div id="mobile-menu" class="mobile-menu" hidden>
-    <nav class="mobile-nav">
-      <a href="/" class="mobile-link">Home</a>
-
-      <!-- Features accordion -->
-      <div class="mobile-accordion">
-        <button class="mobile-link mobile-accordion-btn" type="button">
-          Features
-          <svg class="mobile-accordion-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+          </span>
+          <span class="mob-acc-right">
+            <svg class="mob-acc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
         </button>
-        <div class="mobile-accordion-body" hidden>
-          {featureCategories.map((cat) => (
-            <div class="mobile-category">
-              <span class="mobile-category-label">{cat.label}</span>
-              {cat.items.map((item) => (
-                <a href={item.url} class="mobile-link mobile-link--sub">{item.title}</a>
-              ))}
-            </div>
-          ))}
+
+        <div class="mob-acc-body" id="mob-panel-resources" hidden>
+          <div class="mob-feat-list">
+            {resourceGroups.flatMap((g) => g.items).map((item) => (
+              <a
+                href={item.url}
+                class:list={["mob-feat-row", isRouteActive(item.url) && "is-active-route"]}
+                aria-current={isRouteActive(item.url) ? "page" : undefined}
+              >
+                <span class="mob-feat-icon" style={`background:${item.bg};color:${item.color}`}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={item.icon} />
+                  </svg>
+                </span>
+                <span class="mob-feat-copy">
+                  <span class="mob-feat-title">{item.title}</span>
+                  <span class="mob-feat-desc">{item.desc}</span>
+                </span>
+                <span class="mob-row-chev" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
-
-      <!-- Integrations accordion -->
-      <div class="mobile-accordion">
-        <button class="mobile-link mobile-accordion-btn" type="button">
-          Integrations
-          <svg class="mobile-accordion-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
-        </button>
-        <div class="mobile-accordion-body" hidden>
-          {integrationItems.map((child) => (
-            <a href={child.url} class="mobile-link mobile-link--sub">{child.title}</a>
-          ))}
-          <a href="/integrations/" class="mobile-link mobile-link--sub mobile-link--view-all">View all integrations →</a>
-        </div>
-      </div>
-
-      <!-- Industries accordion -->
-      <div class="mobile-accordion">
-        <button class="mobile-link mobile-accordion-btn" type="button">
-          Industries
-          <svg class="mobile-accordion-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
-        </button>
-        <div class="mobile-accordion-body" hidden>
-          {industryItems.map((child) => (
-            <a href={child.url} class="mobile-link mobile-link--sub">{child.title}</a>
-          ))}
-          <a href="/industries/" class="mobile-link mobile-link--sub mobile-link--view-all">View all industries →</a>
-        </div>
-      </div>
-
-      <a href="/blog/" class="mobile-link">Blog</a>
-      <a href="/contact-en/" class="mobile-link">Contact</a>
-      <a href="/book-a-demo/" class="cta-button cta-button--mobile">Get a demo</a>
     </nav>
+
+    <!-- Sticky Frosted Bottom CTA Footer -->
+    <div class="mobile-sheet-footer">
+      <p class="mob-proof">
+        {BRAND_METRICS.eventsPowered} Events · {BRAND_METRICS.countriesServed} Countries · {BRAND_METRICS.g2Rating} on G2
+      </p>
+      <div class="mob-cta-row">
+        <a href="/contact-en/" class="mob-btn-outline">Contact</a>
+        <a href="/book-a-demo/" class="mob-btn-primary" data-cta-location="header">Book a Demo</a>
+      </div>
+    </div>
   </div>
 </header>
 
 <style>
   /* ═══════════════════════════════════════════════
-     HEADER BASE
+     HEADER BASE & FROSTED GLASS SURFACE
   ═══════════════════════════════════════════════ */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: var(--ds-white);
-    border-bottom: 1px solid var(--ds-surface-tab);
-    transition: background 0.2s ease, border-color 0.2s ease;
+    font-family: var(--ds-font-body);
   }
-  .site-header--transparent {
+  .site-header.site-header--menu-open,
+  .site-header.site-header--dropdown-open {
+    z-index: 10050;
+  }
+
+  .header-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--ds-white) 86%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-ink) 7%, transparent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ds-night) 4%, transparent);
+    transition:
+      background 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .site-header--transparent .header-surface {
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border-bottom-color: transparent;
+    box-shadow: none;
+  }
+
+  /* Subtle frosted backdrop scrim behind open desktop dropdown */
+  .header-scrim {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    background: color-mix(in srgb, var(--ds-night) 14%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+  .header-scrim.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .header-inner {
+    position: relative;
+    z-index: 10;
     max-width: 1200px;
+    height: 68px;
     margin: 0 auto;
+    padding: 0 24px;
     display: flex;
     align-items: center;
-    padding: 0 24px;
-    height: 68px;
-    gap: 0;
+    justify-content: space-between;
+    gap: 16px;
   }
 
   .header-logo {
     flex: 0 0 auto;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    margin-right: auto;
+    border-radius: 8px;
+    outline-offset: 4px;
   }
-  .header-logo img { height: 34px; width: auto; }
+  .header-logo img {
+    display: block;
+    height: 32px;
+    width: auto;
+  }
 
   /* ═══════════════════════════════════════════════
-     DESKTOP NAV
+     DESKTOP 5-ITEM NAV BAR
   ═══════════════════════════════════════════════ */
   .header-nav {
     display: flex;
     align-items: center;
     gap: 4px;
-    margin-right: 20px;
   }
-  .nav-item { position: relative; }
+
+  .nav-item {
+    position: relative;
+  }
+
   .nav-link {
-    font-family: var(--font-body);
-    font-size: 15px;
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--ds-font-body);
+    font-size: 14.5px;
     font-weight: 500;
-    color: var(--ds-ink);
+    letter-spacing: -0.008em;
+    color: var(--ds-ink-2);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 8px 14px;
-    border-radius: 8px;
-    transition: background 0.15s, color 0.15s;
+    gap: 5px;
+    padding: 8px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
   }
+
   .nav-link:hover,
   .nav-link:focus-visible {
-    background: var(--ds-surface);
-    color: var(--ds-blue);
+    background: color-mix(in srgb, var(--ds-surface-tint) 58%, transparent);
+    color: var(--ds-ink);
+    outline: none;
   }
-  .dropdown-arrow { transition: transform 0.2s; flex-shrink: 0; }
-  .nav-item--dropdown.mega-active .dropdown-arrow { transform: rotate(180deg); }
+  .nav-link:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-blue) 30%, transparent);
+  }
+
+  .nav-link.is-current {
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    border-color: color-mix(in srgb, var(--ds-blue) 14%, transparent);
+  }
+
+  .dropdown-arrow {
+    flex-shrink: 0;
+    opacity: 0.7;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease;
+  }
+
   .nav-item--dropdown.mega-active .nav-link {
-    background: var(--ds-surface);
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    border-color: color-mix(in srgb, var(--ds-blue) 16%, transparent);
+  }
+  .nav-item--dropdown.mega-active .dropdown-arrow {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+
+  /* Right Action Cluster */
+  .header-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .header-contact {
+    font-family: var(--ds-font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: -0.008em;
+    color: var(--ds-sub);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 9px;
+    white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .header-contact:hover,
+  .header-contact:focus-visible {
+    background: color-mix(in srgb, var(--ds-surface-tint) 58%, transparent);
+    color: var(--ds-ink);
+    outline: none;
+  }
+  .header-contact.is-current {
+    background: var(--ds-surface-tint);
     color: var(--ds-blue);
   }
 
-  /* CTA */
-  .header-cta { flex-shrink: 0; }
   .cta-button {
-    font-family: var(--font-body);
+    font-family: var(--ds-font-body);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: -0.008em;
     color: var(--ds-white);
     background: var(--ds-blue);
-    padding: 9px 20px;
+    padding: 9px 18px;
     border-radius: 10px;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-    border: none;
+    border: 1px solid color-mix(in srgb, var(--ds-blue-hover) 45%, transparent);
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 1px 3px rgba(55,93,251,.3), 0 4px 12px rgba(55,93,251,.15);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-white) 22%, transparent),
+      0 1px 2px color-mix(in srgb, var(--ds-night) 12%, transparent),
+      0 6px 16px -6px color-mix(in srgb, var(--ds-blue) 48%, transparent);
+    transition:
+      background 0.18s ease,
+      transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.18s ease;
   }
   .cta-button:hover {
     background: var(--ds-blue-hover);
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(55,93,251,.35), 0 6px 20px rgba(55,93,251,.2);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-white) 26%, transparent),
+      0 2px 6px color-mix(in srgb, var(--ds-night) 14%, transparent),
+      0 10px 22px -8px color-mix(in srgb, var(--ds-blue) 56%, transparent);
+  }
+  .cta-button:active {
+    transform: translateY(0);
+  }
+  .cta-button:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--ds-blue) 28%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--ds-white) 24%, transparent);
   }
 
-  /* Mobile toggle */
+  /* Mobile Hamburger Trigger */
   .mobile-toggle {
     display: none;
-    background: none;
-    border: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: color-mix(in srgb, var(--ds-white) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ds-ink) 9%, transparent);
     cursor: pointer;
-    padding: 8px;
     color: var(--ds-ink);
-    border-radius: 8px;
-    transition: background 0.15s;
+    border-radius: 10px;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   }
-  .mobile-toggle:hover { background: var(--ds-surface); }
+  .mobile-toggle:hover {
+    background: var(--ds-surface);
+    border-color: color-mix(in srgb, var(--ds-blue) 24%, transparent);
+    color: var(--ds-blue);
+  }
 
   /* ═══════════════════════════════════════════════
-     MEGA DROPDOWN SHELL
+     MEGA-MENU GLASS SHELL
   ═══════════════════════════════════════════════ */
   .mega-dropdown {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 10px);
     left: 50%;
-    transform: translateX(-50%);
-    width: calc(100vw - 48px);
-    max-width: 1200px;
+    transform: translateX(-50%) translateY(-8px) scale(0.988);
+    transform-origin: top center;
+    width: calc(100vw - 32px);
     opacity: 0;
     visibility: hidden;
-    translate: 0 8px;
-    transition: opacity 0.18s ease, visibility 0.18s ease, translate 0.18s ease;
-    z-index: 200;
     pointer-events: none;
+    z-index: 20;
+    transition:
+      opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .mega-dropdown--sm { max-width: 780px; }
+
+  /* Invisible hover bridge between header bar and floating glass card */
+  .mega-dropdown::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    height: 14px;
+  }
+
   .mega-dropdown.is-open {
     opacity: 1;
     visibility: visible;
-    translate: 0 0;
     pointer-events: auto;
+    transform: translateX(-50%) translateY(0) scale(1);
   }
+
+  .mega-dropdown--platform {
+    max-width: 1180px;
+  }
+  .mega-dropdown--solutions {
+    max-width: 960px;
+  }
+  .mega-dropdown--integrations {
+    max-width: 960px;
+  }
+
+  /* Resources popover anchored cleanly beneath its nav trigger */
+  .mega-dropdown--resources {
+    max-width: 580px;
+    width: min(580px, calc(100vw - 32px));
+    left: var(--res-left, auto);
+    right: var(--res-right, 24px);
+    transform: translateY(-8px) scale(0.988);
+    transform-origin: top right;
+  }
+  .mega-dropdown--resources.is-open {
+    transform: translateY(0) scale(1);
+  }
+
   .mega-inner {
-    background: var(--ds-white);
-    border: 1px solid var(--ds-line-strong);
-    border-radius: 20px;
-    box-shadow: 0 8px 48px -8px rgba(28,46,100,.14), 0 2px 8px rgba(28,46,100,.06);
+    background: color-mix(in srgb, var(--ds-white) 97%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid color-mix(in srgb, var(--ds-ink) 8%, transparent);
+    border-radius: 22px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-white) 92%, transparent),
+      0 24px 64px -16px color-mix(in srgb, var(--ds-night) 16%, transparent),
+      0 4px 16px -4px color-mix(in srgb, var(--ds-night) 6%, transparent);
     overflow: hidden;
   }
 
-  /* ── Shared header strip ── */
-  .mega-header {
+  /* ── Platform Top Eyebrow Progression Bar ── */
+  .mega-eyebrow-bar {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 16px 24px 12px 24px;
-    border-bottom: 1px solid var(--ds-surface-tab);
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 22px 11px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+    background: color-mix(in srgb, var(--ds-surface) 58%, var(--ds-white));
   }
-  .mega-badge {
+
+  .mega-eyebrow-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ds-muted);
+  }
+
+  .mega-eyebrow-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ds-sub);
+  }
+
+  .lifecycle-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .lifecycle-step em {
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ds-blue);
+    font-variant-numeric: tabular-nums;
+  }
+  .lifecycle-step--ai {
+    color: var(--ds-indigo);
+    font-weight: 600;
+  }
+  .lifecycle-arrow,
+  .lifecycle-dot {
+    color: var(--ds-label);
+  }
+  .lifecycle-total {
+    color: var(--ds-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ═══════════════════════════════════════════════
+     1. PLATFORM 4-PILLAR GRID (Aligned Divider Row)
+  ═══════════════════════════════════════════════ */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.06fr;
+    gap: 10px;
+    padding: 14px 16px 14px;
+    align-items: stretch;
+  }
+
+  .pillar-col {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px 10px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    min-width: 0;
+  }
+
+  .pillar-col--ai {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ds-surface-tint) 65%, var(--ds-white)) 0%,
+      color-mix(in srgb, var(--ds-cat-violet-bg) 50%, var(--ds-white)) 100%
+    );
+    border-color: color-mix(in srgb, var(--ds-blue) 18%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-white) 80%, transparent);
+  }
+
+  .pillar-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 6px 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-ink) 7%, transparent);
+    min-height: 48px;
+  }
+  .pillar-col--ai .pillar-head {
+    border-bottom-color: color-mix(in srgb, var(--ds-blue) 14%, transparent);
+  }
+
+  .pillar-head-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .pillar-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-blue);
+    background: var(--ds-surface-tint);
+    padding: 2px 6px;
+    border-radius: 6px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .pillar-num--ai {
+    background: var(--ds-blue);
+    color: var(--ds-white);
+  }
+
+  .pillar-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ds-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pillar-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ds-muted);
+    padding-left: 1px;
+  }
+
+  .pillar-count {
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-muted);
+    background: color-mix(in srgb, var(--ds-ink) 5%, transparent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pillar-col--ai .pillar-count {
+    background: color-mix(in srgb, var(--ds-blue) 12%, transparent);
+    color: var(--ds-blue);
+  }
+
+  /* Featured 4 rows: uniform height so the divider below aligns at exact same Y across all 4 columns */
+  .pillar-featured {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .feat-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 9px;
+    min-height: 54px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    min-width: 0;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .feat-card:hover,
+  .feat-card:focus-visible {
+    background: color-mix(in srgb, var(--ds-surface-tint) 42%, var(--ds-white));
+    border-color: color-mix(in srgb, var(--ds-blue) 14%, transparent);
+    box-shadow: 0 2px 8px -4px color-mix(in srgb, var(--ds-night) 8%, transparent);
+    outline: none;
+  }
+
+  .pillar-col--ai .feat-card:hover,
+  .pillar-col--ai .feat-card:focus-visible {
+    background: color-mix(in srgb, var(--ds-white) 84%, transparent);
+    border-color: color-mix(in srgb, var(--ds-blue) 20%, transparent);
+  }
+
+  .feat-card.is-active-route {
+    background: color-mix(in srgb, var(--ds-surface-tint) 60%, var(--ds-white));
+    border-color: color-mix(in srgb, var(--ds-blue) 22%, transparent);
+  }
+
+  .feat-card--compact {
+    min-height: 50px;
+    padding: 7px 9px;
+  }
+
+  .feat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .feat-card:hover .feat-icon {
+    transform: scale(1.04);
+  }
+
+  .feat-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .feat-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .feat-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ds-ink);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feat-card:hover .feat-title,
+  .feat-card.is-active-route .feat-title {
+    color: var(--ds-blue);
+  }
+
+  .feat-arrow {
+    font-size: 12px;
+    color: var(--ds-blue);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+  }
+  .feat-card:hover .feat-arrow,
+  .feat-card:focus-visible .feat-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .feat-desc {
+    font-size: 11.5px;
+    color: var(--ds-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Exact horizontal divider aligned across all 4 columns */
+  .pillar-divider {
+    height: 1px;
+    background: color-mix(in srgb, var(--ds-ink) 7%, transparent);
+    margin: 10px 6px 9px;
+    flex-shrink: 0;
+  }
+  .pillar-col--ai .pillar-divider {
+    background: color-mix(in srgb, var(--ds-blue) 15%, transparent);
+  }
+
+  .pillar-more-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  .pillar-more-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ds-label);
+    padding: 0 6px 2px;
+  }
+
+  .pillar-more-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .more-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5.5px 7px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ds-ink-2);
+    text-decoration: none;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .more-link:hover,
+  .more-link:focus-visible {
+    background: color-mix(in srgb, var(--ds-surface-tint) 52%, transparent);
+    color: var(--ds-blue);
+    outline: none;
+  }
+  .pillar-col--ai .more-link:hover,
+  .pillar-col--ai .more-link:focus-visible {
+    background: color-mix(in srgb, var(--ds-white) 76%, transparent);
+  }
+  .more-link.is-active-route {
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    font-weight: 600;
+  }
+  .more-link--accent {
+    color: var(--ds-blue);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .more-link-arrow {
+    font-size: 11.5px;
+    color: var(--ds-blue);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.15s ease, transform 0.16s ease;
+  }
+  .more-link:hover .more-link-arrow,
+  .more-link:focus-visible .more-link-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ═══════════════════════════════════════════════
+     2. SOLUTIONS, 3. INTEGRATIONS, 4. RESOURCES GRIDS
+  ═══════════════════════════════════════════════ */
+  .sol-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 1.12fr 0.9fr;
+    gap: 16px;
+    padding: 18px 20px 18px;
+  }
+
+  .int-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 18px 20px 18px;
+  }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 18px 20px 18px;
+  }
+
+  .dd-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .dd-col--bordered {
+    border-left: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+    padding: 0 16px;
+  }
+
+  .dd-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-muted);
+    padding: 0 8px 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+  }
+
+  .dd-col-count {
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--ds-ink) 5%, transparent);
+    color: var(--ds-muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .dd-card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  /* Industries 2-col compact text grid */
+  .ind-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 6px;
+  }
+
+  .ind-pill-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ds-ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .ind-pill-link:hover,
+  .ind-pill-link:focus-visible {
+    background: var(--ds-surface);
+    color: var(--ds-blue);
+    outline: none;
+  }
+  .ind-pill-link.is-active-route {
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    font-weight: 600;
+  }
+  .ind-arrow {
+    font-size: 11px;
+    opacity: 0;
+    transform: translateX(-3px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .ind-pill-link:hover .ind-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .dd-inline-cta {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
-    background: var(--ds-surface-tint);
-    color: var(--ds-blue);
-    font-size: 12px;
+    margin-top: auto;
+    padding: 10px 10px 2px;
+    font-size: 12.5px;
     font-weight: 600;
-    border-radius: 100px;
-    white-space: nowrap;
+    color: var(--ds-blue);
+    text-decoration: none;
+    transition: color 0.14s ease;
   }
-  .mega-header-text {
-    font-size: 13px;
-    color: var(--ds-muted);
-    font-weight: 400;
+  .dd-inline-cta:hover {
+    color: var(--ds-blue-hover);
   }
 
-  /* ── Shared footer strip ── */
+  /* Regions & Scale tinted card stack */
+  .scale-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .scale-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 14px;
+    border-radius: 13px;
+    border: 1px solid color-mix(in srgb, var(--ds-ink) 8%, transparent);
+    background: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-white));
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+  .scale-card:hover,
+  .scale-card:focus-visible {
+    background: var(--ds-surface);
+    border-color: color-mix(in srgb, var(--ds-blue) 28%, transparent);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  .scale-card--accent {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ds-surface-tint) 70%, var(--ds-white)) 0%,
+      color-mix(in srgb, var(--ds-cat-violet-bg) 55%, var(--ds-white)) 100%
+    );
+    border-color: color-mix(in srgb, var(--ds-blue) 22%, transparent);
+  }
+  .scale-card--accent:hover {
+    border-color: color-mix(in srgb, var(--ds-blue) 42%, transparent);
+  }
+  .scale-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ds-ink);
+  }
+  .scale-card--accent .scale-card-title {
+    color: var(--ds-blue);
+  }
+  .scale-card-desc {
+    font-size: 11.5px;
+    color: var(--ds-muted);
+    line-height: 1.4;
+  }
+
+  /* ── Calm Shared Panel Footer ── */
   .mega-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 24px;
-    background: var(--ds-surface);
-    border-top: 1px solid var(--ds-surface-tint);
-    gap: 12px;
+    gap: 16px;
+    padding: 12px 22px;
+    background: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-white));
+    border-top: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+    font-size: 12.5px;
   }
-  .mega-footer-stats {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .mega-footer-stat {
-    font-size: 13px;
-    color: var(--ds-muted);
-  }
-  .mega-footer-stat strong { color: var(--ds-ink); font-weight: 600; }
-  .mega-footer-sep { color: var(--ds-line-strong); font-size: 16px; }
-  .mega-footer-cta {
+
+  .mega-proof {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 16px;
-    background: var(--ds-blue);
-    color: var(--ds-white);
-    font-size: 13px;
+    gap: 8px;
+    color: var(--ds-muted);
+    font-weight: 500;
+  }
+  .mega-proof strong {
+    color: var(--ds-ink);
     font-weight: 600;
-    border-radius: 8px;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background 0.15s;
+  }
+  .mega-proof-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ds-blue);
     flex-shrink: 0;
   }
-  .mega-footer-cta:hover { background: var(--ds-blue-hover); }
-
-  /* ═══════════════════════════════════════════════
-     FEATURES MEGA — two-panel: tabs left, items right
-  ═══════════════════════════════════════════════ */
-  .mega-dropdown--features { max-width: 860px; }
-
-  .feat-layout {
-    display: flex;
-    min-height: 300px;
+  .mega-proof-sep {
+    margin: 0 5px;
+    color: var(--ds-label);
   }
 
-  /* Left column: category tab list */
-  .feat-tabs {
-    display: flex;
-    flex-direction: column;
-    width: 210px;
-    flex-shrink: 0;
-    padding: 12px 8px;
-    background: var(--ds-surface);
-    border-right: 1px solid var(--ds-surface-tab);
-    gap: 2px;
-  }
-  .feat-tab {
-    display: flex;
+  .mega-footer-links {
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 10px;
-    border: none;
-    background: none;
-    border-radius: 10px;
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-    font-family: var(--font-body);
-    transition: background 0.12s;
-  }
-  .feat-tab:hover { background: var(--ds-surface); }
-  .feat-tab--active { background: var(--cat-bg, var(--ds-surface-tint)); }
-  .feat-tab-icon {
+    gap: 18px;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--ds-white);
-    border-radius: 7px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
   }
-  .feat-tab-label {
-    flex: 1;
+
+  .mega-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--ds-sub);
+    color: var(--ds-ink-2);
+    text-decoration: none;
     white-space: nowrap;
+    transition: color 0.14s ease;
   }
-  .feat-tab--active .feat-tab-label { color: var(--cat-color); }
-  .feat-tab-arrow {
-    flex-shrink: 0;
-    color: var(--ds-line-strong);
+  .mega-footer-link:hover {
+    color: var(--ds-blue);
+  }
+  .mega-footer-link--primary {
+    color: var(--ds-blue);
+  }
+  .mega-footer-link--primary:hover {
+    color: var(--ds-blue-hover);
+  }
+
+  /* ═══════════════════════════════════════════════
+     MOBILE FULL-VIEWPORT TACTILE SHEET (<= 900px)
+  ═══════════════════════════════════════════════ */
+  .mobile-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--ds-white) 98%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
     opacity: 0;
-    transition: opacity 0.12s;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .feat-tab--active .feat-tab-arrow,
-  .feat-tab:hover .feat-tab-arrow { opacity: 1; }
-  .feat-tab--active .feat-tab-arrow { color: var(--cat-color); }
-
-  /* Right column: item panels */
-  .feat-panels {
-    flex: 1;
-    min-width: 0;
-    padding: 16px;
+  .mobile-sheet[hidden] {
+    display: none;
   }
-  .feat-items { display: none; }
-  .feat-items--active { display: block; }
-  .feat-items-heading {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-bottom: 10px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid var(--ds-surface-tab);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--cat-color, var(--ds-label));
-  }
-  .feat-items-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4px;
+  .mobile-sheet.is-open {
+    opacity: 1;
+    transform: translateY(0);
   }
 
-  /* ═══════════════════════════════════════════════
-     INTEGRATIONS — 3-column icon cards
-  ═══════════════════════════════════════════════ */
-  .integ-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    padding: 16px 16px 8px 16px;
-  }
-  .integ-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    text-decoration: none;
-    border: 1px solid transparent;
-    transition: background 0.12s, border-color 0.12s;
-  }
-  .integ-card:hover {
-    background: var(--ds-surface);
-    border-color: var(--ds-surface-tint);
-  }
-  .integ-icon {
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-  }
-  .integ-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .integ-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ds-ink);
-    white-space: nowrap;
-  }
-  .integ-desc {
-    font-size: 12px;
-    color: var(--ds-label);
-    line-height: 1.35;
-  }
-
-  /* ═══════════════════════════════════════════════
-     MOBILE MENU
-  ═══════════════════════════════════════════════ */
-  .mobile-menu {
-    background: var(--ds-white);
-    border-top: 1px solid var(--ds-surface-tab);
-    padding: 12px 16px 20px;
-    max-height: calc(100vh - 68px);
-    overflow-y: auto;
-  }
-  .mobile-nav { display: flex; flex-direction: column; gap: 2px; }
-  .mobile-link {
-    display: block;
-    padding: 10px 14px;
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--ds-ink);
-    text-decoration: none;
-    border-radius: 10px;
-    transition: background 0.12s;
-  }
-  .mobile-link:hover { background: var(--ds-surface); color: var(--ds-blue); }
-  .mobile-link--sub {
-    padding-left: 30px;
-    font-weight: 400;
-    font-size: 14px;
-    color: var(--ds-muted);
-  }
-  .mobile-link--view-all { color: var(--ds-blue); font-weight: 600; font-size: 13px; }
-  .mobile-accordion-btn {
+  .mobile-sheet-header {
+    height: 68px;
+    padding: 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    text-align: left;
+    border-bottom: 1px solid var(--ds-line);
+    background: color-mix(in srgb, var(--ds-white) 94%, transparent);
+    flex-shrink: 0;
   }
-  .mobile-accordion-arrow { transition: transform 0.2s; flex-shrink: 0; }
-  .mobile-accordion-btn[aria-expanded="true"] .mobile-accordion-arrow { transform: rotate(180deg); }
-  .mobile-accordion-body { padding-left: 4px; }
-  .mobile-category { margin-bottom: 6px; }
-  .mobile-category-label {
+  .mobile-sheet-logo {
+    display: inline-flex;
+    align-items: center;
+  }
+  .mobile-sheet-logo img {
     display: block;
-    padding: 6px 14px 3px 30px;
-    font-family: 'Inter', sans-serif;
+    height: 30px;
+    width: auto;
+  }
+
+  .mobile-close-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--ds-line-strong);
+    background: var(--ds-surface);
+    color: var(--ds-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .mobile-close-btn:hover,
+  .mobile-close-btn:focus-visible {
+    background: var(--ds-surface-tint);
+    border-color: color-mix(in srgb, var(--ds-blue) 28%, transparent);
+    color: var(--ds-blue);
+    outline: none;
+  }
+
+  .mobile-sheet-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mobile-sheet-scroll > * {
+    flex-shrink: 0;
+  }
+
+  /* Highlighted Pricing Card */
+  .mob-pricing-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ds-surface-tint) 75%, var(--ds-white)) 0%,
+      color-mix(in srgb, var(--ds-cat-violet-bg) 68%, var(--ds-white)) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--ds-blue) 22%, transparent);
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-white) 85%, transparent);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .mob-pricing-card:active {
+    transform: scale(0.99);
+  }
+  .mob-pricing-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .mob-pricing-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mob-pricing-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ds-ink);
+  }
+  .mob-pricing-pill {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--ds-blue);
+    background: color-mix(in srgb, var(--ds-white) 86%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ds-blue) 20%, transparent);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .mob-pricing-sub {
+    font-size: 12.5px;
+    color: var(--ds-sub);
+  }
+  .mob-pricing-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--ds-white);
+    border: 1px solid color-mix(in srgb, var(--ds-blue) 18%, transparent);
+    color: var(--ds-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .mob-section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px 0;
+  }
+  .mob-section-row--spaced {
+    padding-top: 10px;
+  }
+  .mob-section-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
     color: var(--ds-label);
   }
-  .cta-button--mobile {
-    margin-top: 10px;
+  .mob-section-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ds-blue);
+    text-decoration: none;
+  }
+
+  /* Tactile Accordion Cards */
+  .mob-acc {
+    border: 1px solid var(--ds-line);
+    border-radius: 14px;
+    background: var(--ds-white);
+    overflow: hidden;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .mob-acc.is-open {
+    border-color: color-mix(in srgb, var(--ds-blue) 22%, transparent);
+    box-shadow: 0 6px 20px -12px color-mix(in srgb, var(--ds-night) 14%, transparent);
+  }
+  .mob-acc--ai {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ds-surface-tint) 55%, var(--ds-white)) 0%,
+      color-mix(in srgb, var(--ds-cat-violet-bg) 42%, var(--ds-white)) 100%
+    );
+    border-color: color-mix(in srgb, var(--ds-blue) 18%, transparent);
+  }
+
+  .mob-acc-btn {
     width: 100%;
+    min-height: 54px;
+    padding: 11px 14px;
+    appearance: none;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--ds-font-body);
+  }
+
+  .mob-acc-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .mob-acc-badge,
+  .mob-acc-icon-pill {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--ds-surface-tint);
+    color: var(--ds-blue);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .mob-acc-badge--ai {
+    background: var(--ds-blue);
+    color: var(--ds-white);
+  }
+
+  .mob-acc-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .mob-acc-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ds-ink);
+    line-height: 1.25;
+  }
+  .mob-acc-sub {
+    font-size: 12px;
+    color: var(--ds-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mob-acc-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .mob-acc-count {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-muted);
+    background: var(--ds-surface-tab);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .mob-acc--ai .mob-acc-count {
+    background: color-mix(in srgb, var(--ds-blue) 12%, transparent);
+    color: var(--ds-blue);
+  }
+
+  .mob-acc-chev {
+    color: var(--ds-muted);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.16s ease;
+  }
+  .mob-acc.is-open .mob-acc-chev {
+    transform: rotate(180deg);
+    color: var(--ds-blue);
+  }
+
+  .mob-acc-body {
+    padding: 4px 12px 14px;
+    border-top: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+  }
+  .mob-acc-body[hidden] {
+    display: none;
+  }
+  .mob-acc--ai .mob-acc-body {
+    border-top-color: color-mix(in srgb, var(--ds-blue) 14%, transparent);
+  }
+
+  .mob-feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+  }
+
+  .mob-feat-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 48px;
+    padding: 7px 8px;
+    border-radius: 11px;
+    text-decoration: none;
+    transition: background 0.14s ease;
+  }
+  .mob-feat-row:hover,
+  .mob-feat-row:active {
+    background: var(--ds-surface);
+  }
+  .mob-feat-row.is-active-route {
+    background: var(--ds-surface-tint);
+  }
+
+  .mob-feat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mob-feat-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
+  }
+  .mob-feat-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ds-ink);
+    line-height: 1.25;
+  }
+  .mob-feat-desc {
+    font-size: 12px;
+    color: var(--ds-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mob-row-chev {
+    font-size: 13px;
+    color: var(--ds-label);
+    flex-shrink: 0;
+  }
+
+  .mob-group-block--spaced {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--ds-ink) 6%, transparent);
+  }
+
+  .mob-chips-section {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--ds-ink) 7%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mob-acc--ai .mob-chips-section {
+    border-top-color: color-mix(in srgb, var(--ds-blue) 14%, transparent);
+  }
+
+  .mob-chips-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ds-label);
+    padding: 0 2px;
+  }
+
+  .mob-chip-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .mob-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ds-ink-2);
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    text-decoration: none;
+    line-height: 1.2;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .mob-chip:hover,
+  .mob-chip:active {
+    background: var(--ds-surface-tint);
+    border-color: color-mix(in srgb, var(--ds-blue) 24%, transparent);
+    color: var(--ds-blue);
+  }
+  .mob-chip--accent,
+  .mob-chip.is-active-route {
+    background: var(--ds-surface-tint);
+    border-color: color-mix(in srgb, var(--ds-blue) 22%, transparent);
+    color: var(--ds-blue);
+    font-weight: 600;
+  }
+
+  /* Sticky Frosted Mobile Bottom CTA Footer */
+  .mobile-sheet-footer {
+    flex-shrink: 0;
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--ds-white) 95%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--ds-line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mob-proof {
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ds-muted);
+  }
+
+  .mob-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mob-btn-outline,
+  .mob-btn-primary {
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--ds-font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  }
+  .mob-btn-outline {
+    background: var(--ds-white);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-line-strong);
+  }
+  .mob-btn-outline:active {
+    background: var(--ds-surface);
+    transform: scale(0.99);
+  }
+  .mob-btn-primary {
+    background: var(--ds-blue);
+    color: var(--ds-white);
+    border: 1px solid color-mix(in srgb, var(--ds-blue-hover) 45%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ds-white) 22%, transparent),
+      0 8px 18px -8px color-mix(in srgb, var(--ds-blue) 52%, transparent);
+  }
+  .mob-btn-primary:active {
+    background: var(--ds-blue-hover);
+    transform: scale(0.99);
   }
 
   /* ═══════════════════════════════════════════════
-     RESPONSIVE
+     RESPONSIVE BREAKPOINTS
   ═══════════════════════════════════════════════ */
-  @media (max-width: 1100px) {
-    .header-nav { gap: 0; }
-    .nav-link { font-size: 14px; padding: 8px 10px; }
+  @media (max-width: 1140px) {
+    .pillar-grid {
+      gap: 8px;
+      padding: 12px;
+    }
+    .pillar-col {
+      padding: 10px 8px 8px;
+    }
+    .feat-card {
+      padding: 7px 7px;
+      gap: 9px;
+    }
+    .feat-icon {
+      width: 30px;
+      height: 30px;
+    }
+    .nav-link {
+      font-size: 14px;
+      padding: 8px 10px;
+    }
   }
+
   @media (max-width: 900px) {
-    .header-nav { display: none; }
-    .header-cta { display: none; }
-    .mobile-toggle { display: block; }
-    .header-inner { padding: 0 16px; }
-    .mega-dropdown { display: none; }
+    .header-nav,
+    .header-cta,
+    .mega-dropdown,
+    .header-scrim {
+      display: none;
+    }
+    .mobile-toggle {
+      display: inline-flex;
+    }
+    .header-inner {
+      padding: 0 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-surface,
+    .header-scrim,
+    .mega-dropdown,
+    .mobile-sheet,
+    .dropdown-arrow,
+    .feat-icon,
+    .feat-arrow,
+    .cta-button,
+    .mob-acc-chev {
+      transition: none;
+    }
   }
 </style>
 
 <script>
-  // Transparent header over hero section only; solid once scrolled past it
-  const siteHeader = document.getElementById('site-header');
-  const heroOuter = document.querySelector('.hero-outer');
-  if (siteHeader && heroOuter) {
-    const SCROLL_THRESHOLD = 10;
-    const syncHeaderBg = () => {
-      siteHeader.classList.toggle('site-header--transparent', window.scrollY < SCROLL_THRESHOLD);
-    };
-    syncHeaderBg();
-    window.addEventListener('scroll', syncHeaderBg, { passive: true });
+  const siteHeader = document.getElementById("site-header");
+  const heroOuter = document.querySelector(".hero-outer");
+  const scrim = document.getElementById("header-scrim");
+  const mobileBtn = document.getElementById("mobile-menu-btn") as HTMLButtonElement | null;
+  const mobileCloseBtn = document.getElementById("mobile-menu-close") as HTMLButtonElement | null;
+  const mobileMenu = document.getElementById("mobile-menu");
+
+  const dropdownItems = Array.from(document.querySelectorAll<HTMLElement>(".nav-item--dropdown"));
+  const allDropdowns = Array.from(document.querySelectorAll<HTMLElement>(".mega-dropdown"));
+  const resourcesDropdown = document.getElementById("resources-dropdown");
+  const resourcesNavItem = document.querySelector<HTMLElement>(
+    '.nav-item--dropdown[data-dropdown="resources-dropdown"]'
+  );
+
+  let activeDropdownId: string | null = null;
+  let lastTriggerBtn: HTMLButtonElement | null = null;
+  let openedViaHoverAt = 0;
+  let closeTimer: ReturnType<typeof setTimeout> | null = null;
+  let mobileCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const SCROLL_THRESHOLD = 10;
+
+  function isMobileSheetOpen(): boolean {
+    return Boolean(mobileMenu && !mobileMenu.hasAttribute("hidden"));
   }
 
-  const btn = document.getElementById('mobile-menu-btn');
-  const menu = document.getElementById('mobile-menu');
-  btn?.addEventListener('click', () => {
-    const isHidden = menu?.hasAttribute('hidden');
-    if (isHidden) menu?.removeAttribute('hidden');
-    else menu?.setAttribute('hidden', '');
-    btn?.setAttribute('aria-expanded', String(isHidden));
-  });
+  function syncHeaderSurface() {
+    if (!siteHeader) return;
+    siteHeader.classList.toggle("site-header--dropdown-open", Boolean(activeDropdownId));
+    if (!heroOuter) {
+      siteHeader.classList.remove("site-header--transparent");
+      return;
+    }
+    const shouldBeTransparent =
+      window.scrollY < SCROLL_THRESHOLD && !activeDropdownId && !isMobileSheetOpen();
+    siteHeader.classList.toggle("site-header--transparent", shouldBeTransparent);
+  }
 
-  // Mobile accordion toggles
-  document.querySelectorAll('.mobile-accordion-btn').forEach((accordionBtn) => {
-    accordionBtn.addEventListener('click', () => {
-      const body = (accordionBtn as HTMLElement).nextElementSibling as HTMLElement | null;
-      if (!body) return;
-      const isOpen = !body.hasAttribute('hidden');
-      if (isOpen) {
-        body.setAttribute('hidden', '');
-        accordionBtn.setAttribute('aria-expanded', 'false');
+  function positionResourcesPopover() {
+    if (!resourcesDropdown || !resourcesNavItem || !siteHeader) return;
+    if (window.innerWidth <= 900) return;
+
+    const triggerRect = resourcesNavItem.getBoundingClientRect();
+    const headerRect = siteHeader.getBoundingClientRect();
+    const panelWidth = Math.min(580, window.innerWidth - 32);
+    const desiredCenter = triggerRect.left + triggerRect.width / 2;
+    const minLeft = 16;
+    const maxLeft = Math.max(minLeft, window.innerWidth - panelWidth - 16);
+    const clampedLeft = Math.min(maxLeft, Math.max(minLeft, desiredCenter - panelWidth * 0.58));
+    const relativeLeft = clampedLeft - headerRect.left;
+
+    resourcesDropdown.style.setProperty("--res-left", `${Math.round(relativeLeft)}px`);
+    resourcesDropdown.style.setProperty("--res-right", "auto");
+  }
+
+  function setTriggerExpanded(ddId: string, expanded: boolean) {
+    const item = dropdownItems.find((el) => el.dataset.dropdown === ddId);
+    const btn = item?.querySelector<HTMLButtonElement>(".nav-link");
+    item?.classList.toggle("mega-active", expanded);
+    btn?.setAttribute("aria-expanded", String(expanded));
+  }
+
+  function closeAllDropdowns(restoreFocus = false) {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    allDropdowns.forEach((dd) => dd.classList.remove("is-open"));
+    dropdownItems.forEach((item) => {
+      item.classList.remove("mega-active");
+      const btn = item.querySelector<HTMLButtonElement>(".nav-link");
+      btn?.setAttribute("aria-expanded", "false");
+    });
+    activeDropdownId = null;
+    scrim?.classList.remove("is-open");
+    syncHeaderSurface();
+
+    if (restoreFocus && lastTriggerBtn) {
+      lastTriggerBtn.focus();
+    }
+  }
+
+  function openDropdown(ddId: string, viaHover = false) {
+    if (window.innerWidth <= 900) return;
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+
+    const target = document.getElementById(ddId);
+    if (!target) return;
+
+    if (ddId === "resources-dropdown") {
+      positionResourcesPopover();
+    }
+
+    if (activeDropdownId && activeDropdownId !== ddId) {
+      const prev = document.getElementById(activeDropdownId);
+      prev?.classList.remove("is-open");
+      setTriggerExpanded(activeDropdownId, false);
+    }
+
+    const item = dropdownItems.find((el) => el.dataset.dropdown === ddId);
+    lastTriggerBtn = item?.querySelector<HTMLButtonElement>(".nav-link") ?? null;
+
+    target.classList.add("is-open");
+    setTriggerExpanded(ddId, true);
+    activeDropdownId = ddId;
+    if (viaHover) openedViaHoverAt = Date.now();
+    scrim?.classList.add("is-open");
+    syncHeaderSurface();
+  }
+
+  function scheduleClose() {
+    if (closeTimer) clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      closeAllDropdowns(false);
+    }, 170);
+  }
+
+  dropdownItems.forEach((navItem) => {
+    const ddId = navItem.dataset.dropdown;
+    if (!ddId) return;
+    const dropdown = document.getElementById(ddId);
+    const trigger = navItem.querySelector<HTMLButtonElement>(".nav-link");
+    if (!dropdown || !trigger) return;
+
+    navItem.addEventListener("mouseenter", () => openDropdown(ddId, true));
+    navItem.addEventListener("mouseleave", scheduleClose);
+    dropdown.addEventListener("mouseenter", () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    });
+    dropdown.addEventListener("mouseleave", scheduleClose);
+
+    trigger.addEventListener("click", () => {
+      const isSameOpen = activeDropdownId === ddId;
+      if (isSameOpen && Date.now() - openedViaHoverAt > 260) {
+        closeAllDropdowns(false);
       } else {
-        body.removeAttribute('hidden');
-        accordionBtn.setAttribute('aria-expanded', 'true');
+        openDropdown(ddId, false);
+      }
+    });
+
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        openDropdown(ddId, false);
+        const firstLink = dropdown.querySelector<HTMLElement>("a[href]");
+        firstLink?.focus();
       }
     });
   });
 
-  // Handle multiple mega-dropdowns
-  const dropdownItems = document.querySelectorAll('.nav-item--dropdown');
-  const allDropdowns = document.querySelectorAll('.mega-dropdown');
-  const timeouts = new Map<string, ReturnType<typeof setTimeout>>();
+  scrim?.addEventListener("click", () => closeAllDropdowns(false));
 
-  function closeAll(except?: string) {
-    allDropdowns.forEach((dd) => {
-      if (dd.id !== except) dd.classList.remove('is-open');
-    });
-    dropdownItems.forEach((item) => {
-      const ddId = (item as HTMLElement).dataset.dropdown;
-      if (ddId !== except) item.classList.remove('mega-active');
+  document.addEventListener("click", (e) => {
+    if (!activeDropdownId || !siteHeader) return;
+    const target = e.target as Node | null;
+    if (target && !siteHeader.contains(target)) {
+      closeAllDropdowns(false);
+    }
+  });
+
+  /* ── Mobile Full-Viewport Sheet ── */
+  function openMobileSheet() {
+    if (!mobileMenu || !mobileBtn) return;
+    if (mobileCloseTimer) {
+      clearTimeout(mobileCloseTimer);
+      mobileCloseTimer = null;
+    }
+    closeAllDropdowns(false);
+    mobileMenu.removeAttribute("hidden");
+    siteHeader?.classList.add("site-header--menu-open");
+    mobileBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    syncHeaderSurface();
+
+    requestAnimationFrame(() => {
+      mobileMenu.classList.add("is-open");
+      mobileCloseBtn?.focus();
     });
   }
 
-  dropdownItems.forEach((navItem) => {
-    const link = navItem.querySelector('.nav-link') as HTMLAnchorElement | null;
-    const ddId = (navItem as HTMLElement).dataset.dropdown;
-    if (!ddId) return;
-    const dropdown = document.getElementById(ddId);
-    if (!dropdown) return;
+  function closeMobileSheet(restoreFocus = true) {
+    if (!mobileMenu || !mobileBtn) return;
+    mobileMenu.classList.remove("is-open");
+    mobileBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
 
-    const show = () => {
-      const t = timeouts.get(ddId);
-      if (t) clearTimeout(t);
-      closeAll(ddId);
-      dropdown.classList.add('is-open');
-      navItem.classList.add('mega-active');
-    };
-    const hide = () => {
-      timeouts.set(ddId, setTimeout(() => {
-        dropdown.classList.remove('is-open');
-        navItem.classList.remove('mega-active');
-      }, 200));
+    const finalize = () => {
+      mobileMenu.setAttribute("hidden", "");
+      siteHeader?.classList.remove("site-header--menu-open");
+      syncHeaderSurface();
+      if (restoreFocus) mobileBtn.focus();
     };
 
-    navItem.addEventListener('mouseenter', show);
-    navItem.addEventListener('mouseleave', hide);
-    dropdown.addEventListener('mouseenter', show);
-    dropdown.addEventListener('mouseleave', hide);
-    link?.addEventListener('click', (e) => {
-      if (link.getAttribute('href') === '#') e.preventDefault();
-      dropdown.classList.toggle('is-open');
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finalize();
+    } else {
+      mobileCloseTimer = setTimeout(finalize, 200);
+    }
+  }
+
+  mobileBtn?.addEventListener("click", () => {
+    if (isMobileSheetOpen()) closeMobileSheet(true);
+    else openMobileSheet();
+  });
+
+  mobileCloseBtn?.addEventListener("click", () => closeMobileSheet(true));
+
+  // Single-open tactile accordions inside mobile sheet
+  const mobAccordions = Array.from(document.querySelectorAll<HTMLElement>(".mob-acc"));
+  mobAccordions.forEach((acc) => {
+    const accBtn = acc.querySelector<HTMLButtonElement>(".mob-acc-btn");
+    const accBody = acc.querySelector<HTMLElement>(".mob-acc-body");
+    if (!accBtn || !accBody) return;
+
+    accBtn.addEventListener("click", () => {
+      const willOpen = !acc.classList.contains("is-open");
+
+      mobAccordions.forEach((other) => {
+        if (other === acc) return;
+        other.classList.remove("is-open");
+        const otherBtn = other.querySelector<HTMLButtonElement>(".mob-acc-btn");
+        const otherBody = other.querySelector<HTMLElement>(".mob-acc-body");
+        otherBtn?.setAttribute("aria-expanded", "false");
+        otherBody?.setAttribute("hidden", "");
+      });
+
+      acc.classList.toggle("is-open", willOpen);
+      accBtn.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) accBody.removeAttribute("hidden");
+      else accBody.setAttribute("hidden", "");
     });
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAll();
+  // Global keyboard & scroll/resize handlers
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (isMobileSheetOpen()) {
+      closeMobileSheet(true);
+    } else if (activeDropdownId) {
+      closeAllDropdowns(true);
+    }
   });
 
-  // Feature category tab switching
-  const featTabs = document.querySelectorAll('.feat-tab');
-  const featPanels = document.querySelectorAll('.feat-items');
-  featTabs.forEach((tab) => {
-    tab.addEventListener('mouseenter', () => {
-      const idx = (tab as HTMLElement).dataset.cat;
-      featTabs.forEach((t) => t.classList.remove('feat-tab--active'));
-      featPanels.forEach((p) => p.classList.remove('feat-items--active'));
-      tab.classList.add('feat-tab--active');
-      document.querySelector(`.feat-items[data-panel="${idx}"]`)?.classList.add('feat-items--active');
-    });
-  });
+  window.addEventListener("scroll", syncHeaderSurface, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      if (window.innerWidth > 900 && isMobileSheetOpen()) {
+        closeMobileSheet(false);
+      }
+      if (activeDropdownId === "resources-dropdown") {
+        positionResourcesPopover();
+      }
+    },
+    { passive: true }
+  );
+
+  syncHeaderSurface();
 </script>
