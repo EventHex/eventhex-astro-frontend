@@ -88,8 +88,8 @@ export const enbIllustrations: Record<string, string> = {
 <circle cx="62" cy="108" r="3" style="fill:var(--ds-whatsapp)"/>
 <circle cx="70" cy="108" r="3" style="fill:var(--ds-whatsapp)"/>
 <rect x="144" y="24" width="56" height="34" rx="8"   stroke-width="1" style="fill:var(--ds-white);stroke:var(--ds-surface-tint)"/>
-<text x="152" y="40" font-size="14" font-family="system-ui" font-weight="800" style="fill:var(--ds-whatsapp)">98%</text>
-<text x="152" y="52" font-size="7" font-family="system-ui"  font-weight="600" style="fill:color-mix(in srgb, var(--ds-night-card) 55%, white)">open rate</text>
+<text x="152" y="40" font-size="14" font-family="system-ui" font-weight="800" style="fill:var(--ds-whatsapp)">High</text>
+<text x="152" y="52" font-size="7" font-family="system-ui"  font-weight="600" style="fill:color-mix(in srgb, var(--ds-night-card) 55%, white)">visibility</text>
 <rect x="144" y="66" width="56" height="18" rx="8"  opacity=".1" style="fill:var(--ds-whatsapp)"/>
 <path d="M152 75 l4 4 8-8"  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ds-whatsapp)"/>
 <text x="164" y="78" font-size="7" font-family="system-ui"  font-weight="700" style="fill:var(--ds-whatsapp)">Delivered</text>

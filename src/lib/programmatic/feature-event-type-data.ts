@@ -243,16 +243,16 @@ const baseEntries: FeatureEventTypeEntry[] = [
     eventTypeLabel: "Conferences",
     heroCopy: "Check in thousands of conference attendees with multi-device QR scanning, badge printing, and session-level attendance tracking — with a live operations dashboard for your team.",
     useCases: [
-      { title: "Multi-Device Simultaneous Scanning", desc: "Run 10+ check-in devices simultaneously from the same event — no coordination required between operators" },
+      { title: "Multi-Device Simultaneous Scanning", desc: "Run multiple check-in devices simultaneously from the same event — no coordination required between operators" },
       { title: "Session Attendance Tracking", desc: "Scan attendees into individual keynotes and breakout sessions for CPD and fire safety compliance" },
-      { title: "On-Site Badge Printing", desc: "Print personalised badges in under 3 seconds at arrival — no pre-printing required" },
+      { title: "On-Site Badge Printing", desc: "Print personalised badges in under 5 seconds at arrival — no pre-printing required" },
       { title: "VIP & Speaker Fast Lane", desc: "Dedicated QR codes for speakers and VIPs route them to a separate express check-in lane" },
       { title: "Live Attendance Dashboard", desc: "Operations team sees a real-time counter of arrivals, session fills, and no-shows on a central dashboard" },
     ],
     faqs: [
       { q: "How many devices can scan simultaneously at a conference?", a: "Unlimited. EventHex check-in runs on any device with a camera and internet connection — all synced in real time." },
       { q: "Can I track which sessions each attendee attended?", a: "Yes. Deploy check-in points at each session room entrance to capture session-level attendance data." },
-      { q: "How fast is badge printing at check-in?", a: "Typically under 3 seconds per badge. EventHex integrates with standard event badge printers available for hire or purchase." },
+      { q: "How fast is badge printing at check-in?", a: "Typically under 5 seconds per badge. EventHex integrates with standard event badge printers available for hire or purchase." },
       { q: "Does EventHex work offline if the venue Wi-Fi is unreliable?", a: "Yes. EventHex check-in has an offline mode — scans are queued and synced automatically when connectivity resumes." },
     ],
     metaTitle: "Event Check-In for Conferences — Multi-Device QR Scanning & Badge Printing | EventHex",
@@ -1272,7 +1272,7 @@ const baseEntries: FeatureEventTypeEntry[] = [
     heroCopy: "Run networking event registrations with open or invite-only modes, LinkedIn profile pre-fill, and interest-capture forms that give AI matching the data it needs.",
     useCases: [
       { title: "Invite-Only Registration with Code", desc: "Members-only networking events protected by an invite code — non-members see a waitlist form instead" },
-      { title: "LinkedIn Pre-Fill at Registration", desc: "Attendees connect LinkedIn at registration — name, role, and company pre-filled in under 10 seconds" },
+      { title: "LinkedIn Pre-Fill at Registration", desc: "Attendees connect LinkedIn at registration — name, role, and company pre-filled in seconds" },
       { title: "Interest and Goal Capture", desc: "Registration form asks what attendees want to achieve — data feeds directly into AI networking matching" },
       { title: "Member Tier Pricing", desc: "Member and non-member ticket prices with automatic validation against a member email list" },
       { title: "Last-Minute Capacity Control", desc: "Real-time capacity counter with an automatic close when the networking venue limit is reached" },

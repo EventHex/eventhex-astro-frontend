@@ -177,7 +177,7 @@ export const egbIllustrations: Record<string, string> = {
 <text x="136" y="140" font-size="6" font-family="system-ui" style="fill:color-mix(in srgb, var(--ds-sub) 60%, white)">Q5</text>
 <!-- ROI badge -->
 <rect x="162" y="40" width="44" height="30" rx="8" opacity=".12" stroke-width="1" style="fill:var(--ds-success);stroke:var(--ds-success)"/>
-<text x="170" y="58" font-size="12" font-family="system-ui" font-weight="800" style="fill:var(--ds-success)">3x</text>
+<text x="170" y="58" font-size="12" font-family="system-ui" font-weight="800" style="fill:var(--ds-success)">High</text>
 <text x="167" y="68" font-size="6" font-family="system-ui" font-weight="600" style="fill:var(--ds-success)">ROI</text>
 <!-- trend line -->
 <path d="M24 88 L52 68 L80 96 L108 56 L136 76 L172 52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6" style="stroke:var(--ds-blue)"/>
@@ -191,7 +191,7 @@ export const egbIllustrations: Record<string, string> = {
 <rect x="6" y="6" width="118" height="78" rx="12" stroke-width="1" style="fill:var(--ds-surface);stroke:color-mix(in srgb, var(--ds-blue-hover) 10%, white)"/>
 <circle cx="65" cy="46" r="26" fill="none" stroke-width="7" style="stroke:color-mix(in srgb, var(--ds-blue-hover) 10%, white)"/>
 <path d="M65 20 a26 26 0 1 1 -18 44" fill="none" stroke-width="7" stroke-linecap="round" style="stroke:var(--ds-blue)"/>
-<text x="52" y="50" font-size="13" font-family="system-ui" font-weight="700" style="fill:var(--ds-blue)">78%</text>
+<text x="52" y="50" font-size="13" font-family="system-ui" font-weight="700" style="fill:var(--ds-blue)">High</text>
 </svg>`,
 
   topplay: `<svg viewBox="0 0 130 90" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -225,7 +225,7 @@ export const egbIllustrations: Record<string, string> = {
 
   sponsorroi: `<svg viewBox="0 0 130 90" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect x="6" y="6" width="118" height="78" rx="12" stroke-width="1" style="fill:var(--ds-surface);stroke:color-mix(in srgb, var(--ds-blue-hover) 10%, white)"/>
-<text x="16" y="28" font-size="10" font-family="system-ui" font-weight="800" style="fill:var(--ds-success)">ROI 3.2x</text>
+<text x="16" y="28" font-size="10" font-family="system-ui" font-weight="800" style="fill:var(--ds-success)">ROI Real-Time Reporting</text>
 <rect x="16" y="36" width="94" height="8" rx="4" opacity=".12" style="fill:var(--ds-success)"/>
 <rect x="16" y="36" width="72" height="8" rx="4" opacity=".5" style="fill:var(--ds-success)"/>
 <text x="16" y="58" font-size="7" font-family="system-ui" font-weight="600" style="fill:color-mix(in srgb, var(--ds-cat-slate) 90%, black)">Booth visits</text>

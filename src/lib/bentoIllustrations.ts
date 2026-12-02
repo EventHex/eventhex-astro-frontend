@@ -612,7 +612,7 @@ export const ILLOS: Record<string, string> = {
 <circle cx="66" cy="162" r="10" fill="#DBEAFE"/>
 <circle cx="66" cy="162" r="5" fill="#375DFB" opacity=".4"/>
 <rect x="34" y="176" width="64" height="6" rx="3" fill="#10B981" opacity=".6"/>
-<text x="34" y="184" font-size="6" fill="#10B981" font-family="system-ui">Match: 98%</text>
+<text x="34" y="184" font-size="6" fill="#10B981" font-family="system-ui">Match found</text>
 <rect x="178" y="148" width="72" height="40" rx="6" fill="#fff" stroke="#E5E7EB" stroke-width="1"/>
 <circle cx="214" cy="162" r="10" fill="#D1FAE5"/>
 <circle cx="214" cy="162" r="5" fill="#10B981" opacity=".4"/>

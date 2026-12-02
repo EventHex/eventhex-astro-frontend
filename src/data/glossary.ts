@@ -1,3 +1,5 @@
+import { BRAND_METRICS } from "./brandMetrics";
+
 export interface GlossaryEntry {
   term: string;
   slug: string;
@@ -557,7 +559,7 @@ export const glossary: GlossaryEntry[] = [
   {
     term: "WhatsApp Event Marketing",
     slug: "whatsapp-event-marketing",
-    short: "Using the WhatsApp Business API to send event announcements, confirmations, reminders, and surveys directly to attendees at 90%+ open rates.",
+    short: "Using the WhatsApp Business API to send event announcements, confirmations, reminders, and surveys directly to attendees with high-visibility WhatsApp delivery.",
     body: `<p>WhatsApp event marketing uses the WhatsApp Business API to deliver event communications directly to attendees' phones, achieving open rates of 90%+ — compared to 20–25% for event marketing emails. Messages can include interactive buttons ("Register Now", "Add to Calendar", "View Agenda") and rich media (images, PDF programmes, location cards), making WhatsApp both a marketing channel and a transactional one. The channel works especially well in regions where WhatsApp is the primary communication tool — the Middle East, South Asia, Latin America, and much of Africa.</p>
 <p>Effective WhatsApp event marketing sequences follow the attendee journey: a save-the-date when the event is announced, a registration nudge for interested prospects, a confirmation with QR ticket upon registration, a logistics briefing the day before, and a post-event survey within hours of the event closing. Each message arrives in a personal, conversational context that email can't replicate.</p>
 <p>EventHex's WhatsApp Event Concierge automates this entire journey via WhatsApp, including two-way interactions where attendees can reply to ask logistical questions. Organisers must obtain explicit WhatsApp consent at registration to comply with WhatsApp's Business Policy and relevant data protection regulations.</p>`,
@@ -728,7 +730,7 @@ export const glossary: GlossaryEntry[] = [
     short: "The charges applied by a ticketing platform for processing registrations and payments, typically a percentage of the ticket price plus a fixed per-ticket charge.",
     body: `<p>Event ticketing fees are the transaction costs charged by a ticketing platform for hosting registrations and processing payments. The most common structure is a percentage of ticket price plus a fixed per-transaction fee (for example, 2.5% + $0.99 per ticket). On top of the platform fee, payment processor fees (Stripe, PayPal) apply separately, typically adding another 1.4–2.9% + a small fixed charge depending on card type and country.</p>
 <p>Organising teams must make two decisions: whether to absorb fees into the ticket price (i.e., receive less per ticket) or pass them on to attendees as a transparent service charge; and whether the platform's fee model is competitive relative to the value it provides. Zero-platform-fee models are attractive but often have trade-offs in support levels, feature depth, or payout timing.</p>
-<p>EventHex offers competitive fee structures including 0% platform fees on certain plans, with only payment processor costs applied. Understanding the full fee model — including payout timing, refund policies, and any minimum monthly charges — is essential before committing to a ticketing platform for a high-revenue event.</p>`,
+<p>EventHex offers ${BRAND_METRICS.platformFee} platform fees when connecting your own payment gateway; standard payment processor costs and the agreed EventHex plan still apply. Understanding the full fee model — including payout timing, refund policies, and any minimum monthly charges — is essential before committing to a ticketing platform for a high-revenue event.</p>`,
     related: [
       "event-ticketing-platform",
       "early-bird-pricing",
