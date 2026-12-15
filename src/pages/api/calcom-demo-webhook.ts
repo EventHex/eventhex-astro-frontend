@@ -49,7 +49,7 @@ export const POST: APIRoute = async ({ request }) => {
   const email = String(attendee?.email || "").trim().toLowerCase();
   if (!email) return json({ ok: true, crmUpdated: false });
 
-  const erpUrl = readEnv("ERP_LEADS_URL") || "https://erp.datahex.co/api/v1/leads";
+  const erpUrl = readEnv("ERP_LEADS_URL") || "https://app.hexflow.in/api/v1/leads";
   const apiBase = erpUrl.replace(/\/leads\/?$/, "");
   const headers = { "content-type": "application/json", Authorization: `Bearer ${erpKey}` };
   const leadResponse = await fetch(`${erpUrl}?search=${encodeURIComponent(email)}&limit=20`, {

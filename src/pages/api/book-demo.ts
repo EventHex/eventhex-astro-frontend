@@ -26,6 +26,9 @@ function readEventTypeId(key: string, fallback?: number): number | undefined {
 // Cloudflare execution context so they finish after the booking response is sent.
 // Each fetch is also bounded so background work cannot run indefinitely.
 const DISPATCH_TIMEOUT_MS = 8000;
+// The notify endpoint attaches a large PDF brochure and sends two SES emails, so
+// cold calls can exceed 8s. waitUntil allows up to 30s after the response.
+const NOTIFY_DISPATCH_TIMEOUT_MS = 20_000;
 
 // Internal addresses added as guests to every booking (comma-separated env).
 function getGuests(): string[] {
@@ -144,15 +147,27 @@ export const POST: APIRoute = async ({ request, locals }) => {
           submissionContext,
           adminOnly: status !== "accepted",
         }),
-        signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-      }).catch((err) => console.error("demo notification dispatch failed:", err)),
+        signal: AbortSignal.timeout(NOTIFY_DISPATCH_TIMEOUT_MS),
+      })
+        .then(async (notifyRes) => {
+          if (!notifyRes.ok) {
+            console.error(
+              "demo notification dispatch failed:",
+              notifyRes.status,
+              (await notifyRes.text().catch(() => "")).slice(0, 200),
+            );
+          }
+        })
+        .catch((err) =>
+          console.error("demo notification dispatch failed:", err?.name || "Error", err?.message || String(err)),
+        ),
     );
   }
 
   // Push the lead into the DataHex ERP CRM.
   const erpKey = readEnv("ERP_API_KEY");
   if (erpKey) {
-    const erpUrl = readEnv("ERP_LEADS_URL") || "https://erp.datahex.co/api/v1/leads";
+    const erpUrl = readEnv("ERP_LEADS_URL") || "https://app.hexflow.in/api/v1/leads";
     const leadNotes = [
       `${status === "pending" ? "Demo request" : "Demo"}: ${b.start || start} (${timeZone || "UTC"})`,
       role ? `Role: ${role}` : "",
