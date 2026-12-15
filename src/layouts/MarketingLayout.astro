@@ -253,9 +253,13 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
       const ga4Ready = () => !!eventHexWindow.google_tag_manager?.[GA4_ID];
       const flushAllNow = () => {
         waitStarted = 0;
-        pendingEvents.splice(0).forEach(([name, params]) =>
-          eventHexWindow.gtag?.('event', name, { ...params, send_to: GA4_ID, transport_type: 'beacon' }),
-        );
+        pendingEvents.splice(0).forEach(([name, params]) => {
+          try {
+            eventHexWindow.gtag?.('event', name, { ...params, send_to: GA4_ID, transport_type: 'beacon' });
+          } catch {
+            /* analytics must never break the page */
+          }
+        });
       };
       const flushEvents = () => {
         if (!ga4Ready() && Date.now() - waitStarted < 10000) {
@@ -269,16 +273,30 @@ const breadcrumbSchema = buildBreadcrumbs(Astro.url.pathname, siteOrigin);
         if (document.visibilityState === 'hidden') flushAllNow();
       });
 
+      // A broken GTM tag or analytics script can throw synchronously (e.g. a tag that
+      // re-pushes into dataLayer and recurses); never let that abort a caller's handler.
       eventHexWindow.ehTrack = (event, eventParams = {}) => {
         if (!isProductionHost) return;
-        // Every event carries the visit's attribution; explicit params win.
-        const params = { ...getAttributionParams(), ...eventParams };
-        eventHexWindow.dataLayer?.push({ event, ...params });
-        eventHexWindow.clarity?.('event', event);
-        pendingEvents.push([event, params]);
-        if (!waitStarted) {
-          waitStarted = Date.now();
-          flushEvents();
+        try {
+          // Every event carries the visit's attribution; explicit params win.
+          const params = { ...getAttributionParams(), ...eventParams };
+          try {
+            eventHexWindow.dataLayer?.push({ event, ...params });
+          } catch {
+            /* analytics must never break the page */
+          }
+          try {
+            eventHexWindow.clarity?.('event', event);
+          } catch {
+            /* analytics must never break the page */
+          }
+          pendingEvents.push([event, params]);
+          if (!waitStarted) {
+            waitStarted = Date.now();
+            flushEvents();
+          }
+        } catch {
+          /* analytics must never break the page */
         }
       };
 

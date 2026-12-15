@@ -950,8 +950,13 @@ const canonical = "https://eventhex.ai/book-a-demo/";
     let selectedRequiresConfirmation = false;
 
     // GA4 + dataLayer + Clarity via the site-wide helper in MarketingLayout.
+    // Analytics must never break booking: a broken tag can throw synchronously.
     function track(event: string, data: Record<string, unknown> = {}) {
-      (window as any).ehTrack?.(event, data);
+      try {
+        (window as any).ehTrack?.(event, data);
+      } catch {
+        /* analytics must never break the page */
+      }
     }
 
     const fmtWeekday = new Intl.DateTimeFormat([], { weekday: "short" });
@@ -1100,14 +1105,11 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       submitBtn.classList.add("is-loading");
       submitBtn.textContent = selectedRequiresConfirmation ? "Sending your request…" : "Confirming your slot…";
       formMsgEl.textContent = "";
-      const submissionMetadata = await collectSubmissionMetadata();
+      const submissionMetadata = await collectSubmissionMetadata().catch(() => undefined);
       const confirmationMode = selectedRequiresConfirmation ? "requested" : "instant";
+      // Do not push demo_form_submitted: a GTM Custom HTML tag on that event re-fires
+      // gtag() into dataLayer and recurses until the stack overflows, killing the submit.
       track("demo_booking_submitted", {
-        slot_start: selectedStart,
-        confirmation_mode: confirmationMode,
-      });
-      track("demo_form_submitted", {
-        form_id: "ehx-form",
         slot_start: selectedStart,
         confirmation_mode: confirmationMode,
       });
