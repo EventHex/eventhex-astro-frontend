@@ -505,6 +505,7 @@ const partnerBenefits = [
 
 <script>
   import { collectSubmissionMetadata } from '../lib/submission-metadata';
+  import { copyLead } from '../lib/copy-lead';
 
   const WP_URL = 'https://cms.eventhex.ai';
 
@@ -540,7 +541,9 @@ const partnerBenefits = [
     if (consent?.checked) {
       payload['checkbox-1'] = 'one';
     }
-    payload['textarea-2'] = JSON.stringify(await collectSubmissionMetadata());
+    const metadata = await collectSubmissionMetadata();
+    payload['textarea-2'] = JSON.stringify(metadata);
+    copyLead(form, { form: 'partnership', name: payload['name-1'], email: payload['email-1'], company: payload['text-1'], phone: payload['phone-1'], country, message: [partnerType && `Partner type: ${partnerType}`, website, goals].filter(Boolean).join('\n'), hp: payload.ehf_hp_field }, metadata);
 
     button.disabled = true;
     button.classList.add('is-loading');
@@ -557,6 +560,7 @@ const partnerBenefits = [
 
       if (response.ok && result?.success) {
         form.reset();
+        delete form.dataset.leadId;
         successDialog.showModal();
       } else {
         throw new Error(result?.message || `Submission failed (${response.status}).`);
