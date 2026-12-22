@@ -26,6 +26,8 @@ export type LeadFields = {
 };
 
 const TIMEOUT_MS = 8000;
+// The desk is out for a moment when it is updated. The same id twice is one lead, so a second try is safe.
+const RETRY_AFTER_MS = 3000;
 
 /** Ids our own pages make. Public forms may use nothing else, or they could rewrite a sign-up or a booking. */
 export const FORM_ID = /^EH-[\w-]{8,50}$/;
@@ -107,11 +109,21 @@ export async function signDeskLead(body: string, secret: string, timestamp: stri
 /** Never throws: a lead that does not reach the desk must not break the visitor's form. */
 export async function sendDeskLead(
   lead: ReturnType<typeof buildDeskLead>,
-  { url, secret }: { url?: string; secret?: string },
+  { url, secret, retryAfterMs = RETRY_AFTER_MS }: { url?: string; secret?: string; retryAfterMs?: number },
 ): Promise<boolean> {
   if (!url || !secret) return false; // not set up here
+  const body = JSON.stringify(lead);
+  let result = await send(url, secret, body);
+  if (result.tryAgain) {
+    await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
+    result = await send(url, secret, body);
+  }
+  if (!result.ok) console.error("Client Desk lead failed:", lead.form, result.problem);
+  return result.ok;
+}
+
+async function send(url: string, secret: string, body: string) {
   try {
-    const body = JSON.stringify(lead);
     const timestamp = String(Math.floor(Date.now() / 1000));
     const res = await fetch(url, {
       method: "POST",
@@ -123,10 +135,8 @@ export async function sendDeskLead(
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!res.ok) console.error("Client Desk lead failed:", lead.form, res.status);
-    return res.ok;
+    return { ok: res.ok, problem: res.status, tryAgain: res.status >= 500 || [408, 409, 429].includes(res.status) };
   } catch (err: any) {
-    console.error("Client Desk lead failed:", lead.form, err?.name || "Error");
-    return false;
+    return { ok: false, problem: err?.name || "Error", tryAgain: true };
   }
 }

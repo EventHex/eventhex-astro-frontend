@@ -86,8 +86,22 @@ test("sends nothing until it is set up, and never throws", async () => {
     assert.equal(await sendDeskLead(buildDeskLead(FIELDS), { url: "https://desk.example" }), false);
     assert.equal(calls.length, 0);
   });
-  await withFetch(() => Promise.reject(new Error("down")), async () => {
-    assert.equal(await sendDeskLead(buildDeskLead(FIELDS), { url: "https://desk.example", secret: "s" }), false);
+  await withFetch(() => Promise.reject(new Error("down")), async (calls) => {
+    assert.equal(await sendDeskLead(buildDeskLead(FIELDS), { url: "https://desk.example", secret: "s", retryAfterMs: 0 }), false);
+    assert.equal(calls.length, 2);
+  });
+});
+
+test("tries once more when the desk is out for a moment, not when it says no", async () => {
+  const answers = [503, 201];
+  await withFetch(() => new Response("{}", { status: answers.shift() }), async (calls) => {
+    assert.equal(await sendDeskLead(buildDeskLead(FIELDS), { url: "https://desk.example", secret: "s", retryAfterMs: 0 }), true);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].init.body, calls[1].init.body);
+  });
+  await withFetch(() => new Response("{}", { status: 400 }), async (calls) => {
+    assert.equal(await sendDeskLead(buildDeskLead(FIELDS), { url: "https://desk.example", secret: "s", retryAfterMs: 0 }), false);
+    assert.equal(calls.length, 1);
   });
 });
 
