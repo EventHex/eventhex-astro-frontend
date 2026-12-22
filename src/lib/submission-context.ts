@@ -27,7 +27,8 @@ function countryName(code: string): string {
   const countryCode = clean(code, 2).toUpperCase();
   if (!/^[A-Z]{2}$/.test(countryCode)) return "Unavailable";
   try {
-    return new Intl.DisplayNames(["en"], { type: "region" }).of(countryCode) || countryCode;
+    // Cloudflare answers XX when it does not know: that is no country.
+    return new Intl.DisplayNames(["en"], { type: "region", fallback: "none" }).of(countryCode) || "Unavailable";
   } catch {
     return countryCode;
   }

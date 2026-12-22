@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { buildDeskLead, sendDeskLead } from "../src/lib/client-desk-lead.ts";
+import { buildDeskLead, sendDeskLead, timeInWords } from "../src/lib/client-desk-lead.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const FIELDS = { id: "demo-abc", form: "demo" as const, name: " Nadia ", email: "nadia@skyline.example", start: "2027-01-05T09:00:00Z" };
@@ -39,6 +39,34 @@ test("maps the form and its attribution to the desk's fields", () => {
   assert.equal(lead.utm, undefined); // empty UTMs must not hide the first touch
 });
 
+test("sends the last visit too, and the answers people gave", () => {
+  const lead = buildDeskLead(
+    { ...FIELDS, status: "booked", booking: "bk1", heard: "Social media", attendees: "500" },
+    {
+      firstTouchSource: "(direct)",
+      lastTouchSource: "google",
+      lastTouchMedium: "cpc",
+      lastTouchCampaign: "gulf",
+      lastTouchTerm: "event app",
+      lastTouchContent: "ad-2",
+      lastTouchReferrer: "google.com",
+      lastTouchLanding: "/pricing/",
+    },
+  );
+  assert.deepEqual(lead.firstTouch, { source: "(direct)" });
+  assert.deepEqual(lead.lastTouch, {
+    source: "google", medium: "cpc", campaign: "gulf", term: "event app", content: "ad-2", referrer: "google.com", page: "/pricing/",
+  });
+  assert.deepEqual([lead.status, lead.booking, lead.heard, lead.attendees], ["booked", "bk1", "Social media", "500"]);
+  // Nothing to say means the field is left out.
+  assert.doesNotMatch(JSON.stringify(buildDeskLead(FIELDS)), /status|booking|heard|attendees|Touch/);
+});
+
+test("writes a time the way a person reads it", () => {
+  assert.equal(timeInWords("2027-01-05T09:00:00Z", "Asia/Dubai"), "Tue, 5 Jan 2027, 13:00 (Asia/Dubai)");
+  assert.equal(timeInWords("2027-01-05T09:00:00Z", "Mars/Base"), "2027-01-05T09:00:00Z");
+});
+
 test("odd input becomes empty text, long input is cut", () => {
   const lead = buildDeskLead({ ...FIELDS, company: { a: 1 } as any, message: "x".repeat(5000) }, null);
   assert.equal(lead.company, "");
@@ -66,4 +94,5 @@ test("sends nothing until it is set up, and never throws", async () => {
 test("all three forms reach the desk", () => {
   assert.match(read("src/pages/api/book-demo.ts"), /sendDeskLead\(/);
   for (const page of ["contact-en", "partnership"]) assert.match(read(`src/pages/${page}.astro`), /copyLead\(form, \{ form: '/);
+  assert.match(read("src/pages/contact-en.astro"), /heard: heard\?\.value/);
 });

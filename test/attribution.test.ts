@@ -66,6 +66,26 @@ test("classifies search, social, whatsapp, email, referral, direct and internal"
   }
 });
 
+test("matches whole site names, not parts of them", () => {
+  const cases: [string, string, string][] = [
+    ["/", "https://google.partner.example.com/", "google.partner.example.com"],
+    ["/", "https://notgoogle.com/", "notgoogle.com"],
+    ["/", "https://docs.google.com/", "docs.google.com"],
+    ["/", "https://digitalmarketing.example/", "digitalmarketing.example"],
+    ["/?utm_source=digitalmarketing", "", "digitalmarketing"],
+  ];
+  for (const [path, referrer, source] of cases) {
+    const touch = visit(path, referrer);
+    assert.equal(touch.channel, "referral", source);
+    assert.equal(touch.source, source);
+  }
+  assert.equal(visit("/", "https://images.google.com.sa/").source, "google");
+  assert.equal(visit("/", "https://uk.search.yahoo.com/").source, "yahoo");
+  assert.equal(visit("/?utm_source=www.linkedin.com").source, "linkedin");
+  assert.equal(visit("/?utm_source=linkedin.com").channel, "organic_social");
+  assert.equal(visit("/?utm_source=facebook.com&utm_medium=cpm").channel, "paid_social");
+});
+
 test("UTM tags win over the referrer and map mediums to channels", () => {
   const cases: [string, string, string][] = [
     ["/?utm_source=linkedin&utm_medium=social&utm_campaign=2026-11-ai-checkin", "linkedin", "organic_social"],
@@ -140,6 +160,8 @@ test("first touch is kept; last touch tracks the latest non-direct visit", () =>
   assert.equal(summary.firstTouchLanding, "/blog/x/");
   assert.equal(summary.lastTouchChannel, "organic_social");
   assert.equal(summary.lastTouchSource, "linkedin");
+  assert.equal(summary.firstTouchReferrer, "chatgpt.com");
+  assert.equal(summary.lastTouchReferrer, "");
   assert.match(summary.firstTouchDate, /^\d{4}-\d{2}-\d{2}$/);
 });
 

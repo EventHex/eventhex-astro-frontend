@@ -75,12 +75,14 @@ const AI_SOURCE_NAMES: Record<string, string> = {
   you: "you",
 };
 
+// Country endings are spelled out (.com, .in, .co.uk, .com.sa), so google.example.com is not Google, and
+// Docs, Meet or Calendar links are not a search.
 const SEARCH_HOSTS: [RegExp, string][] = [
-  [/(^|\.)google\.[a-z.]+$/, "google"],
+  [/^((images|news|lens|cse)\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/, "google"],
   [/(^|\.)bing\.com$/, "bing"],
   [/(^|\.)duckduckgo\.com$/, "duckduckgo"],
-  [/(^|\.)search\.yahoo\.[a-z.]+$/, "yahoo"],
-  [/(^|\.)yandex\.[a-z.]+$/, "yandex"],
+  [/(^|\.)search\.yahoo\.(com|[a-z]{2}|com?\.[a-z]{2})$/, "yahoo"],
+  [/(^|\.)yandex\.(com|[a-z]{2}|com\.[a-z]{2})$/, "yandex"],
   [/(^|\.)baidu\.com$/, "baidu"],
   [/(^|\.)ecosia\.org$/, "ecosia"],
   [/^search\.brave\.com$/, "brave"],
@@ -100,7 +102,7 @@ const SOCIAL_HOSTS: [RegExp, string][] = [
   [/(^|\.)reddit\.com$/, "reddit"],
   [/(^|\.)quora\.com$/, "quora"],
   [/(^|\.)threads\.(net|com)$/, "threads"],
-  [/(^|\.)pinterest\.[a-z.]+$/, "pinterest"],
+  [/(^|\.)pinterest\.(com|[a-z]{2}|com?\.[a-z]{2})$/, "pinterest"],
 ];
 
 const WHATSAPP_HOSTS = /(^|\.)(whatsapp\.com|wa\.me)$|^com\.whatsapp(\.w4b)?$/;
@@ -229,7 +231,9 @@ export function classifyVisit({ url, referrer, siteHosts, now = Date.now() }: Vi
 
   // 3. Explicit UTM tagging.
   if (utm.source || utm.medium) {
-    const source = utm.source || referrerHost || "(not set)";
+    // A site address as the source (linkedin.com) counts as that site's name.
+    const site = utm.source.replace(/^www\./, "");
+    const source = matchHost(site, SOCIAL_HOSTS) || matchHost(site, SEARCH_HOSTS) || utm.source || referrerHost || "(not set)";
     let channel = channelFromUtm(source, utm.medium);
     if (clickId === "fbclid" && channel === "referral") channel = "organic_social";
     return { ...touch, channel, source };
@@ -329,6 +333,9 @@ export type AttributionSummary = {
   firstTouchSource: string;
   firstTouchMedium: string;
   firstTouchCampaign: string;
+  firstTouchTerm: string;
+  firstTouchContent: string;
+  firstTouchReferrer: string;
   firstTouchAiSource: string;
   firstTouchLanding: string;
   firstTouchDate: string;
@@ -336,6 +343,9 @@ export type AttributionSummary = {
   lastTouchSource: string;
   lastTouchMedium: string;
   lastTouchCampaign: string;
+  lastTouchTerm: string;
+  lastTouchContent: string;
+  lastTouchReferrer: string;
   lastTouchAiSource: string;
   lastTouchLanding: string;
   lastTouchDate: string;
@@ -359,6 +369,9 @@ export function summarize(state: AttributionState, session: SessionState): Attri
     firstTouchSource: short(first.source),
     firstTouchMedium: short(first.medium),
     firstTouchCampaign: short(first.campaign),
+    firstTouchTerm: short(first.term),
+    firstTouchContent: short(first.content),
+    firstTouchReferrer: short(first.referrerHost),
     firstTouchAiSource: first.aiSource,
     firstTouchLanding: short(first.landingPage),
     firstTouchDate: isoDate(first.ts),
@@ -366,6 +379,9 @@ export function summarize(state: AttributionState, session: SessionState): Attri
     lastTouchSource: short(last.source),
     lastTouchMedium: short(last.medium),
     lastTouchCampaign: short(last.campaign),
+    lastTouchTerm: short(last.term),
+    lastTouchContent: short(last.content),
+    lastTouchReferrer: short(last.referrerHost),
     lastTouchAiSource: last.aiSource,
     lastTouchLanding: short(last.landingPage),
     lastTouchDate: isoDate(last.ts),

@@ -5,9 +5,10 @@ interface Props {
   codeName: string;
   phoneName: string;
   required?: boolean;
+  optionalHint?: boolean; // for forms that write "(optional)" beside their optional questions
 }
 
-const { codeName, phoneName, required = false } = Astro.props;
+const { codeName, phoneName, required = false, optionalHint = false } = Astro.props;
 
 const countryFlag = (country: string) =>
   [...country.toUpperCase()]
@@ -16,7 +17,7 @@ const countryFlag = (country: string) =>
 ---
 
 <fieldset class="ehf-phone-field">
-  <legend>Phone number{required ? " *" : ""}</legend>
+  <legend>Phone number{required ? " *" : optionalHint ? " (optional)" : ""}</legend>
   <div class="ehf-phone-field__control">
     <select
       class="ehf-phone-field__code"

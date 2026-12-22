@@ -3,9 +3,14 @@ import type { SubmissionMetadata } from "./submission-metadata";
 
 export type LeadForm = "demo" | "contact" | "partnership";
 
+// requested: waits for our approval. failed: they asked for a demo, but the calendar did not take it (send no start).
+export type DemoStatus = "requested" | "booked" | "moved" | "cancelled" | "failed";
+
 export type LeadFields = {
-  id: string; // the same id twice is one lead, so a retry is safe
+  id: string; // the same id twice is one lead, so a retry is safe and a corrected resend corrects it
   form: LeadForm;
+  status?: DemoStatus;
+  booking?: string; // Cal.com booking uid, also on every later message about that booking
   name?: string;
   email?: string;
   company?: string;
@@ -13,12 +18,17 @@ export type LeadFields = {
   country?: string;
   role?: string;
   message?: string;
+  heard?: string; // "How did you hear about us?"
+  attendees?: string;
   start?: string;
   timeZone?: string;
   meetingUrl?: string;
 };
 
 const TIMEOUT_MS = 8000;
+
+/** Ids our own pages make. Public forms may use nothing else, or they could rewrite a sign-up or a booking. */
+export const FORM_ID = /^EH-[\w-]{8,50}$/;
 
 const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
@@ -29,12 +39,38 @@ function touch(meta: Partial<SubmissionMetadata>, keys: Record<string, keyof Sub
   return found.length ? Object.fromEntries(found) : undefined;
 }
 
+// Where they came from. The desk uses the first touch, or the last one when the first was a direct visit.
+const visit = (meta: Partial<SubmissionMetadata>, prefix: "firstTouch" | "lastTouch") =>
+  touch(meta, {
+    source: `${prefix}Source`,
+    medium: `${prefix}Medium`,
+    campaign: `${prefix}Campaign`,
+    term: `${prefix}Term`,
+    content: `${prefix}Content`,
+    referrer: `${prefix}Referrer`,
+    page: `${prefix}Landing`,
+  });
+
+/** "Tue, 5 Jan 2027, 13:00 (Asia/Dubai)", for a message a person reads. */
+export function timeInWords(start: string, timeZone?: string): string {
+  try {
+    const day = new Intl.DateTimeFormat("en-GB", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: timeZone || "UTC",
+    });
+    return `${day.format(new Date(start))} (${timeZone || "UTC"})`;
+  } catch {
+    return String(start); // a time zone this server does not know
+  }
+}
+
 /** The body the desk expects. Undefined fields are left out by JSON.stringify. */
 export function buildDeskLead(fields: LeadFields, metadata?: Partial<SubmissionMetadata> | null) {
   const meta = metadata || {};
   return {
     id: text(fields.id, 60),
     form: fields.form,
+    status: fields.status,
+    booking: text(fields.booking, 80) || undefined,
     name: text(fields.name, 160),
     email: text(fields.email, 160),
     company: text(fields.company, 160),
@@ -42,6 +78,8 @@ export function buildDeskLead(fields: LeadFields, metadata?: Partial<SubmissionM
     country: text(fields.country, 80),
     role: text(fields.role, 160),
     message: text(fields.message, 2000),
+    heard: text(fields.heard, 120) || undefined,
+    attendees: text(fields.attendees, 40) || undefined,
     start: fields.start,
     timeZone: text(fields.timeZone || meta.timeZone, 60),
     meetingUrl: fields.meetingUrl,
@@ -54,11 +92,8 @@ export function buildDeskLead(fields: LeadFields, metadata?: Partial<SubmissionM
       term: "utmTerm",
       content: "utmContent",
     }),
-    firstTouch: touch(meta, {
-      source: "firstTouchSource",
-      medium: "firstTouchMedium",
-      campaign: "firstTouchCampaign",
-    }),
+    firstTouch: visit(meta, "firstTouch"),
+    lastTouch: visit(meta, "lastTouch"),
   };
 }
 
