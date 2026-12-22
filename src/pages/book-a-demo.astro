@@ -1,5 +1,6 @@
 ---
 import MarketingLayout from "../layouts/MarketingLayout.astro";
+import PhoneNumberField from "../components/shared/PhoneNumberField.astro";
 
 const title = "Book a Live EventHex Demo — AI Event Management Platform";
 const description =
@@ -135,10 +136,7 @@ const canonical = "https://eventhex.ai/book-a-demo/";
                   <span class="ehx-field__label">Company / event name *</span>
                   <input class="ehx-input" type="text" name="company" autocomplete="organization" required />
                 </label>
-                <label class="ehx-field">
-                  <span class="ehx-field__label">Phone (optional)</span>
-                  <input class="ehx-input" type="tel" name="phone" autocomplete="tel" placeholder="+91 98765 43210" />
-                </label>
+                <PhoneNumberField codeName="phone_country_code" phoneName="phone" optionalHint />
                 <label class="ehx-field">
                   <span class="ehx-field__label">Your role (optional)</span>
                   <select class="ehx-input ehx-select" name="role">
@@ -1027,8 +1025,7 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       selectedRequiresConfirmation = !!slot.requiresConfirmation;
       whenEl.innerHTML = slotLabel(slot.start);
       confirmNoteEl.hidden = !selectedRequiresConfirmation;
-      // reset confirm UI
-      formEl.reset();
+      // reset confirm UI, but keep what they typed: they may only be trying another time
       formMsgEl.textContent = "";
       formMsgEl.classList.remove("is-err");
       emailInput?.classList.remove("is-invalid");
@@ -1079,7 +1076,9 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       const name = String(fd.get("name") || "").trim();
       const email = String(fd.get("email") || "").trim();
       const company = String(fd.get("company") || "").trim();
-      const phone = String(fd.get("phone") || "").trim();
+      const phoneNumber = String(fd.get("phone") || "").trim();
+      const phoneCode = String(fd.get("phone_country_code") || "");
+      const phone = !phoneNumber || /^(\+|00)/.test(phoneNumber) ? phoneNumber : `${phoneCode} ${phoneNumber}`.trim();
       const role = String(fd.get("role") || "").trim();
       const notes = String(fd.get("notes") || "").trim();
       const hp = String(fd.get("company_website") || "");
@@ -1106,6 +1105,8 @@ const canonical = "https://eventhex.ai/book-a-demo/";
       submitBtn.textContent = selectedRequiresConfirmation ? "Sending your request…" : "Confirming your slot…";
       formMsgEl.textContent = "";
       const submissionMetadata = await collectSubmissionMetadata().catch(() => undefined);
+      // One id for this form however often they press the button, so a corrected resend is not a second lead.
+      formEl.dataset.leadId ||= submissionMetadata?.submissionId || "";
       const confirmationMode = selectedRequiresConfirmation ? "requested" : "instant";
       // Do not push demo_form_submitted: a GTM Custom HTML tag on that event re-fires
       // gtag() into dataLayer and recurses until the stack overflows, killing the submit.
@@ -1113,6 +1114,7 @@ const canonical = "https://eventhex.ai/book-a-demo/";
         slot_start: selectedStart,
         confirmation_mode: confirmationMode,
       });
+      let detailsSaved = false;
       try {
         const r = await fetch("/api/book-demo", {
           method: "POST",
@@ -1127,13 +1129,15 @@ const canonical = "https://eventhex.ai/book-a-demo/";
             notes,
             timeZone: tz,
             hp,
+            leadId: formEl.dataset.leadId,
             submissionMetadata,
           }),
         });
         const data = await r.json().catch(() => ({}));
         if (!r.ok || !data.ok) {
           track("demo_booking_error", { http_status: r.status, error_message: String(data.error || "").slice(0, 100) });
-          throw new Error(data.error || "Booking failed");
+          detailsSaved = data.saved === true;
+          throw new Error(data.error || "We could not book this time. Please try again in a minute.");
         }
         // Flush pending GA4 conversion beacons briefly before navigating away.
         await (window as any).ehFlushTrack?.(150);
@@ -1149,7 +1153,9 @@ const canonical = "https://eventhex.ai/book-a-demo/";
         submitBtn.disabled = false;
         submitBtn.classList.remove("is-loading");
         submitBtn.textContent = selectedRequiresConfirmation ? "Request this time" : "Confirm booking";
-        formMsgEl.textContent = (err?.message || "Something went wrong. Please try again.") + " ";
+        const offline = err instanceof TypeError; // the browser's own words ("Failed to fetch") help nobody
+        formMsgEl.textContent =
+          (offline ? "We could not reach our server. Please check your connection and try again." : err?.message || "Something went wrong. Please try again.") + " ";
         // Never leave a failed booker without a way through.
         const waLink = document.createElement("a");
         waLink.href = WA_BOOK_HREF;
@@ -1158,7 +1164,8 @@ const canonical = "https://eventhex.ai/book-a-demo/";
         waLink.textContent = "Or book over WhatsApp";
         waLink.addEventListener("click", () => track("demo_whatsapp_click", { source: "booking_error" }));
         formMsgEl.appendChild(waLink);
-        formMsgEl.classList.add("is-err");
+        // Not red when we do have their details: they are not lost.
+        formMsgEl.classList.toggle("is-err", !detailsSaved);
       }
     });
 

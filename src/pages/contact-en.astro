@@ -735,7 +735,8 @@ const offices = [
     const metadata = await collectSubmissionMetadata();
     data['textarea-2'] = JSON.stringify(metadata);
     const field = (key: string) => String(data[key] || '').trim();
-    copyLead(form, { form: 'contact', name: field('name-1'), email: field('email-1'), company: field('name-2'), phone: field('phone-1'), country: field('text-1'), message: field('textarea-1'), hp: field('ehf_hp_field') }, metadata);
+    const heard = form.querySelector<HTMLSelectElement>('[name="select-1"]'); // its values are codes, so send what they read
+    copyLead(form, { form: 'contact', name: field('name-1'), email: field('email-1'), company: field('name-2'), phone: field('phone-1'), country: field('text-1'), message: field('textarea-1'), heard: heard?.value ? heard.selectedOptions[0].text : '', hp: field('ehf_hp_field') }, metadata);
 
     btn.disabled = true;
     btn.classList.add('is-loading');
