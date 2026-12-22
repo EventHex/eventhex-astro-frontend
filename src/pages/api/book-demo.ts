@@ -2,7 +2,8 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { isDemoSlotBookable, requiresDemoApproval } from "../../lib/demo-booking-policy";
 import { buildCalBookingFieldsResponses } from "../../lib/demo-booking-fields";
-import { formatSubmissionContext } from "../../lib/submission-context";
+import { formatSubmissionContext, requestCountry } from "../../lib/submission-context";
+import { buildDeskLead, sendDeskLead } from "../../lib/client-desk-lead";
 
 export const prerender = false;
 
@@ -242,7 +243,32 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  // Keep the worker alive until both complete (or time out), without delaying
+  // EventHex Client Desk (the team's own CRM). Does nothing until its URL and secret are set.
+  const country = requestCountry(request);
+  tasks.push(
+    sendDeskLead(
+      buildDeskLead(
+        {
+          id: `demo-${b.uid || submissionMetadata?.submissionId || `${email}-${start}`}`,
+          form: "demo",
+          name,
+          email,
+          company,
+          phone,
+          country: country === "Unavailable" ? "" : country,
+          role,
+          message: notes,
+          start: b.start || start,
+          timeZone,
+          meetingUrl: meetingUrl || undefined,
+        },
+        submissionMetadata,
+      ),
+      { url: readEnv("CLIENT_DESK_LEAD_URL"), secret: readEnv("CLIENT_DESK_LEAD_SECRET") },
+    ),
+  );
+
+  // Keep the worker alive until all complete (or time out), without delaying
   // the browser response after Cal.com has already confirmed the booking.
   if (tasks.length) {
     const completion = Promise.allSettled(tasks);

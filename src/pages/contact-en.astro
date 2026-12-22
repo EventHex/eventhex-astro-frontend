@@ -707,6 +707,7 @@ const offices = [
 
 <script>
   import { collectSubmissionMetadata } from '../lib/submission-metadata';
+  import { copyLead } from '../lib/copy-lead';
 
   const WP_URL = 'https://cms.eventhex.ai';
 
@@ -731,7 +732,10 @@ const offices = [
     if (cb?.checked) {
       data['checkbox-1'] = 'one';
     }
-    data['textarea-2'] = JSON.stringify(await collectSubmissionMetadata());
+    const metadata = await collectSubmissionMetadata();
+    data['textarea-2'] = JSON.stringify(metadata);
+    const field = (key: string) => String(data[key] || '').trim();
+    copyLead(form, { form: 'contact', name: field('name-1'), email: field('email-1'), company: field('name-2'), phone: field('phone-1'), country: field('text-1'), message: field('textarea-1'), hp: field('ehf_hp_field') }, metadata);
 
     btn.disabled = true;
     btn.classList.add('is-loading');
@@ -748,6 +752,7 @@ const offices = [
 
       if (res.ok && json?.success) {
         form.reset();
+        delete form.dataset.leadId;
         successDialog.showModal();
       } else {
         throw new Error(json?.message || `Submission failed (${res.status}).`);
