@@ -105,7 +105,7 @@ test("the desk hears whether the confirmation mail went out, and only when someb
     }
     // Nothing to say about a request (only we get a mail), or when the desk did not take the lead itself.
     assert.equal((await run(bookDemo, demo({ start: NIGHT }), { cal: [booked("pending"), { body: { success: true } }] })).leads.length, 1);
-    const down = await run(bookDemo, demo(), { cal: [booked(), { body: { success: true } }], desk: 400 });
+    const down = await run(bookDemo, demo(), { cal: [booked(), { body: { success: true } }], desk: 400 }); // no second try either
     assert.deepEqual(down.leads.map((lead) => lead.id), ["demo-bk9"]);
   } finally {
     delete env.DEMO_NOTIFY_URL;
@@ -233,12 +233,23 @@ test("cancelled and declined demos say so, without a start", async () => {
   assert.match(declined.leads[0].message, /not approved by us\. Reason: Too late$/);
 });
 
-test("an approved demo becomes booked; news the desk already has is not repeated", async () => {
+test("a booking or a request that did not reach the desk from the form still arrives", async () => {
+  const responses = { company: { value: "Skyline" }, role: { value: "Head of events" }, notes: { value: "Badges please" } };
+  const made = await run(calWebhook, hook("BOOKING_CREATED", { responses }), { cal: [first] });
+  assert.equal(made.leads.length, 1);
+  const { id, status, booking, start, company, role, message } = made.leads[0];
+  assert.deepEqual({ id, status, booking, start, company, role, message }, {
+    id: "cal-booked-new2", status: "booked", booking: "new2", start: START, company: "Skyline", role: "Head of events", message: "Badges please",
+  });
+  const asked = await run(calWebhook, hook("BOOKING_REQUESTED", approval), { cal: [first] });
+  assert.deepEqual([asked.leads[0].status, asked.leads[0].booking, asked.leads[0].meetingUrl], ["requested", "bk2", undefined]);
+});
+
+test("an approved demo becomes booked; other meetings are no news", async () => {
   const approved = await run(calWebhook, hook("BOOKING_CREATED", approval), { cal: [first] });
   assert.deepEqual([approved.leads[0].status, approved.leads[0].booking], ["booked", "bk2"]);
   for (const quiet of [
-    hook("BOOKING_CREATED", {}),
-    hook("BOOKING_REQUESTED", approval),
+    hook("BOOKING_CREATED", { responses: {} }),
     hook("BOOKING_CANCELLED", { eventTypeId: 1 }),
     hook("BOOKING_CANCELLED", { responses: {} }), // a meeting that did not come from the website
     hook("MEETING_ENDED", {}),

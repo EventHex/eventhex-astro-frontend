@@ -34,11 +34,11 @@ async function firstUid(payload: any): Promise<string> {
   return uid;
 }
 
-/** Approved, moved, declined and cancelled demos, for the Client Desk. Never throws. */
+/** Booked, approved, moved, declined and cancelled demos, for the Client Desk. Never throws. */
 async function tellDesk(trigger: string, payload: any, needsApproval: boolean): Promise<void> {
   const url = readEnv("CLIENT_DESK_LEAD_URL");
   const secret = readEnv("CLIENT_DESK_LEAD_SECRET");
-  const change = demoChange(trigger, payload, needsApproval);
+  const change = demoChange(trigger, payload);
   if (!url || !secret || !change || !payload?.uid) return;
   // The normal event type is a plain 30 minute meeting. Only our own demo form asks for the company.
   const company = webhookFieldValue(payload, "company");
@@ -55,6 +55,8 @@ async function tellDesk(trigger: string, payload: any, needsApproval: boolean): 
       email: attendee.email,
       phone: attendee.phoneNumber,
       company,
+      role: webhookFieldValue(payload, "role"),
+      message: change.message || (change.status === "moved" ? "" : webhookFieldValue(payload, "notes")),
       timeZone: attendee.timeZone,
       meetingUrl: change.start && change.status !== "requested" && /^https:/.test(call) ? call : undefined,
     }),

@@ -114,12 +114,12 @@ export async function signDeskLead(body: string, secret: string, timestamp: stri
 /** Never throws: a lead that does not reach the desk must not break the visitor's form. */
 export async function sendDeskLead(
   lead: ReturnType<typeof buildDeskLead>,
-  { url, secret, retryAfterMs = RETRY_AFTER_MS }: { url?: string; secret?: string; retryAfterMs?: number },
+  { url, secret, retryAfterMs = RETRY_AFTER_MS, once }: { url?: string; secret?: string; retryAfterMs?: number; once?: boolean },
 ): Promise<boolean> {
   if (!url || !secret) return false; // not set up here
   const body = JSON.stringify(lead);
   let result = await send(url, secret, body);
-  if (result.tryAgain) {
+  if (result.tryAgain && !once) {
     await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
     result = await send(url, secret, body);
   }

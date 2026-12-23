@@ -65,10 +65,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // EventHex Client Desk (the team's own CRM). Does nothing until its URL and secret are set.
   const seenCountry = requestCountry(request);
   const country = seenCountry === "Unavailable" ? "" : seenCountry;
-  const tellDesk = (more: Pick<LeadFields, "id" | "status"> & Partial<LeadFields>) =>
+  const tellDesk = (more: Pick<LeadFields, "id" | "status"> & Partial<LeadFields>, once = false) =>
     sendDeskLead(
       buildDeskLead({ form: "demo", name, email, company, phone, country, role, message: notes, timeZone, ...more }, submissionMetadata),
-      { url: readEnv("CLIENT_DESK_LEAD_URL"), secret: readEnv("CLIENT_DESK_LEAD_SECRET") },
+      { url: readEnv("CLIENT_DESK_LEAD_URL"), secret: readEnv("CLIENT_DESK_LEAD_SECRET"), once },
     );
 
   // The calendar did not take it. The person still reaches us, and is told we have their details only when that is true.
@@ -214,12 +214,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     meetingUrl: meetingUrl || undefined,
   });
   tasks.push(told, mailed);
-  // The lead does not wait for the mail. What became of the mail follows, for the history of the lead.
+  // The lead does not wait for the mail. What became of the mail follows, for the history of the lead: one try, so that all
+  // of it fits in the 30 seconds waitUntil gives.
   if (b.uid && status === "accepted") {
     tasks.push(
       Promise.all([told, mailed]).then(([saved, sent]) =>
         saved && sent !== undefined
-          ? tellDesk({ ...demo, id: `mail-${b.uid}`, did: sent ? "brochure" : "brochure-failed" })
+          ? tellDesk({ ...demo, id: `mail-${b.uid}`, did: sent ? "brochure" : "brochure-failed" }, true)
           : undefined,
       ),
     );
