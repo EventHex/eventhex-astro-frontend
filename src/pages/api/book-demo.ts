@@ -24,10 +24,9 @@ function readEventTypeId(key: string, fallback?: number): number | undefined {
   return Number.isInteger(id) && id > 0 ? id : undefined;
 }
 
-// Post-booking side effects (brochure email + CRM lead) are registered with the
+// Post-booking side effects (brochure email + Client Desk lead) are registered with the
 // Cloudflare execution context so they finish after the booking response is sent.
 // Each fetch is also bounded so background work cannot run indefinitely.
-const DISPATCH_TIMEOUT_MS = 8000;
 // The notify endpoint attaches a large PDF brochure and sends two SES emails, so
 // cold calls can exceed 8s. waitUntil allows up to 30s after the response.
 const NOTIFY_DISPATCH_TIMEOUT_MS = 20_000;
@@ -136,7 +135,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   };
 
   // Cal.com refuses the whole booking over a phone number it does not like. A demo matters more than the number, and
-  // the desk, the CRM and the internal email get the number as typed.
+  // the desk and the internal email get the number as typed.
   const calPhone = internationalPhone(phone);
   let booking: Awaited<ReturnType<typeof book>>;
   try {
@@ -174,127 +173,57 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // Booker brochure (confirmed slots) + internal submission-context email via SES.
   const notifyUrl = readEnv("DEMO_NOTIFY_URL");
   const notifySecret = readEnv("DEMO_NOTIFY_SECRET");
+  let mailed: Promise<boolean | undefined> = Promise.resolve(undefined); // undefined: nobody can say
   if (notifyUrl && notifySecret) {
-    tasks.push(
-      fetch(notifyUrl, {
-        method: "POST",
-        headers: { "content-type": "application/json", "X-Demo-Secret": notifySecret },
-        body: JSON.stringify({
-          name,
-          email,
-          company,
-          phone,
-          start: b.start || start,
-          meetingUrl,
-          timeZone,
-          status,
-          submissionContext,
-          adminOnly: status !== "accepted",
-        }),
-        signal: AbortSignal.timeout(NOTIFY_DISPATCH_TIMEOUT_MS),
+    mailed = fetch(notifyUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Demo-Secret": notifySecret },
+      body: JSON.stringify({
+        name,
+        email,
+        company,
+        phone,
+        start: b.start || start,
+        meetingUrl,
+        timeZone,
+        status,
+        submissionContext,
+        adminOnly: status !== "accepted",
+      }),
+      signal: AbortSignal.timeout(NOTIFY_DISPATCH_TIMEOUT_MS),
+    })
+      .then(async (notifyRes) => {
+        const answer = await notifyRes.text().catch(() => "");
+        if (!notifyRes.ok) {
+          console.error("demo notification dispatch failed:", notifyRes.status, answer.slice(0, 200));
+          return false;
+        }
+        return !/"success":\s*false/.test(answer); // the address does not take our mail
       })
-        .then(async (notifyRes) => {
-          if (!notifyRes.ok) {
-            console.error(
-              "demo notification dispatch failed:",
-              notifyRes.status,
-              (await notifyRes.text().catch(() => "")).slice(0, 200),
-            );
-          }
-        })
-        .catch((err) =>
-          console.error("demo notification dispatch failed:", err?.name || "Error", err?.message || String(err)),
-        ),
-    );
+      .catch((err) => {
+        console.error("demo notification dispatch failed:", err?.name || "Error", err?.message || String(err));
+        return undefined;
+      });
   }
 
-  // Push the lead into the DataHex ERP CRM.
-  const erpKey = readEnv("ERP_API_KEY");
-  if (erpKey) {
-    const erpUrl = readEnv("ERP_LEADS_URL") || "https://app.hexflow.in/api/v1/leads";
-    const leadNotes = [
-      `${status === "pending" ? "Demo request" : "Demo"}: ${b.start || start} (${timeZone || "UTC"})`,
-      role ? `Role: ${role}` : "",
-      meetingUrl ? `Meet: ${meetingUrl}` : "",
-      notes ? `Notes: ${notes}` : "",
-      `Submission Context: ${submissionContext.replace(/\n/g, " | ")}`,
-    ]
-      .filter(Boolean)
-      .join(" | ");
-    const authHeaders = { "content-type": "application/json", Authorization: `Bearer ${erpKey}` };
+  const demo = { booking: b.uid, start: b.start || start };
+  const told = tellDesk({
+    ...demo,
+    id: `demo-${b.uid || formId}`,
+    status: status === "pending" ? "requested" : "booked",
+    meetingUrl: meetingUrl || undefined,
+  });
+  tasks.push(told, mailed);
+  // The lead does not wait for the mail. What became of the mail follows, for the history of the lead.
+  if (b.uid && status === "accepted") {
     tasks.push(
-      (async () => {
-        // 1. Create the lead (or resolve the existing one on a 409 duplicate).
-        const res = await fetch(erpUrl, {
-          method: "POST",
-          headers: {
-            ...authHeaders,
-            // Dedupe retries; same booking never creates two leads.
-            ...(b.uid ? { "Idempotency-Key": String(b.uid) } : {}),
-          },
-          body: JSON.stringify({
-            contactName: name,
-            ...(company ? { company } : {}),
-            email,
-            ...(phone ? { phone } : {}),
-            source: readEnv("ERP_LEAD_SOURCE") || "Book a Demo",
-            stage:
-              status === "pending"
-                ? readEnv("ERP_PENDING_LEAD_STAGE") || "Demo Request Pending"
-                : readEnv("ERP_LEAD_STAGE") || "Demo Scheduled",
-            leadType: readEnv("ERP_LEAD_TYPE") || "New Business",
-            owner: readEnv("ERP_LEAD_OWNER") || "hamimbdm@eventhex.ai",
-            priority: "medium",
-            notes: leadNotes,
-            tags: ["book-a-demo", status === "pending" ? "demo-request-pending" : "demo-scheduled"],
-          }),
-          signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-        });
-
-        const payload = (await res.json().catch(() => ({}))) as any;
-        let leadId: string | undefined;
-        if (res.ok) {
-          leadId = payload?.data?.id;
-        } else if (res.status === 409) {
-          // Duplicate — the existing lead's id is in the conflict details.
-          leadId = payload?.error?.details?.id ?? payload?.error?.details?.duplicate?._id;
-        } else {
-          console.error("ERP lead create failed:", res.status, JSON.stringify(payload).slice(0, 200));
-          return;
-        }
-
-        // 2. Log a timeline activity so the touch is visible in the CRM.
-        //    Fail-soft: needs leads:update scope; skipped silently otherwise.
-        if (leadId) {
-          const activityBody = status === "pending"
-            ? `Automated: demo time requested; dashboard approval pending. Requested time: ${b.start || start}.`
-            :
-                "Automated: booking confirmed — pre-demo brochure & confirmation email sent." +
-                (meetingUrl ? ` Google Meet: ${meetingUrl}.` : "") +
-                ` Demo: ${b.start || start}.`;
-          const act = await fetch(`${erpUrl}/${leadId}/activities`, {
-            method: "POST",
-            headers: authHeaders,
-            body: JSON.stringify({ type: "email", body: activityBody }),
-            signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-          });
-          if (!act.ok) {
-            console.error("ERP activity log failed:", act.status, await act.text().catch(() => ""));
-          }
-        }
-      })().catch((err) => console.error("ERP lead dispatch failed:", err)),
+      Promise.all([told, mailed]).then(([saved, sent]) =>
+        saved && sent !== undefined
+          ? tellDesk({ ...demo, id: `mail-${b.uid}`, did: sent ? "brochure" : "brochure-failed" })
+          : undefined,
+      ),
     );
   }
-
-  tasks.push(
-    tellDesk({
-      id: `demo-${b.uid || formId}`,
-      status: status === "pending" ? "requested" : "booked",
-      booking: b.uid,
-      start: b.start || start,
-      meetingUrl: meetingUrl || undefined,
-    }),
-  );
 
   // Keep the worker alive until all complete (or time out), without delaying
   // the browser response after Cal.com has already confirmed the booking.

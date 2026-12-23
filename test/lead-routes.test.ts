@@ -85,6 +85,34 @@ test("a booked demo reaches the desk with its booking and status", async () => {
   assert.deepEqual([lead.country, lead.message, lead.lastTouch.source], ["United Arab Emirates", "Badges please", "linkedin"]);
 });
 
+test("the desk hears whether the confirmation mail went out, and only when somebody can say", async () => {
+  Object.assign(env, { DEMO_NOTIFY_URL: "https://api.example/demo/notify", DEMO_NOTIFY_SECRET: "mail-secret" });
+  const booked = (status = "accepted") => ({ body: { data: { uid: "bk9", status, start: START } } });
+  try {
+    for (const [answer, did] of [
+      [{ body: { success: true } }, "brochure"],
+      [{ body: { success: false, suppressed: true } }, "brochure-failed"],
+      [{ status: 502, body: { success: false } }, "brochure-failed"],
+      [Object.assign(new Error("slow"), { name: "TimeoutError" }), undefined],
+    ] as const) {
+      const r = await run(bookDemo, demo(), { cal: [booked(), answer] });
+      assert.equal(r.status, 200);
+      assert.equal(r.cal[1].signal instanceof AbortSignal, true);
+      assert.deepEqual(r.leads.map((lead) => [lead.id, lead.status, lead.did, lead.booking]), [
+        ["demo-bk9", "booked", undefined, "bk9"],
+        ...(did ? [["mail-bk9", undefined, did, "bk9"]] : []),
+      ]);
+    }
+    // Nothing to say about a request (only we get a mail), or when the desk did not take the lead itself.
+    assert.equal((await run(bookDemo, demo({ start: NIGHT }), { cal: [booked("pending"), { body: { success: true } }] })).leads.length, 1);
+    const down = await run(bookDemo, demo(), { cal: [booked(), { body: { success: true } }], desk: 400 });
+    assert.deepEqual(down.leads.map((lead) => lead.id), ["demo-bk9"]);
+  } finally {
+    delete env.DEMO_NOTIFY_URL;
+    delete env.DEMO_NOTIFY_SECRET;
+  }
+});
+
 test("a time that needs approval is a request, not a booking", async () => {
   const r = await run(bookDemo, demo({ start: NIGHT }), { cal: [{ body: { data: { uid: "bk2", status: "pending", start: NIGHT } } }] });
   assert.equal(r.json.status, "pending");

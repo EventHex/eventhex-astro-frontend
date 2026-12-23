@@ -118,7 +118,7 @@ That is 16 dimensions. The standard GA4 property allows 50 event-scoped dimensio
 
 ## 6. Booking ground truth
 
-Every demo booking (`/api/book-demo`) and contact/partnership form submission now includes the first and last touch in its submission metadata: channel, source, medium, campaign, AI source, landing page, date. On demo bookings they appear as two lines in the submission context, which goes to the internal demo notification email and the DataHex ERP lead notes:
+Every demo booking (`/api/book-demo`) and contact/partnership form submission now includes the first and last touch in its submission metadata: channel, source, medium, campaign, AI source, landing page, date. On demo bookings they appear as two lines in the submission context, which goes to the internal demo notification email (the Client Desk gets the same touches with the lead):
 
 ```
 First Touch: ai_assistant · chatgpt / referral · AI: chatgpt · Landing: /blog/ai-check-in/ · 2026-11-20
