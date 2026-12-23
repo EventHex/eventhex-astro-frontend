@@ -6,10 +6,14 @@ export type LeadForm = "demo" | "contact" | "partnership";
 // requested: waits for our approval. failed: they asked for a demo, but the calendar did not take it (send no start).
 export type DemoStatus = "requested" | "booked" | "moved" | "cancelled" | "failed";
 
+// What happened to the mail that confirms a booked demo. It is only written in the lead's history.
+export type DemoNews = "brochure" | "brochure-failed";
+
 export type LeadFields = {
   id: string; // the same id twice is one lead, so a retry is safe and a corrected resend corrects it
   form: LeadForm;
   status?: DemoStatus;
+  did?: DemoNews;
   booking?: string; // Cal.com booking uid, also on every later message about that booking
   name?: string;
   email?: string;
@@ -72,6 +76,7 @@ export function buildDeskLead(fields: LeadFields, metadata?: Partial<SubmissionM
     id: text(fields.id, 60),
     form: fields.form,
     status: fields.status,
+    did: fields.did,
     booking: text(fields.booking, 80) || undefined,
     name: text(fields.name, 160),
     email: text(fields.email, 160),
@@ -109,12 +114,12 @@ export async function signDeskLead(body: string, secret: string, timestamp: stri
 /** Never throws: a lead that does not reach the desk must not break the visitor's form. */
 export async function sendDeskLead(
   lead: ReturnType<typeof buildDeskLead>,
-  { url, secret, retryAfterMs = RETRY_AFTER_MS }: { url?: string; secret?: string; retryAfterMs?: number },
+  { url, secret, retryAfterMs = RETRY_AFTER_MS, once }: { url?: string; secret?: string; retryAfterMs?: number; once?: boolean },
 ): Promise<boolean> {
   if (!url || !secret) return false; // not set up here
   const body = JSON.stringify(lead);
   let result = await send(url, secret, body);
-  if (result.tryAgain) {
+  if (result.tryAgain && !once) {
     await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
     result = await send(url, secret, body);
   }

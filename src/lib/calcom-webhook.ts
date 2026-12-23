@@ -33,11 +33,10 @@ export function webhookFieldValue(payload: any, slug: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** What a Cal.com message changes about a demo, for the Client Desk; null when it is nothing new. */
+/** What a Cal.com message says about a demo, for the Client Desk; null when it says nothing. */
 export function demoChange(
   trigger: string,
   payload: any,
-  needsApproval: boolean,
 ): { status: DemoStatus; message?: string; start?: string } | null {
   const start = String(payload?.startTime || "");
   const attendee = payload?.attendees?.[0] || {};
@@ -46,9 +45,9 @@ export function demoChange(
   const demo = start ? `The demo on ${timeInWords(start, attendee.timeZone)}` : "The demo";
   switch (trigger) {
     case "BOOKING_CREATED":
-      return needsApproval ? { status: "booked", start } : null; // /api/book-demo has already told the desk
+      return { status: "booked", start }; // the desk mostly knows it from /api/book-demo; if that did not reach it, this does
     case "BOOKING_REQUESTED":
-      return payload?.rescheduleUid ? { status: "requested", start } : null; // same here, unless it was moved
+      return { status: "requested", start };
     case "BOOKING_RESCHEDULED":
       return { status: "moved", start };
     case "BOOKING_REJECTED":

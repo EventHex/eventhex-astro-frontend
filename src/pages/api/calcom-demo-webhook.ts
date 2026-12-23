@@ -7,7 +7,6 @@ export const prerender = false;
 
 const DEFAULT_EVENT_TYPE_ID = 6130402;
 const DEFAULT_APPROVAL_EVENT_TYPE_ID = 6789162;
-const DISPATCH_TIMEOUT_MS = 8000;
 const LOOKUP_TIMEOUT_MS = 3000;
 
 function readEnv(key: string): string | undefined {
@@ -35,11 +34,11 @@ async function firstUid(payload: any): Promise<string> {
   return uid;
 }
 
-/** Approved, moved, declined and cancelled demos, for the Client Desk. Never throws. */
+/** Booked, approved, moved, declined and cancelled demos, for the Client Desk. Never throws. */
 async function tellDesk(trigger: string, payload: any, needsApproval: boolean): Promise<void> {
   const url = readEnv("CLIENT_DESK_LEAD_URL");
   const secret = readEnv("CLIENT_DESK_LEAD_SECRET");
-  const change = demoChange(trigger, payload, needsApproval);
+  const change = demoChange(trigger, payload);
   if (!url || !secret || !change || !payload?.uid) return;
   // The normal event type is a plain 30 minute meeting. Only our own demo form asks for the company.
   const company = webhookFieldValue(payload, "company");
@@ -56,6 +55,8 @@ async function tellDesk(trigger: string, payload: any, needsApproval: boolean): 
       email: attendee.email,
       phone: attendee.phoneNumber,
       company,
+      role: webhookFieldValue(payload, "role"),
+      message: change.message || (change.status === "moved" ? "" : webhookFieldValue(payload, "notes")),
       timeZone: attendee.timeZone,
       meetingUrl: change.start && change.status !== "requested" && /^https:/.test(call) ? call : undefined,
     }),
@@ -94,80 +95,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     else await telling;
   }
 
-  // The rest updates the older CRM, which only follows demos that need approval.
-  if (!needsApproval) return json({ ok: true, ignored: true });
-  if (trigger !== "BOOKING_CREATED" && trigger !== "BOOKING_REJECTED") {
-    return json({ ok: true, ignored: true });
-  }
-
-  const erpKey = readEnv("ERP_API_KEY");
-  if (!erpKey) {
-    console.error("Cal.com demo webhook: ERP_API_KEY not configured");
-    return json({ ok: true, crmUpdated: false });
-  }
-
-  const attendee = payload?.attendees?.[0] || {};
-  const email = String(attendee?.email || "").trim().toLowerCase();
-  if (!email) return json({ ok: true, crmUpdated: false });
-
-  const erpUrl = readEnv("ERP_LEADS_URL") || "https://app.hexflow.in/api/v1/leads";
-  const apiBase = erpUrl.replace(/\/leads\/?$/, "");
-  const headers = { "content-type": "application/json", Authorization: `Bearer ${erpKey}` };
-  const leadResponse = await fetch(`${erpUrl}?search=${encodeURIComponent(email)}&limit=20`, {
-    headers,
-    signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-  });
-  const leadBody = (await leadResponse.json().catch(() => ({}))) as any;
-  const lead = (leadBody?.data || []).find(
-    (candidate: any) => String(candidate?.email || "").trim().toLowerCase() === email,
-  );
-  if (!leadResponse.ok || !lead?.id) {
-    console.error("Cal.com demo webhook: CRM lead not found", { status: leadResponse.status, email });
-    return json({ ok: true, crmUpdated: false });
-  }
-
-  const accepted = trigger === "BOOKING_CREATED";
-  const stageName = accepted
-    ? readEnv("ERP_LEAD_STAGE") || "Demo Scheduled"
-    : readEnv("ERP_REJECTED_LEAD_STAGE") || "Demo Time Rejected";
-  const stagesResponse = await fetch(`${apiBase}/crm/stages?pipeline=lead`, {
-    headers,
-    signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-  });
-  const stagesBody = (await stagesResponse.json().catch(() => ({}))) as any;
-  const stage = (stagesBody?.data || []).find(
-    (candidate: any) => String(candidate?.name || "").toLowerCase() === stageName.toLowerCase(),
-  );
-
-  let stageUpdated = false;
-  if (stagesResponse.ok && stage?.id) {
-    const update = await fetch(`${erpUrl}/${lead.id}`, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({ stageId: stage.id }),
-      signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-    });
-    stageUpdated = update.ok;
-    if (!update.ok) console.error("Cal.com demo webhook: CRM stage update failed", update.status);
-  } else {
-    console.error("Cal.com demo webhook: CRM stage not found", { stageName });
-  }
-
-  const uid = String(payload?.uid || payload?.bookingUid || "unknown");
-  const activity = await fetch(`${erpUrl}/${lead.id}/activities`, {
-    method: "POST",
-    headers: { ...headers, "Idempotency-Key": `cal-${trigger.toLowerCase()}-${uid}` },
-    body: JSON.stringify({
-      type: "note",
-      body: accepted
-        ? `Automated: dashboard approval confirmed the requested demo time. Booking: ${uid}.`
-        : `Automated: requested demo time was declined in Cal.com. Booking: ${uid}.`,
-    }),
-    signal: AbortSignal.timeout(DISPATCH_TIMEOUT_MS),
-  });
-  if (!activity.ok) console.error("Cal.com demo webhook: CRM activity failed", activity.status);
-
-  return json({ ok: true, crmUpdated: stageUpdated });
+  return json({ ok: true });
 };
 
 function json(body: unknown, status = 200): Response {
